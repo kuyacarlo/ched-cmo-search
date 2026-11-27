@@ -13,10 +13,34 @@ const out = join(outDir, 'cmo.json');
 
 const raw = readFileSync(src, 'utf8');
 const records = [];
+const problems = [];
+let lineNo = 0;
 for (const line of raw.split('\n')) {
   const t = line.trim();
   if (!t) continue;
-  const r = JSON.parse(t);
+  lineNo++;
+  let r;
+  try {
+    r = JSON.parse(t);
+  } catch (err) {
+    problems.push(`line ${lineNo}: invalid JSON (${err.message})`);
+    continue;
+  }
+  // Required fields for the client to render/search safely.
+  const missing = ['year', 'cmo_no', 'cmo_reference', 'title', 'category', 'url']
+    .filter((k) => r[k] === undefined || r[k] === null || r[k] === '');
+  if (missing.length) {
+    problems.push(`line ${lineNo}: missing ${missing.join(', ')}`);
+    continue;
+  }
+  if (typeof r.year !== 'number' || r.year < 1900 || r.year > 2100) {
+    problems.push(`line ${lineNo}: implausible year ${JSON.stringify(r.year)}`);
+    continue;
+  }
+  if (typeof r.url !== 'string' || !r.url.startsWith('http')) {
+    problems.push(`line ${lineNo}: bad url ${JSON.stringify(r.url)}`);
+    continue;
+  }
   records.push({
     y: r.year,
     no: r.cmo_no,
@@ -34,6 +58,12 @@ for (const line of raw.split('\n')) {
       .join(' ')
       .toLowerCase(),
   });
+}
+
+if (problems.length) {
+  for (const p of problems.slice(0, 20)) console.warn(`  ! ${p}`);
+  if (problems.length > 20) console.warn(`  ! …and ${problems.length - 20} more`);
+  console.warn(`${problems.length} malformed row(s) skipped.`);
 }
 
 // Deduplicate/sanity: report stats, fail loudly on empty input.

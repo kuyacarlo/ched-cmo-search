@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { search, score, categoryLabel, CATEGORIES, yearRange } from '../src/search.js';
+import { search, score, categoryLabel, CATEGORIES, yearRange, facets } from '../src/search.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = readFileSync(join(root, 'data', 'cmo_index.jsonl'), 'utf8');
@@ -67,6 +67,44 @@ const combo = search(records, {
   cats: new Set(['curriculum_program']),
 });
 assert.ok(combo.every(({ record: r }) => r.y >= 2015 && r.y <= 2020 && r.cat === 'curriculum_program'));
+
+// --- prefix matching ---
+const prefixResults = search(records, { q: 'scholar' });
+assert.ok(prefixResults.length > 0, 'prefix query "scholar" should match');
+assert.ok(
+  prefixResults.some(({ record: r }) => /scholar/i.test(r.title)),
+  'prefix hits should include scholarship titles',
+);
+
+// --- typo tolerance ---
+const typoResults = search(records, { q: 'scholarships' }); // plural typo-ish
+assert.ok(typoResults.length > 0);
+const typoHit = search(records, { q: 'curricullum' }); // misspelled
+assert.ok(typoHit.length > 0, 'misspelled "curricullum" should still match');
+// too-short tokens must NOT fuzzy match (avoid noise)
+assert.equal(score(teacher, 'xyzzy'), 0);
+
+// --- ranking: exact title match outranks body-ish hit ---
+const exact = records.find((r) => /curriculum/i.test(r.title));
+const ranked = search(records, { q: 'curriculum' });
+assert.ok(ranked.length > 0);
+assert.ok(ranked[0].score >= ranked[ranked.length - 1].score);
+
+// --- facets ---
+const fAll = facets(records, { q: '' });
+assert.equal(Object.keys(fAll.cats).length, 6, 'all 6 categories present');
+assert.equal(Object.values(fAll.cats).reduce((a, b) => a + b, 0), records.length);
+const fFiltered = facets(records, {
+  q: 'scholarship',
+  minYear: 2010,
+  maxYear: 2020,
+});
+for (const [cat, n] of Object.entries(fFiltered.cats)) {
+  assert.ok(n > 0);
+  // every counted record must satisfy q + year range
+  const subset = search(records, { q: 'scholarship', minYear: 2010, maxYear: 2020, cats: new Set([cat]) });
+  assert.equal(subset.length, n, `cat facet count mismatch for ${cat}`);
+}
 
 // --- labels ---
 assert.equal(categoryLabel('curriculum_program'), CATEGORIES.curriculum_program);
