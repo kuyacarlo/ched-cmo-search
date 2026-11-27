@@ -1,4 +1,4 @@
-import { search, categoryLabel, yearRange } from './search.js';
+import { search, categoryLabel, yearRange, facets } from './search.js';
 
 const PAGE_SIZE = 50;
 
@@ -17,6 +17,9 @@ const statusEl = $('#status');
 const emptyEl = $('#empty');
 const catListEl = $('#cat-list');
 const catSummaryEl = $('#cat-summary');
+const clearBtn = $('#clear-filters');
+const emptyClearBtn = $('#empty-clear');
+const yearCountEl = $('#year-count');
 
 function fmtSize(bytes) {
   if (!bytes) return '';
@@ -25,12 +28,17 @@ function fmtSize(bytes) {
   return `${(kb / 1024).toFixed(1)} MB`;
 }
 
-function highlight(title, query) {
-  // Escape, then wrap matched terms in <mark>. Safe because input is textContent-built.
-  const esc = title
+function escapeHtml(s) {
+  return String(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function highlight(title, query) {
+  // Escape, then wrap matched terms in <mark>. Safe because input is textContent-built.
+  const esc = escapeHtml(title);
   const phrase = query.trim();
   if (!phrase) return esc;
   const tokens = phrase.toLowerCase().split(/\s+/).filter(Boolean);
@@ -45,6 +53,15 @@ function highlight(title, query) {
     out = out.replace(re, '<mark>$1</mark>');
   }
   return out;
+}
+
+function currentFilters() {
+  return {
+    q: q.value,
+    minYear: parseInt(minYear.value, 10) || -Infinity,
+    maxYear: parseInt(maxYear.value, 10) || Infinity,
+    cats: state.cats,
+  };
 }
 
 function render(results, query) {
@@ -88,28 +105,50 @@ function render(results, query) {
   emptyEl.hidden = total !== 0;
 }
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+// Refresh category counts (each ignores the cat filter so counts stay stable).
+function updateCatCounts() {
+  const { cats: counts } = facets(state.records, currentFilters());
+  for (const label of catListEl.querySelectorAll('label')) {
+    const cb = label.querySelector('input');
+    const count = counts[cb.value] || 0;
+    let countEl = label.querySelector('.count');
+    if (!countEl) {
+      countEl = document.createElement('span');
+      countEl.className = 'count';
+      label.appendChild(countEl);
+    }
+    countEl.textContent = count;
+    label.classList.toggle('zero', count === 0 && !cb.checked);
+  }
+}
+
+// Matching CMOs in the selected year range — shown under the year inputs.
+function updateYearCount() {
+  const { years } = facets(state.records, {
+    ...currentFilters(),
+    minYear: -Infinity,
+    maxYear: Infinity,
+  });
+  const f = currentFilters();
+  let n = 0;
+  for (const [y, c] of Object.entries(years)) {
+    const yr = Number(y);
+    if (yr >= f.minYear && yr <= f.maxYear) n += c;
+  }
+  yearCountEl.textContent = `${n.toLocaleString()} matching`;
 }
 
 let currentResults = [];
 let currentQuery = '';
 
 function run() {
-  const filters = {
-    q: q.value,
-    minYear: parseInt(minYear.value, 10) || -Infinity,
-    maxYear: parseInt(maxYear.value, 10) || Infinity,
-    cats: state.cats,
-  };
+  const filters = currentFilters();
   currentQuery = q.value;
   currentResults = search(state.records, filters);
   state.shown = PAGE_SIZE;
   render(currentResults, currentQuery);
+  updateCatCounts();
+  updateYearCount();
 }
 
 function loadMore() {
@@ -136,6 +175,74 @@ function buildCategoryFilter() {
   }
 }
 
+function clearFilters() {
+  q.value = '';
+  const [lo, hi] = yearRange(state.records);
+  minYear.value = lo;
+  maxYear.value = hi;
+  state.cats.clear();
+  catSummaryEl.textContent = '(all)';
+  for (const cb of catListEl.querySelectorAll('input')) cb.checked = false;
+  run();
+  q.focus();
+}
+
+// Keyboard navigation: j/k or arrows move through results, Enter opens.
+function setupKeyboardNav() {
+  let activeIndex = -1;
+  const links = () => [...resultsEl.querySelectorAll('a.result')];
+
+  function setActive(i) {
+    const items = links();
+    if (items.length === 0) return;
+    activeIndex = (i + items.length) % items.length;
+    items.forEach((el, idx) => el.classList.toggle('active', idx === activeIndex));
+    items[activeIndex].scrollIntoView({ block: 'nearest' });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (e.key === '/' && !typing) {
+      e.preventDefault();
+      q.focus();
+      return;
+    }
+    if (e.key === 'Escape' && document.activeElement === q) {
+      q.value = '';
+      run();
+      return;
+    }
+    if (typing && document.activeElement !== q) return;
+    if (document.activeElement === q && (e.key === 'ArrowDown' || e.key === 'j')) {
+      e.preventDefault();
+      setActive(0);
+      return;
+    }
+    if (activeIndex < 0) return;
+    if (e.key === 'ArrowDown' || e.key === 'j') {
+      e.preventDefault();
+      setActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'k') {
+      e.preventDefault();
+      setActive(activeIndex - 1);
+    } else if (e.key === 'Enter' && document.activeElement !== q) {
+      const items = links();
+      if (items[activeIndex]) {
+        e.preventDefault();
+        window.open(items[activeIndex].href, '_blank', 'noopener');
+      }
+    }
+  });
+
+  // Reset active item whenever results re-render.
+  const observer = new MutationObserver(() => {
+    activeIndex = -1;
+    for (const el of resultsEl.querySelectorAll('.active')) el.classList.remove('active');
+  });
+  observer.observe(resultsEl, { childList: true });
+}
+
 async function init() {
   const res = await fetch('/data/cmo.json');
   if (!res.ok) throw new Error(`Failed to load data: ${res.status}`);
@@ -147,9 +254,12 @@ async function init() {
   minYear.value = lo;
   maxYear.value = hi;
   minYear.min = lo;
+  minYear.max = hi;
+  maxYear.min = lo;
   maxYear.max = hi;
 
   buildCategoryFilter();
+  setupKeyboardNav();
 
   let t;
   q.addEventListener('input', () => {
@@ -158,6 +268,8 @@ async function init() {
   });
   minYear.addEventListener('input', run);
   maxYear.addEventListener('input', run);
+  clearBtn.addEventListener('click', clearFilters);
+  emptyClearBtn.addEventListener('click', clearFilters);
 
   // Infinite-scroll-ish: load more when near bottom.
   window.addEventListener('scroll', () => {

@@ -37,10 +37,21 @@
         <div class="filter-row">
           <label class="year-range">
             Year
-            <input id="min-year" type="number" min="1900" max="2100" />
+            <input
+              id="min-year" type="number" min="1900" max="2100"
+              aria-label="Minimum year"
+            />
             <span aria-hidden="true">–</span>
-            <input id="max-year" type="number" min="1900" max="2100" />
+            <input
+              id="max-year" type="number" min="1900" max="2100"
+              aria-label="Maximum year"
+            />
+            <span id="year-count" class="year-count"></span>
           </label>
+
+          <button id="clear-filters" type="button" class="clear-btn">
+            Clear filters
+          </button>
 
           <details class="cat-filter">
             <summary>Category <span id="cat-summary">(all)</span></summary>
@@ -55,7 +66,13 @@
 
       <p id="empty" class="empty" hidden>
         No memoranda match those filters. Try widening the year range or
-        clearing the search.
+        <button id="empty-clear" type="button" class="linklike">clearing the search</button>.
+      </p>
+
+      <p class="keys-hint">
+        <kbd>/</kbd> focus search · <kbd>↑</kbd><kbd>↓</kbd> or
+        <kbd>j</kbd><kbd>k</kbd> navigate · <kbd>Enter</kbd> open ·
+        <kbd>Esc</kbd> clear
       </p>
     </main>
 
