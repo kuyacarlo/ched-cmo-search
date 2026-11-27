@@ -1,0 +1,19 @@
+{
+  "name": "ched-cmo-search",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fast client-side search over CHED Memorandum Orders (2000–2026)",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "predev": "node scripts/build-data.mjs",
+    "prebuild": "node scripts/build-data.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node test/search.test.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

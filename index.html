@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CHED CMO Search — Memorandum Orders 2000–2026</title>
+    <meta
+      name="description"
+      content="Fast full-text search over CHED Memorandum Orders: titles, categories, and links to official PDFs."
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <h1>CHED Memorandum Orders</h1>
+        <p class="tagline">
+          Full-text search across
+          <strong id="record-count">…</strong> CMOs,
+          <span id="year-span">…</span>. Links open the official PDF on
+          <code>legacy.ched.gov.ph</code>.
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="controls" aria-label="Search and filters">
+        <input
+          id="q"
+          type="search"
+          placeholder="Search titles — e.g. teacher education, scholarships, IT…"
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+        />
+
+        <div class="filter-row">
+          <label class="year-range">
+            Year
+            <input id="min-year" type="number" min="1900" max="2100" />
+            <span aria-hidden="true">–</span>
+            <input id="max-year" type="number" min="1900" max="2100" />
+          </label>
+
+          <details class="cat-filter">
+            <summary>Category <span id="cat-summary">(all)</span></summary>
+            <div id="cat-list" class="cat-list" role="group" aria-label="Categories"></div>
+          </details>
+        </div>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <ol id="results" class="results"></ol>
+
+      <p id="empty" class="empty" hidden>
+        No memoranda match those filters. Try widening the year range or
+        clearing the search.
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Data: <a href="https://github.com/kuyacarlo/ched-cmo-data">ched-cmo-data</a>
+          (metadata index; PDFs hosted by CHED). This site is a search frontend
+          only — it does not host documents.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
