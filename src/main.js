@@ -251,6 +251,12 @@ async function init() {
   const [lo, hi] = yearRange(state.records);
   $('#record-count').textContent = state.records.length.toLocaleString();
   $('#year-span').textContent = `${lo}–${hi}`;
+  // Pin data freshness so users can tell a missing CMO (data gap) from a
+  // search miss. Derived from the newest record actually in the index.
+  const currentYear = new Date().getFullYear();
+  const freshnessEl = $('#index-freshness');
+  freshnessEl.textContent = `Index covers through ${hi}.`;
+  freshnessEl.classList.toggle('stale', hi < currentYear - 1);
   minYear.value = lo;
   maxYear.value = hi;
   minYear.min = lo;

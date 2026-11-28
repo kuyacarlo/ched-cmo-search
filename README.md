@@ -51,24 +51,38 @@ does **not** host or mirror the documents. Categories in the data:
 
 ## Refreshing the data
 
-The upstream repo is archived, so refreshes are manual:
+The upstream repo (`github.com/kuyacarlo/ched-cmo-data`) is archived, so
+`scripts/refresh-data.mjs` is the successor ingestion path. It scrapes each
+year's CMO listing page on `legacy.ched.gov.ph` (`/{year}-ched-memorandum-orders/`)
+for CMO PDF anchors, parses the "CMO No. X, series of YYYY – Title" link text,
+and appends records not already in the index.
 
-1. Check whether `ched-cmo-data` has been updated (it is archived — likely a
-   fork or a successor repo will be needed for new CMOs).
-2. If an updated `cmo_index.jsonl` is available, replace `data/cmo_index.jsonl`
-   (and `.csv`/`manifest.json` for consistency).
-3. `pnpm build` regenerates `public/data/cmo.json`; commit source data + code.
-   `public/data/cmo.json` is a build artifact and is gitignored.
+```sh
+node scripts/refresh-data.mjs                  # current year ± 2
+node scripts/refresh-data.mjs --years 2026     # specific years
+node scripts/refresh-data.mjs --dry-run        # preview, write nothing
+pnpm data                                      # regenerate public/data/cmo.json
+```
 
-To extend coverage beyond 2026, the upstream scraper (`02.py` /
-`scan_downloads.py` in ched-cmo-data) would need to be run against
-`legacy.ched.gov.ph`'s yearly CMO listing pages.
+Scraped rows get `status: "new"`, keyword-guessed `category`, and null
+`file_size_bytes`/`page_count` — review them (category especially) before
+treating them as curated. Existing rows are never modified.
+
+If a successor upstream index becomes available instead, replace
+`data/cmo_index.jsonl` (and `.csv`/`manifest.json` for consistency), then
+`pnpm build` regenerates `public/data/cmo.json`; commit source data + code.
+`public/data/cmo.json` is a build artifact and is gitignored.
+
+The UI pins data freshness: the header shows "Index covers through YYYY"
+computed from the newest record, so users can distinguish a missing CMO
+(data gap) from a search miss.
 
 ## Repo layout
 
 ```
 data/cmo_index.jsonl   vendored upstream index (969 rows)
 scripts/build-data.mjs JSONL -> public/data/cmo.json
+scripts/refresh-data.mjs scrape CHED year pages -> new JSONL rows
 src/search.js          pure search/filter/scoring (unit-tested)
 src/main.js            DOM wiring, rendering, filters
 src/style.css          styles

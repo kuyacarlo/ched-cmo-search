@@ -110,4 +110,73 @@ for (const [cat, n] of Object.entries(fFiltered.cats)) {
 assert.equal(categoryLabel('curriculum_program'), CATEGORIES.curriculum_program);
 assert.equal(categoryLabel('unknown_cat'), 'unknown_cat');
 
+// --- edge cases: empty / whitespace / punctuation-only queries ---
+// These must behave like an empty query (match everything), not crash or
+// silently filter everything out.
+for (const q of ['', '   ', '\t\n', '!!!', '---', '???', '…', 'the and of']) {
+  const res = search(records, { q });
+  assert.equal(
+    res.length,
+    records.length,
+    `query ${JSON.stringify(q)} should match all records, got ${res.length}`,
+  );
+}
+// score() returns 1 (not 0) for non-informative queries so they aren't filtered.
+assert.equal(score(teacher, 'the and of'), 1);
+assert.equal(score(teacher, '!!!'), 1);
+
+// --- edge cases: punctuation-heavy queries ---
+// Punctuation is stripped to spaces before tokenizing. Surrounding punctuation
+// must not break matching of the surviving tokens.
+const punct = search(records, { q: 'teacher-education!!! (2026)' });
+assert.ok(punct.length > 0, 'punctuation-heavy query should still match');
+assert.ok(
+  punct.every(({ record: r }) => r.y === 2026),
+  'year token inside punctuation should still filter',
+);
+// Pure punctuation + stopwords collapses to empty -> matches all (covered above).
+
+// --- multi-token AND semantics on real records ---
+// Every query token must contribute a hit; a record matching only one of two
+// tokens must be excluded.
+const andRes = search(records, { q: 'teacher moratorium' });
+assert.ok(andRes.length > 0, '"teacher moratorium" should match 2026 CMO');
+assert.ok(
+  andRes.every(({ record: r }) => /teacher/i.test(r.title) && /moratorium/i.test(r.title)),
+  'AND query results should contain all tokens in title/ref/cat',
+);
+// A deliberately unsatisfiable pair returns nothing.
+const noAnd = search(records, { q: 'teacher xyzzy-not-a-real-word' });
+assert.equal(noAnd.length, 0, 'AND semantics: unmatched token should exclude all');
+
+// --- stopword-only and stopword-mixed queries ---
+// Stopwords are removed before matching, so "the curriculum" == "curriculum".
+const withStop = search(records, { q: 'the curriculum' });
+const withoutStop = search(records, { q: 'curriculum' });
+assert.equal(withStop.length, withoutStop.length, 'stopwords should not change result count');
+
+// --- unicode / special characters in query ---
+// Non-ASCII letters like ñ are preserved by the tokenizer.
+const uniRes = search(records, { q: 'enseñanza' });
+// Either it matches something or returns empty cleanly — must not throw.
+assert.ok(Array.isArray(uniRes));
+
+// --- case insensitivity ---
+const lower = search(records, { q: 'SCHOLARSHIP' });
+const mixed = search(records, { q: 'Scholarship' });
+assert.equal(lower.length, mixed.length, 'queries should be case-insensitive');
+assert.ok(lower.length > 0);
+
+// --- year boundary filters ---
+const edgeYears = search(records, { minYear: 2026, maxYear: 2026 });
+assert.ok(edgeYears.length > 0);
+assert.ok(edgeYears.every(({ record: r }) => r.y === 2026));
+// Inverted range matches nothing rather than everything.
+assert.equal(search(records, { minYear: 2020, maxYear: 2010 }).length, 0);
+
+// --- empty record set ---
+assert.equal(search([], { q: 'anything' }).length, 0);
+assert.deepEqual(facets([], { q: '' }), { cats: {}, years: {} });
+assert.deepEqual(yearRange([]), [Infinity, -Infinity]);
+
 console.log(`search.test.mjs: all assertions passed (${records.length} records)`);
