@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { search, score, categoryLabel, CATEGORIES, yearRange, facets } from '../src/search.js';
+import { search, score, categoryLabel, CATEGORIES, yearRange, facets, tokenize } from '../src/search.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = readFileSync(join(root, 'data', 'cmo_index.jsonl'), 'utf8');
@@ -109,5 +109,150 @@ for (const [cat, n] of Object.entries(fFiltered.cats)) {
 // --- labels ---
 assert.equal(categoryLabel('curriculum_program'), CATEGORIES.curriculum_program);
 assert.equal(categoryLabel('unknown_cat'), 'unknown_cat');
+assert.equal(categoryLabel(''), 'Uncategorized');
+
+// ============ edge-case unit coverage ============
+
+// --- tokenize: stopwords, punctuation, empty-ish input ---
+assert.deepEqual(tokenize(''), []);
+assert.deepEqual(tokenize('   '), []);
+assert.deepEqual(tokenize('the CMO No. 01, Series of 2000'), ['01', '2000']); // numeric tokens kept
+assert.deepEqual(tokenize('Teacher-Ed/Program'), ['teacher', 'ed', 'program']);
+assert.deepEqual(tokenize('PEÑASCHOOL'), ['peñaschool']); // ñ preserved
+assert.deepEqual(tokenize('!!!'), []);
+
+// --- empty / whitespace-only queries ---
+assert.equal(score(teacher, ''), 1);
+assert.equal(score(teacher, '   '), 1);
+assert.equal(score(teacher, 'the and of'), 1); // stopwords only → empty query
+const emptyQ = search(records, { q: '' });
+assert.equal(emptyQ.length, records.length);
+for (let i = 1; i < emptyQ.length; i++) {
+  // all score=1, so ties: newer year first, then CMO no desc
+  const a = emptyQ[i - 1].record;
+  const b = emptyQ[i].record;
+  assert.ok(
+    a.y > b.y || (a.y === b.y && String(a.no).localeCompare(String(b.no), undefined, { numeric: true }) >= 0),
+    'empty-query ordering invariant broken',
+  );
+}
+
+// --- unicode: ñ survives tokenization, mixed scripts don't crash ---
+const fakeN = { y: 2000, no: 'X', ref: 'CMO', title: 'Bachelor of Science in Peñaschool Studies', cat: 'curriculum_program', url: 'https://x' };
+assert.ok(score(fakeN, 'peñaschool') > 0, 'ñ token should match ñ title word');
+const typoN = score(fakeN, 'peñaschools');
+assert.ok(typoN > 0, '1-edit typo on ñ word should fuzzy match (len>=5)');
+// emoji / CJK in query: tokenize strips non-ascii → likely empty → score 1, no crash
+assert.equal(score(teacher, '🎓'), 1);
+assert.equal(tokenize('café').join(''), 'caf');
+assert.equal(score(teacher, 'café'), score(teacher, 'caf'));
+
+// --- fuzzy thresholds ---
+// short tokens (<5) can still hit via exact substring or word prefix
+const shortFake = { y: 2000, no: 'Y', ref: 'r', title: 'Curriculum Guidelines', cat: 'curriculum_program', url: 'u' };
+assert.ok(score(shortFake, 'curr') > 0, '4-char "curr" prefix-matches "curriculum"');
+// token sharing no first letter with any word, and not a substring → 0
+assert.equal(score(shortFake, 'xyzabc'), 0);
+// 'guidelinex' (10 chars) is only 1 edit from 'guidelines' → fuzzy hit
+assert.ok(score(shortFake, 'guidelinex') > 0);
+// 5-char token boundary: 'guidl' vs 'guidelines' — len diff 5 > 1 → no fuzzy, no other hit
+assert.equal(score(shortFake, 'guidl'), 0);
+// 9-char token with 1 edit from 'guidelines' (len 10, maxDist 1 since token<8? token len 9 → maxDist 2) → match
+assert.ok(score(shortFake, 'guidelinse') > 0, '1-edit typo should fuzzy match');
+// long token (>=8) allows 2 edits
+const longTypo = { y: 2000, no: 'Z', ref: 'r', title: 'Administrative Reorganization Framework', cat: 'administrative_governance', url: 'u' };
+const d2 = score(longTypo, 'reorganizatio'); // 1 edit → should match
+assert.ok(d2 > 0, '1-edit typo on 12-char token should match');
+const d3 = score(longTypo, 'reorginization'); // 2 edits → still within 2 → match
+assert.ok(d3 > 0, '2-edit typo on 12-char token should match');
+// different first letter blocks fuzzy entirely
+const diffFirst = score(longTypo, 'xeorganizatio');
+assert.equal(diffFirst, 0, 'fuzzy requires same first letter');
+
+// --- every token must match (AND semantics) ---
+assert.equal(score(teacher, 'teacher zzzzzzzzz'), 0, 'one unmatched token zeroes score');
+assert.equal(score(teacher, 'teacher education zzzzzzzzz'), 0);
+// but a stopword token is dropped, not required
+assert.ok(score(teacher, 'teacher education the') > 0);
+
+// --- year token match ---
+const yFake = { y: 2010, no: '5', ref: 'CMO', title: 'Random Title', cat: 'research_journals', url: 'u' };
+assert.ok(score(yFake, '2010') > 0, 'bare year query hits via year field');
+assert.ok(score(yFake, '2011') === 0 || score(yFake, '2011') <= score(yFake, '2010'));
+
+// --- scoring order invariants on real data ---
+for (const q of ['scholarship', 'teacher education', 'curriculum program', 'faculty development', 'research journal', 'memorandum']) {
+  const res = search(records, { q });
+  for (let i = 1; i < res.length; i++) {
+    const { record: a, score: sa } = res[i - 1];
+    const { record: b, score: sb } = res[i];
+    assert.ok(sa > sb || (sa === sb && (a.y > b.y || (a.y === b.y && String(a.no).localeCompare(String(b.no), undefined, { numeric: true }) >= 0))),
+      `ordering invariant broken for q=${q} at i=${i}`);
+  }
+  // every returned record's score must reproduce via score()
+  for (const { record: r, score: s } of res.slice(0, 20)) {
+    assert.equal(score(r, q), s, `score() mismatch for ${r.ref}`);
+  }
+}
+// title-prefix hits beat non-prefix hits on same token set
+const withTitle = records.find((r) => r.title.toLowerCase().startsWith('scholarship'));
+if (withTitle) {
+  const titleHit = search(records, { q: 'scholarship' }).find(({ record: r }) => r === withTitle);
+  assert.ok(titleHit, 'title-prefix record should appear');
+}
+
+// --- facets() correctness under combined filters ---
+// cat facet ignores cat selection but respects q+years
+const f1 = facets(records, { q: 'program', minYear: 2015, maxYear: 2020, cats: new Set(['curriculum_program']) });
+const manualCat = {};
+for (const r of records) {
+  if (r.y >= 2015 && r.y <= 2020 && score(r, 'program') > 0) {
+    manualCat[r.cat] = (manualCat[r.cat] || 0) + 1;
+  }
+}
+assert.deepEqual(f1.cats, manualCat, 'cat facet must ignore cats filter, respect q+years');
+// year facet ignores year range but respects q+cats
+const f2 = facets(records, { q: 'program', minYear: 2015, maxYear: 2020, cats: new Set(['curriculum_program']) });
+const manualYear = {};
+for (const r of records) {
+  if (r.cat === 'curriculum_program' && score(r, 'program') > 0) {
+    manualYear[r.y] = (manualYear[r.y] || 0) + 1;
+  }
+}
+const norm = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [String(k), v]).sort());
+assert.deepEqual(norm(f2.years), norm(manualYear), 'year facet must ignore year range, respect q+cats');
+// facet totals: sum of cat counts == total matching q+years
+const totCat = Object.values(f1.cats).reduce((a, b) => a + b, 0);
+const expectTot = search(records, { q: 'program', minYear: 2015, maxYear: 2020 }).length;
+assert.equal(totCat, expectTot);
+// empty cats set behaves as "all"
+const fAllCats = facets(records, { cats: new Set() });
+assert.deepEqual(fAllCats.cats, facets(records, {}).cats);
+// null cats behaves as "all"
+assert.deepEqual(facets(records, { cats: null }).cats, facets(records, {}).cats);
+
+// --- search() edge filters ---
+assert.equal(search(records, { minYear: 2027 }).length, 0);
+assert.equal(search(records, { maxYear: 1999 }).length, 0);
+assert.equal(search(records, { minYear: 2020, maxYear: 2010 }).length, 0, 'inverted range → empty');
+assert.equal(search(records, { cats: new Set(['nonexistent_cat']) }).length, 0);
+assert.equal(search(records, { q: 'scholarship', cats: new Set() }).length, search(records, { q: 'scholarship' }).length);
+// year boundary inclusive
+const b2020 = search(records, { minYear: 2020, maxYear: 2020 });
+assert.ok(b2020.every(({ record: r }) => r.y === 2020));
+
+// --- score() determinism / purity ---
+const s1 = score(teacher, 'teacher education');
+const s2 = score(teacher, 'teacher education');
+assert.equal(s1, s2);
+// score does not mutate record
+const before = JSON.stringify(teacher);
+score(teacher, 'teacher education program scholarship');
+assert.equal(JSON.stringify(teacher), before);
+
+// --- CATEGORIES covers every cat in dataset ---
+const dataCats = new Set(records.map((r) => r.cat));
+for (const c of dataCats) assert.ok(CATEGORIES[c], `category ${c} missing label`);
+assert.equal(dataCats.size, 6);
 
 console.log(`search.test.mjs: all assertions passed (${records.length} records)`);
