@@ -324,4 +324,31 @@ assert.equal(search([], { q: 'anything' }).length, 0);
 assert.deepEqual(facets([], { q: '' }), { cats: {}, years: {} });
 assert.deepEqual(yearRange([]), [Infinity, -Infinity]);
 
+// --- performance smoke: full-corpus search stays well under 50ms ---
+// Runs several representative query shapes; each must complete in <50ms on
+// the full 969-record index. Threshold is generous (CI runners are slower
+// than dev boxes) but still catches accidental O(n²) regressions.
+const perfQueries = [
+  { q: 'teacher education' },
+  { q: 'scholarship student services' },
+  { q: 'guidelines moratorium' },
+  { q: 'enseñanza' },
+  { q: '' },
+  { q: 'a', cats: new Set(['scholarship_student_services']), minYear: 2015, maxYear: 2026 },
+];
+for (const opts of perfQueries) {
+  const t0 = performance.now();
+  const res = search(records, opts);
+  const ms = performance.now() - t0;
+  assert.ok(res.length >= 0, 'search must return an array');
+  assert.ok(ms < 50, `search(${JSON.stringify(opts)}) took ${ms.toFixed(1)}ms (>50ms)`);
+}
+// facets over the full corpus also stays fast
+{
+  const t0 = performance.now();
+  facets(records, { q: 'teacher' });
+  const ms = performance.now() - t0;
+  assert.ok(ms < 50, `facets() took ${ms.toFixed(1)}ms (>50ms)`);
+}
+
 console.log(`search.test.mjs: all assertions passed (${records.length} records)`);
