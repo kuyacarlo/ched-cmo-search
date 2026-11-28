@@ -26,6 +26,10 @@ for (const line of raw.split('\n')) {
     problems.push(`line ${lineNo}: invalid JSON (${err.message})`);
     continue;
   }
+  if (typeof r !== 'object' || r === null || Array.isArray(r)) {
+    problems.push(`line ${lineNo}: not a JSON object`);
+    continue;
+  }
   // Required fields for the client to render/search safely.
   const missing = ['year', 'cmo_no', 'cmo_reference', 'title', 'category', 'url']
     .filter((k) => r[k] === undefined || r[k] === null || r[k] === '');
