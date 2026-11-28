@@ -13,10 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
+      - name: Ensure pnpm
+        run: |
+          if ! command -v pnpm >/dev/null 2>&1; then
+            corepack enable && corepack prepare pnpm@10 --activate || npm install -g pnpm
+          fi
+          pnpm --version
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
