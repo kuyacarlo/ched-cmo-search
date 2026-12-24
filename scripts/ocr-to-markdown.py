@@ -19,6 +19,13 @@ series, subject), and builds a varying-depth heading hierarchy:
 
 Usage:
     python3 scripts/ocr-to-markdown.py [--limit N] [--overwrite] [--report PATH]
+        [--year YYYY ...] [--files-from PATH]
+
+Bounded selectors (same shape as scripts/ocr-corpus.py): --year is repeatable
+and restricts the run to ``downloads/<year>/*.txt``; --files-from takes one
+basename per line (.txt or .pdf suffix, or a bare stem). Both are applied
+before --limit. The report is merged by md_path, so a bounded run keeps the
+entries already recorded for every other document.
 """
 
 from __future__ import annotations
@@ -960,8 +967,29 @@ def convert_document(
 # Driver
 # ---------------------------------------------------------------------------
 
-def find_txt_files(limit: int | None = None) -> list[Path]:
+def find_txt_files(
+    limit: int | None = None,
+    years: list[int] | None = None,
+    files_from: Path | None = None,
+) -> list[Path]:
     files = sorted(DOWNLOADS_DIR.glob("*/*.txt"))
+    if years:
+        wanted_years = {str(y) for y in years}
+        files = [p for p in files if p.parent.name in wanted_years]
+    if files_from:
+        wanted = {
+            line.strip() for line in files_from.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        wanted_stems = {Path(w).stem for w in wanted}
+        wanted_names = {Path(w).name for w in wanted}
+        files = [
+            p for p in files
+            if p.name in wanted_names
+            or p.stem in wanted
+            or p.stem in wanted_stems
+            or str(p.relative_to(REPO_ROOT)) in wanted
+        ]
     if limit is not None:
         files = files[:limit]
     return files
@@ -971,12 +999,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=None, help="Process only the first N files.")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing .md files.")
+    parser.add_argument(
+        "--year", type=int, action="append", default=None,
+        help="Only process this year (repeatable); default: every year under downloads/",
+    )
+    parser.add_argument(
+        "--files-from", type=Path, default=None,
+        help="Only process the documents listed in this file (one basename per line)",
+    )
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT, help="Report JSONL path.")
     args = parser.parse_args()
 
     index = load_index()
     scan_map = load_text_layer_map()
-    txt_files = find_txt_files(args.limit)
+    txt_files = find_txt_files(args.limit, args.year, args.files_from)
 
     existing: dict[str, dict] = {}
     if args.report.exists():
@@ -1056,8 +1092,15 @@ def main() -> int:
         }
         results.append(entry)
 
+    merged = dict(existing)
+    for row in results:
+        if row.get("md_path"):
+            merged[row["md_path"]] = row
     args.report.write_text(
-        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in results),
+        "".join(
+            json.dumps(merged[key], ensure_ascii=False) + "\n"
+            for key in sorted(merged)
+        ),
         encoding="utf-8",
     )
 
