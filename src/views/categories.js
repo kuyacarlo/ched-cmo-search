@@ -17,21 +17,20 @@ export function mountCategories(root, ctx) {
 
   root.innerHTML = `
     <section class="hero wrap hero-border">
-      <div class="hero-pill">${icon('category')}<span>Policy taxonomy — ${escapeHtml(String(categories.length))} core areas across ${escapeHtml(recordsText)} CMOs</span></div>
       <div class="hero-grid hero-grid-end">
         <div class="hero-copy">
-          <h1 class="display">CHED policies, organized by domain.</h1>
-          <p class="lede">Every CHED Memorandum Order${range ? ` from ${escapeHtml(String(discovery.years.min))} to ${escapeHtml(String(discovery.years.max))}` : ''} is classified into ${escapeHtml(String(categories.length))} policy areas. Open any category to filter matching orders, OCR text, and official PDFs.</p>
+          <h1 class="display">CHED policy categories</h1>
+          <p class="lede">Every CHED Memorandum Order${range ? ` from ${escapeHtml(String(discovery.years.min))} to ${escapeHtml(String(discovery.years.max))}` : ''} is classified into ${escapeHtml(String(categories.length))} policy areas. Open any category to see matching orders, OCR text, and PDFs.</p>
         </div>
         <div class="hero-stats">
           <div class="stat-card stat-card-2">
             <div class="stat-cell">
-              <span class="stat-label">CATEGORIES</span>
+              <span class="stat-label">Categories</span>
               <span class="stat-value tabular">${escapeHtml(String(categories.length))}</span>
             </div>
             <div class="stat-divider" aria-hidden="true"></div>
             <div class="stat-cell">
-              <span class="stat-label">TOTAL RECORDS</span>
+              <span class="stat-label">Total records</span>
               <span class="stat-value tabular">${escapeHtml(recordsText)}</span>
             </div>
           </div>
@@ -41,15 +40,14 @@ export function mountCategories(root, ctx) {
 
     <section class="wrap category-list" data-categories>
       ${categories
-        .map((slug, index) => {
+        .map((slug) => {
           const count = store.peekCategoryCount(slug);
           const docs = store.peekCategoryDocs(slug);
           return `<article class="category-row" data-category-row="${escapeHtml(slug)}">
-            <div class="category-index tabular">${String(index + 1).padStart(2, '0')}</div>
             <div class="category-main">
               <div class="category-title-row">
                 <h2 class="category-title">${escapeHtml(categoryLabel(slug))}</h2>
-                <span class="count-pill${index === 0 ? ' count-pill-blue' : ''} tabular" data-cat-count>${count !== null ? `${formatNumber(count)} CMOs` : '…'}</span>
+                <span class="count-pill tabular" data-cat-count>${count !== null ? `${formatNumber(count)} CMOs` : '…'}</span>
               </div>
               <p class="category-desc">${escapeHtml(categoryDescription(slug))}</p>
               <div class="category-reps" data-cat-reps>

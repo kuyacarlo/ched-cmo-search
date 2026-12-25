@@ -37,8 +37,7 @@ export function mountFulltext(root, ctx) {
   root.innerHTML = `
     <section class="wrap fulltext-hero hero-border">
       <div class="fulltext-head">
-        <span class="eyebrow">FULL-TEXT OCR SEARCH${discovery ? ` · ${escapeHtml(formatNumber(discovery.records))} RECORDS` : ''}</span>
-        <h1 class="display">Search inside every CMO page.</h1>
+        <h1 class="display">Search inside every CMO page</h1>
         <p class="lede">Query exact phrases, section numbers, and curriculum unit tables across all ${discovery ? escapeHtml(formatNumber(discovery.records)) : 'indexed'} OCR-extracted CHED Memorandum Orders.</p>
       </div>
 
@@ -54,14 +53,14 @@ export function mountFulltext(root, ctx) {
           </div>
           <div class="fulltext-filters">
             <label class="filter-select">
-              <span class="filter-select-label">YEAR</span>
+              <span class="filter-select-label">Year</span>
               <select data-year-select>
                 <option value="">Any year</option>
                 ${yearList.map((y) => `<option value="${y}"${String(y) === String(state.year) ? ' selected' : ''}>${y}</option>`).join('')}
               </select>
             </label>
             <label class="filter-select">
-              <span class="filter-select-label">CATEGORY</span>
+              <span class="filter-select-label">Category</span>
               <select data-category-select>
                 <option value="">All categories</option>
                 ${categories
@@ -87,7 +86,7 @@ export function mountFulltext(root, ctx) {
           </div>
           <span class="mono-muted tabular" data-latency></span>
         </div>
-        <p class="helper">The search API returns at most 10 results per query. Results are ranked by relevance across titles, references, and OCR text.</p>
+        <p class="helper">Returns at most 10 results per query.</p>
       </div>
     </section>
 
@@ -125,25 +124,21 @@ export function mountFulltext(root, ctx) {
     }
   }
 
-  function passageHtml(doc, index, query) {
-    const refClass = index === 0 ? 'ref-chip-blue' : 'ref-chip';
+  function passageHtml(doc, query) {
     const score = Number.isFinite(doc.score) ? `<span class="mono-muted tabular">score ${escapeHtml(formatScore(doc.score))}</span>` : '';
     const snippet = doc.snippet
       ? `<p class="passage-snippet">“${highlightTerms(doc.snippet, query)}”</p>`
       : '';
     return `<article class="passage-card">
-      <div class="passage-top">
-        <div class="passage-chips">
-          <span class="${refClass} tabular">${escapeHtml(doc.cmoReference)}</span>
-          <span class="outline-chip tabular">${escapeHtml(doc.year ?? '')}</span>
-        </div>
-        ${score}
-      </div>
       <h2 class="passage-title">${escapeHtml(doc.title)}</h2>
+      <p class="passage-meta">
+        <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
+        <span>${escapeHtml(categoryLabel(doc.category))}</span>
+        ${score}
+      </p>
       ${snippet}
       <div class="passage-foot">
-        <span class="mono-muted">${escapeHtml(categoryLabel(doc.category))}</span>
-        <a href="${routeHref('orders', { id: doc.id })}" class="text-link-strong">Open in reader →</a>
+        <a href="${routeHref('orders', { id: doc.id })}" class="text-link-strong">Open in reader</a>
       </div>
     </article>`;
   }
@@ -205,7 +200,7 @@ export function mountFulltext(root, ctx) {
         );
         return;
       }
-      resultsEl.innerHTML = res.items.map((doc, index) => passageHtml(doc, index, state.q)).join('');
+      resultsEl.innerHTML = res.items.map((doc) => passageHtml(doc, state.q)).join('');
     } catch (err) {
       if (err?.name === 'AbortError') return;
       if (seq !== state.seq || state.destroyed) return;

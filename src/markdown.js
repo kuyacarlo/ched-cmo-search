@@ -213,6 +213,7 @@ function isBlockStart(line) {
 export function renderMarkdown(source) {
   if (!source) return '';
   const lines = String(source).replace(/\r\n?/g, '\n').split('\n');
+  const headingStack = [];
   const out = [];
   let i = 0;
 
@@ -240,7 +241,12 @@ export function renderMarkdown(source) {
 
     const heading = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
     if (heading) {
-      const level = Math.min(6, heading[1].length + 2);
+      const rawLevel = heading[1].length;
+      while (headingStack.length && headingStack[headingStack.length - 1] >= rawLevel) {
+        headingStack.pop();
+      }
+      const level = Math.min(6, 3 + headingStack.length);
+      headingStack.push(rawLevel);
       out.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
       i += 1;
       continue;

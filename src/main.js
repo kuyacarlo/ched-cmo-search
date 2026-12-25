@@ -71,10 +71,9 @@ function shellHtml() {
         <div class="wrap header-inner">
           <div class="header-left">
             <a class="brand" href="/" aria-label="CHED by Karlo — home">
-              <span class="brand-mark">${icon('account_balance')}</span>
+              <span class="brand-icon">${icon('account_balance')}</span>
               <span class="brand-name">CHED</span>
               <span class="brand-sub">by Karlo</span>
-              <span class="beta-pill">BETA</span>
             </a>
             <nav class="main-nav" aria-label="Primary">
               ${navLinks('nav-link')}
@@ -85,10 +84,10 @@ function shellHtml() {
               <span>Source records</span>${icon('north_east', 'btn-icon')}
             </a>
             <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
-              <span class="material-symbols-outlined" data-theme-icon aria-hidden="true">dark_mode</span>
+              <span data-theme-icon>${icon('dark_mode')}</span>
             </button>
-            <button type="button" class="icon-btn mobile-menu-btn" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
-              <span class="material-symbols-outlined" data-menu-icon aria-hidden="true">menu</span>
+            <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+              <span data-menu-icon>${icon('menu')}</span>
             </button>
           </div>
         </div>
@@ -133,7 +132,7 @@ function applyTheme(theme) {
     toggle.setAttribute('title', label);
     toggle.setAttribute('aria-pressed', String(next === 'light'));
   }
-  if (iconEl) iconEl.textContent = next === 'dark' ? 'dark_mode' : 'light_mode';
+  if (iconEl) iconEl.innerHTML = icon(next === 'dark' ? 'dark_mode' : 'light_mode');
 }
 
 function initTheme() {
@@ -164,7 +163,7 @@ function setMenuOpen(open) {
   nav.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
   toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  if (iconEl) iconEl.textContent = open ? 'close' : 'menu';
+  if (iconEl) iconEl.innerHTML = icon(open ? 'close' : 'menu');
 }
 
 function closeMenu() {

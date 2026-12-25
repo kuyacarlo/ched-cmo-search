@@ -44,22 +44,21 @@ export function mountApi(root, ctx) {
 
   root.innerHTML = `
     <section class="hero wrap">
-      <div class="hero-pill">${icon('database')}<span>PUBLIC JSON API</span></div>
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1 class="display">CHED policy data, built to be reused.</h1>
-          <p class="lede">Query the same source-linked CHED Memorandum Orders, category data, and full OCR text that power this archive. Read-only JSON access — no API key required.</p>
+          <h1 class="display">CHED Memorandum Orders JSON API</h1>
+          <p class="lede">Query source-linked CHED Memorandum Orders, categories, and full OCR text from a public read-only JSON API. No API key required.</p>
         </div>
         <div class="hero-stats">
           <div class="stat-card stat-card-2">
             <div class="stat-cell">
-              <span class="stat-label">ACCESS</span>
+              <span class="stat-label">Access</span>
               <span class="stat-value stat-value-md">No API key</span>
               <span class="stat-sub">Public, read-only JSON</span>
             </div>
             <div class="stat-divider" aria-hidden="true"></div>
             <div class="stat-cell">
-              <span class="stat-label">DATASETS</span>
+              <span class="stat-label">Datasets</span>
               <span class="stat-value stat-value-md tabular">${escapeHtml(String(datasetCount))} dataset${datasetCount === 1 ? '' : 's'}</span>
               <span class="stat-sub">CMO records, categories, OCR text</span>
             </div>
@@ -71,9 +70,7 @@ export function mountApi(root, ctx) {
     <section class="wrap api-explorer">
       <div class="section-head section-head-tight">
         <div class="section-head-copy">
-          <span class="eyebrow">INTERACTIVE EXPLORER</span>
-          <h2 class="headline-lg">Try a query</h2>
-          <p class="section-note">Requests run against the live public endpoint on this origin. Search terms are sent in the URL.</p>
+          <h2 class="headline-lg">Query the API</h2>
         </div>
       </div>
 
@@ -126,13 +123,12 @@ export function mountApi(root, ctx) {
           </div>
 
           <button type="submit" class="btn-primary btn-block">
-            <span class="mono">&gt;_</span>
             <span>Send API request</span>
             ${icon('arrow_forward', 'btn-icon')}
           </button>
 
           <div class="example-block">
-            <span class="eyebrow">TRY AN EXAMPLE</span>
+            <span class="field-label">Examples</span>
             <div class="example-chips" data-api-examples>
               ${EXAMPLES.map(
                 (example) =>
@@ -144,7 +140,7 @@ export function mountApi(root, ctx) {
 
         <div class="api-response-card">
           <div class="api-response-head">
-            <span class="eyebrow">JSON RESPONSE</span>
+            <span class="field-label">Response</span>
             <span class="api-response-meta mono-muted tabular" data-response-meta></span>
             <button type="button" class="btn-outline btn-xs" data-copy-json>
               ${icon('content_copy', 'btn-icon')}<span data-copy-label>Copy JSON</span>
@@ -158,14 +154,13 @@ export function mountApi(root, ctx) {
     <section class="wrap quickstart">
       <div class="section-head section-head-tight">
         <div class="section-head-copy">
-          <span class="eyebrow">QUICK START</span>
           <h2 class="headline-lg">Use it from any HTTP client</h2>
         </div>
       </div>
       <div class="snippet-grid">
         <div class="snippet-card">
           <div class="snippet-head">
-            <span class="eyebrow">CURL</span>
+            <h3 class="snippet-title">cURL</h3>
             <button type="button" class="btn-outline btn-xs" data-copy-snippet="curl">
               <span data-copy-label>Copy</span>
             </button>
@@ -174,7 +169,7 @@ export function mountApi(root, ctx) {
         </div>
         <div class="snippet-card">
           <div class="snippet-head">
-            <span class="eyebrow">JAVASCRIPT</span>
+            <h3 class="snippet-title">JavaScript</h3>
             <button type="button" class="btn-outline btn-xs" data-copy-snippet="js">
               <span data-copy-label>Copy</span>
             </button>
@@ -188,7 +183,6 @@ const data = await res.json();</pre>
     <section class="wrap reference">
       <div class="section-head section-head-tight">
         <div class="section-head-copy">
-          <span class="eyebrow">REFERENCE</span>
           <h2 class="headline-lg">Endpoints and parameters</h2>
         </div>
       </div>

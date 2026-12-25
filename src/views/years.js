@@ -6,7 +6,7 @@ import {
   seriesYears,
 } from '../catalog.js';
 import { routeHref } from '../router.js';
-import { emptyBlock, errorBlock, errorMessage, escapeHtml, icon, loadingBlock } from '../ui.js';
+import { emptyBlock, errorBlock, errorMessage, escapeHtml, loadingBlock } from '../ui.js';
 import { mapLimit } from '../store.js';
 import { sanitizeYear } from './shared.js';
 
@@ -37,26 +37,25 @@ export function mountYears(root, ctx) {
 
   root.innerHTML = `
     <section class="hero wrap hero-border">
-      <div class="hero-pill">${icon('calendar_month')}<span>Chronological series index — ${years.min} through ${years.max}</span></div>
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1 class="display">Memorandum Orders by series year.</h1>
-          <p class="lede">Browse ${yearList.length} years of Commission on Higher Education issuances in chronological order. Select any series year to inspect its list of CMOs.</p>
+          <h1 class="display">Memorandum Orders by series year</h1>
+          <p class="lede">Browse ${yearList.length} years of Commission on Higher Education issuances in chronological order. Select any series year to see its memorandum orders.</p>
         </div>
         <div class="hero-stats">
           <div class="stat-card stat-card-3">
             <div class="stat-cell">
-              <span class="stat-label">SERIES YEARS</span>
+              <span class="stat-label">Series years</span>
               <span class="stat-value tabular">${yearList.length}</span>
               <span class="stat-sub">${escapeHtml(formatYearRange(years))}</span>
             </div>
             <div class="stat-cell">
-              <span class="stat-label">TOTAL CMOs</span>
+              <span class="stat-label">Total CMOs</span>
               <span class="stat-value tabular">${escapeHtml(formatNumber(discovery.records))}</span>
               <span class="stat-sub">indexed</span>
             </div>
             <div class="stat-cell">
-              <span class="stat-label">PEAK YEAR</span>
+              <span class="stat-label">Peak year</span>
               <span class="stat-value tabular" data-peak-year>…</span>
               <span class="stat-sub" data-peak-count>loading counts</span>
             </div>
@@ -68,7 +67,6 @@ export function mountYears(root, ctx) {
     <section class="wrap years-section">
       <div class="section-row">
         <h2 class="headline-md">All ${yearList.length} series years</h2>
-        <span class="mono-muted">Click a year to inspect</span>
       </div>
 
       <div class="year-grid" data-year-grid>
@@ -87,10 +85,7 @@ export function mountYears(root, ctx) {
 
       <div class="spotlight" data-spotlight>
         <div class="spotlight-head">
-          <div class="spotlight-head-left">
-            <span class="spotlight-badge tabular" data-spotlight-badge>Series</span>
-            <h3 class="spotlight-title" data-spotlight-title>Choose a series year</h3>
-          </div>
+          <h3 class="spotlight-title" data-spotlight-title>Choose a series year</h3>
           <span class="spotlight-meta tabular" data-spotlight-meta></span>
         </div>
         <div class="spotlight-cards" data-spotlight-cards>${loadingBlock('Loading year index…')}</div>
@@ -102,7 +97,6 @@ export function mountYears(root, ctx) {
   `;
 
   const gridEl = root.querySelector('[data-year-grid]');
-  const badgeEl = root.querySelector('[data-spotlight-badge]');
   const titleEl = root.querySelector('[data-spotlight-title]');
   const metaEl = root.querySelector('[data-spotlight-meta]');
   const cardsEl = root.querySelector('[data-spotlight-cards]');
@@ -145,7 +139,6 @@ export function mountYears(root, ctx) {
 
   async function loadSpotlight(year) {
     const seq = ++state.spotlightSeq;
-    badgeEl.textContent = `Series of ${year}`;
     titleEl.textContent = `Memorandum Orders, Series of ${year}`;
     browseYearEl.href = routeHref('orders', { year });
     browseYearEl.hidden = false;
@@ -163,14 +156,14 @@ export function mountYears(root, ctx) {
         .map((doc) => {
           const href = routeHref('orders', { id: doc.id, year });
           return `<article class="spot-card">
-            <div class="spot-card-top">
-              <span class="spot-card-ref tabular">${escapeHtml(doc.cmoReference)}</span>
-              <span class="spot-card-cat">${escapeHtml(categoryLabel(doc.category))}</span>
-            </div>
             <h4 class="spot-card-title">${escapeHtml(doc.title)}</h4>
+            <p class="spot-card-meta">
+              <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
+              <span>${escapeHtml(categoryLabel(doc.category))}</span>
+            </p>
             <div class="spot-card-foot">
               <span class="mono-muted">OCR · PDF</span>
-              <a href="${href}" class="text-link-strong">Open →</a>
+              <a href="${href}" class="text-link-strong">Open</a>
             </div>
           </article>`;
         })
