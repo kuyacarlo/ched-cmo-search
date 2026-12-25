@@ -129,7 +129,8 @@ export function mountFulltext(root, ctx) {
     const snippet = doc.snippet
       ? `<p class="passage-snippet">“${highlightTerms(doc.snippet, query)}”</p>`
       : '';
-    return `<article class="passage-card">
+    const href = routeHref('orders', { id: doc.id });
+    return `<article class="passage-card" data-href="${escapeHtml(href)}">
       <p class="passage-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
         ${score}
@@ -234,7 +235,11 @@ export function mountFulltext(root, ctx) {
       yearSelect.value = '';
       categorySelect.value = '';
       runSearch({ push: true });
+      return;
     }
+    if (event.target.closest('a, button')) return;
+    const card = event.target.closest('[data-href]');
+    if (card) ctx.navigate(card.dataset.href);
   });
 
   if (!hasQParam) syncUrl();

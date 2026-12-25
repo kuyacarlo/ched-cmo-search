@@ -278,7 +278,7 @@ export function mountOrders(root, ctx) {
   function listCardHtml(doc) {
     const active = doc.id === state.selectedId;
     const badge = active ? '<span class="badge-reading">Reading now</span>' : '';
-    return `<article class="list-card${active ? ' active' : ''}">
+    return `<article class="list-card${active ? ' active' : ''}" data-doc-id="${escapeHtml(doc.id)}">
       <button type="button" class="list-card-button" data-doc-id="${escapeHtml(doc.id)}" aria-pressed="${active}" aria-label="${escapeHtml(`${doc.cmoReference} — ${doc.title}`)}">
         <span class="list-card-top">
           <span class="tabular">${escapeHtml(doc.cmoReference)}</span>

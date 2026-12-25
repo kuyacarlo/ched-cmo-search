@@ -163,7 +163,7 @@ export function mountYears(root, ctx) {
 
   function spotCardHtml(doc, year) {
     const href = routeHref('orders', { id: doc.id, year });
-    return `<article class="spot-card">
+    return `<article class="spot-card" data-href="${escapeHtml(href)}">
       <p class="spot-card-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
       </p>
@@ -274,6 +274,12 @@ export function mountYears(root, ctx) {
     const card = event.target.closest('[data-year-card]');
     if (!card) return;
     selectYear(Number(card.dataset.yearCard), { user: true });
+  });
+
+  cardsEl.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) return;
+    const card = event.target.closest('[data-href]');
+    if (card) ctx.navigate(card.dataset.href);
   });
 
   if (state.selectedYear) {

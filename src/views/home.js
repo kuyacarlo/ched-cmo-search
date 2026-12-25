@@ -211,7 +211,7 @@ export function mountHome(root, ctx) {
 
   function cardHtml(doc) {
     const href = `/memorandum-orders?id=${encodeURIComponent(doc.id)}`;
-    return `<article class="doc-card">
+    return `<article class="doc-card" data-href="${escapeHtml(href)}">
       <p class="doc-card-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
       </p>
@@ -382,7 +382,11 @@ export function mountHome(root, ctx) {
       state.category = '';
       yearSelect.value = '';
       applyFilterChange();
+      return;
     }
+    if (event.target.closest('a, button, select, input')) return;
+    const card = event.target.closest('[data-href]');
+    if (card) ctx.navigate(card.dataset.href);
   });
 
   searchForm.addEventListener('submit', (event) => {

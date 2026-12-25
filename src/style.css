@@ -183,10 +183,10 @@ pre {
 
 .wrap {
   width: 100%;
-  max-width: 80rem;
+  max-width: none;
   margin: 0 auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  padding-left: clamp(1rem, 2.5vw, 3rem);
+  padding-right: clamp(1rem, 2.5vw, 3rem);
 }
 
 /* ---- Type helpers ---- */
@@ -1187,6 +1187,7 @@ pre {
   flex-direction: column;
   justify-content: flex-start;
   gap: 0.75rem;
+  cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-fast);
 }
 
@@ -1491,6 +1492,7 @@ pre {
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--surface-container);
+  cursor: pointer;
   transition:
     border-color var(--dur-fast) var(--ease-fast),
     background-color var(--dur-fast) var(--ease-fast);
@@ -1727,7 +1729,7 @@ a.cat-chip:hover,
 .reader-pdf-frame {
   display: block;
   width: 100%;
-  height: min(75vh, 58rem);
+  height: min(82vh, 70rem);
   min-height: 32rem;
   border: 0;
   background: #ffffff;
@@ -2241,6 +2243,7 @@ a.cat-chip:hover,
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  cursor: pointer;
 }
 
 .spot-card-top {
@@ -2442,6 +2445,7 @@ a.cat-chip:hover,
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-fast);
 }
 
@@ -3207,16 +3211,13 @@ mark {
   }
 
   .orders-layout {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
     gap: 1.5rem;
   }
 
-  .orders-list-col {
-    grid-column: span 5;
-  }
-
+  .orders-list-col,
   .orders-reader-col {
-    grid-column: span 7;
+    grid-column: auto;
   }
 
   .reader-body {
@@ -4045,7 +4046,7 @@ mark {
 
 @media (min-width: 100rem) {
   .card-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
