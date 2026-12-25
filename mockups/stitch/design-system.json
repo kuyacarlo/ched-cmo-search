@@ -1,0 +1,302 @@
+{
+  "components": null,
+  "designMd": "---\nname: 'CHED Memorandum Orders Archive'\ndescription: 'Dark slate Juris.ph-style civic policy archive for 969 Philippine CHED Memorandum Orders (2000\u20132026) with Source Serif 4 display titles, Inter UI, and JetBrains Mono reference badges.'\ntitle: 'CHED Memorandum Orders Archive'\nversion: 3.0.0\ngenerated: true\ncolors:\n  primary: '#ffffff'\n  on-primary: '#0f172a'\n  primary-hover: '#e2e8f0'\n  accent-blue: '#2563eb'\n  on-accent-blue: '#ffffff'\n  secondary: '#1e293b'\n  on-secondary: '#f8fafc'\n  accent: '#f59e0b'\n  on-accent: '#0f172a'\n  neutral: '#1e293b'\n  surface: '#0f172a'\n  on-surface: '#ffffff'\n  on-surface-variant: '#94a3b8'\n  surface-dim: '#0b1120'\n  surface-container: '#1e293b'\n  surface-container-high: '#263348'\n  background: '#0f172a'\n  text-primary: '#ffffff'\n  text-secondary: '#94a3b8'\n  text-muted: '#64748b'\n  border: '#334155'\n  outline: '#334155'\n  border-subtle: '#1e293b'\n  error: '#ef4444'\n  success: '#10b981'\ntypography:\n  display-lg:\n    fontFamily: 'Source Serif 4'\n    fontSize: 52px\n    fontWeight: 700\n    lineHeight: 1.1\n  display-lg-mobile:\n    fontFamily: 'Source Serif 4'\n    fontSize: 34px\n    fontWeight: 700\n    lineHeight: 1.15\n  headline-lg:\n    fontFamily: 'Inter'\n    fontSize: 30px\n    fontWeight: 700\n    lineHeight: 1.2\n  headline-md:\n    fontFamily: 'Inter'\n    fontSize: 22px\n    fontWeight: 600\n    lineHeight: 1.25\n  headline-sm:\n    fontFamily: 'Inter'\n    fontSize: 18px\n    fontWeight: 600\n    lineHeight: 1.3\n  title-serif:\n    fontFamily: 'Source Serif 4'\n    fontSize: 17px\n    fontWeight: 600\n    lineHeight: 1.35\n  title-lg:\n    fontFamily: 'Inter'\n    fontSize: 16px\n    fontWeight: 600\n    lineHeight: 1.35\n  body-md:\n    fontFamily: 'Inter'\n    fontSize: 15px\n    fontWeight: 400\n    lineHeight: 1.6\n  body-sm:\n    fontFamily: 'Inter'\n    fontSize: 13px\n    fontWeight: 400\n    lineHeight: 1.5\n  label-sm:\n    fontFamily: 'Inter'\n    fontSize: 12px\n    fontWeight: 500\n    lineHeight: 1.4\n  mono-sm:\n    fontFamily: 'JetBrains Mono'\n    fontSize: 12px\n    fontWeight: 500\n    lineHeight: 1.4\nrounded:\n  sm: 4px\n  DEFAULT: 6px\n  md: 8px\n  lg: 12px\n  xl: 16px\n  '2xl': 20px\n  full: 9999px\nspacing:\n  unit: 8px\n  xs: 4px\n  sm: 8px\n  md: 16px\n  lg: 24px\n  xl: 32px\nmotion:\n  fast:\n    duration: 150ms\n    timingFunction: ease-out\n  standard:\n    duration: 250ms\n    timingFunction: ease-in-out\n---\n\n# Design System Specification\n\n## Overview\nDark slate civic policy archive styled after Juris.ph for the Philippine Commission on Higher Education (CHED) Memorandum Orders (2000\u20132026). Uses `#0f172a` slate-900 page background, `#1e293b` slate-800 panels, `#334155` 1px borders, `#2563eb` blue accent, white headings, `#94a3b8` slate-400 body copy, `Source Serif 4` display and card titles, `Inter` UI, and `JetBrains Mono` reference badges.\n\n## Colors\n- **Background / Surface**: #0f172a\n- **Surface Container (Panels & Cards)**: #1e293b\n- **Surface Dim (Disclaimer & Footer)**: #0b1120\n- **Border / Outline**: #334155\n- **Blue Accent**: #2563eb\n- **Primary Button**: #ffffff (with #0f172a text)\n- **BETA Pill**: #f59e0b (with #0f172a text)\n- **Headings**: #ffffff\n- **Body**: #94a3b8\n\n## Typography\n- **Display & Card Titles**: Source Serif 4 (fallback Lora, serif)\n- **UI & Body**: Inter\n- **Monospace Badges**: JetBrains Mono\n\n## Do's and Don'ts\n- **Do**: Keep flat `#1e293b` panels with crisp `1px` `#334155` borders and `tabular-nums` on counts and years.\n- **Don't**: Use light mode, white cards, gradients, glassmorphism, or heavy shadows.\n",
+  "displayName": "Design System",
+  "identity": {
+    "description": "Dark slate civic policy archive styled after Juris.ph for the Philippine Commission on Higher Education (CHED) Memorandum Orders (2000\u20132026). Uses `#0f172a` slate-900 page background, `#1e293b` slate-800 panels, `#334155` 1px borders, `#2563eb` blue accent, white headings, `#94a3b8` slate-400 body copy, `Source Serif 4` display and card titles, `Inter` UI, and `JetBrains Mono` reference badges.",
+    "name": "CHED Memorandum Orders Archive",
+    "statement": "Dark slate Juris.ph-style civic policy archive for 969 Philippine CHED Memorandum Orders (2000\u20132026) with Source Serif 4 display titles, Inter UI, and JetBrains Mono reference badges."
+  },
+  "source": "harness",
+  "tokens": {
+    "colors": [
+      {
+        "foreground": "#0f172a",
+        "id": "accent",
+        "name": "Accent",
+        "role": "accent",
+        "value": "#f59e0b"
+      },
+      {
+        "foreground": "#ffffff",
+        "id": "accent-blue",
+        "name": "Accent Blue",
+        "role": "accent-blue",
+        "value": "#2563eb"
+      },
+      {
+        "id": "background",
+        "name": "Background",
+        "role": "background",
+        "value": "#0f172a"
+      },
+      {
+        "id": "border",
+        "name": "Border",
+        "role": "border",
+        "value": "#334155"
+      },
+      {
+        "id": "border-subtle",
+        "name": "Border Subtle",
+        "role": "border-subtle",
+        "value": "#1e293b"
+      },
+      {
+        "id": "error",
+        "name": "Error",
+        "role": "error",
+        "value": "#ef4444"
+      },
+      {
+        "id": "neutral",
+        "name": "Neutral",
+        "role": "neutral",
+        "value": "#1e293b"
+      },
+      {
+        "id": "outline",
+        "name": "Outline",
+        "role": "outline",
+        "value": "#334155"
+      },
+      {
+        "foreground": "#0f172a",
+        "id": "primary",
+        "name": "Primary",
+        "role": "primary",
+        "value": "#ffffff"
+      },
+      {
+        "id": "primary-hover",
+        "name": "Primary Hover",
+        "role": "primary-hover",
+        "value": "#e2e8f0"
+      },
+      {
+        "foreground": "#f8fafc",
+        "id": "secondary",
+        "name": "Secondary",
+        "role": "secondary",
+        "value": "#1e293b"
+      },
+      {
+        "id": "success",
+        "name": "Success",
+        "role": "success",
+        "value": "#10b981"
+      },
+      {
+        "foreground": "#ffffff",
+        "id": "surface",
+        "name": "Surface",
+        "role": "surface",
+        "value": "#0f172a"
+      },
+      {
+        "id": "surface-container",
+        "name": "Surface Container",
+        "role": "surface-container",
+        "value": "#1e293b"
+      },
+      {
+        "id": "surface-container-high",
+        "name": "Surface Container High",
+        "role": "surface-container-high",
+        "value": "#263348"
+      },
+      {
+        "id": "surface-dim",
+        "name": "Surface Dim",
+        "role": "surface-dim",
+        "value": "#0b1120"
+      },
+      {
+        "id": "text-muted",
+        "name": "Text Muted",
+        "role": "text-muted",
+        "value": "#64748b"
+      },
+      {
+        "id": "text-primary",
+        "name": "Text Primary",
+        "role": "text-primary",
+        "value": "#ffffff"
+      },
+      {
+        "id": "text-secondary",
+        "name": "Text Secondary",
+        "role": "text-secondary",
+        "value": "#94a3b8"
+      }
+    ],
+    "radius": [
+      {
+        "id": "2xl",
+        "name": "2xl",
+        "value": "20px"
+      },
+      {
+        "id": "DEFAULT",
+        "name": "DEFAULT",
+        "value": "6px"
+      },
+      {
+        "id": "full",
+        "name": "full",
+        "value": "9999px"
+      },
+      {
+        "id": "lg",
+        "name": "lg",
+        "value": "12px"
+      },
+      {
+        "id": "md",
+        "name": "md",
+        "value": "8px"
+      },
+      {
+        "id": "sm",
+        "name": "sm",
+        "value": "4px"
+      },
+      {
+        "id": "xl",
+        "name": "xl",
+        "value": "16px"
+      }
+    ],
+    "spacing": [
+      {
+        "id": "lg",
+        "name": "lg",
+        "value": "24px"
+      },
+      {
+        "id": "md",
+        "name": "md",
+        "value": "16px"
+      },
+      {
+        "id": "sm",
+        "name": "sm",
+        "value": "8px"
+      },
+      {
+        "id": "unit",
+        "name": "unit",
+        "value": "8px"
+      },
+      {
+        "id": "xl",
+        "name": "xl",
+        "value": "32px"
+      },
+      {
+        "id": "xs",
+        "name": "xs",
+        "value": "4px"
+      }
+    ],
+    "surface": {
+      "dark": {
+        "background": "#0f172a",
+        "foreground": "#ffffff",
+        "onSurface": "#94a3b8",
+        "outline": "#334155",
+        "surface": "#1e293b"
+      },
+      "light": {
+        "background": "#0f172a",
+        "foreground": "#ffffff",
+        "onSurface": "#94a3b8",
+        "outline": "#334155",
+        "surface": "#1e293b"
+      }
+    },
+    "type": [
+      {
+        "family": "Inter",
+        "id": "body-md",
+        "lineHeight": "1.6",
+        "name": "Body MD",
+        "size": "15px",
+        "weight": 400
+      },
+      {
+        "family": "Inter",
+        "id": "body-sm",
+        "lineHeight": "1.5",
+        "name": "Body SM",
+        "size": "13px",
+        "weight": 400
+      },
+      {
+        "family": "Source Serif 4",
+        "id": "display-lg",
+        "lineHeight": "1.1",
+        "name": "Display LG",
+        "size": "52px",
+        "weight": 700
+      },
+      {
+        "family": "Inter",
+        "id": "headline-lg",
+        "lineHeight": "1.2",
+        "name": "Headline LG",
+        "size": "30px",
+        "weight": 700
+      },
+      {
+        "family": "Inter",
+        "id": "headline-md",
+        "lineHeight": "1.25",
+        "name": "Headline MD",
+        "size": "22px",
+        "weight": 600
+      },
+      {
+        "family": "Inter",
+        "id": "headline-sm",
+        "lineHeight": "1.3",
+        "name": "Headline SM",
+        "size": "18px",
+        "weight": 600
+      },
+      {
+        "family": "Inter",
+        "id": "label-sm",
+        "lineHeight": "1.4",
+        "name": "Label SM",
+        "size": "12px",
+        "weight": 500
+      },
+      {
+        "family": "JetBrains Mono",
+        "id": "mono-sm",
+        "lineHeight": "1.4",
+        "name": "Mono SM",
+        "size": "12px",
+        "weight": 500
+      },
+      {
+        "family": "Inter",
+        "id": "title-lg",
+        "lineHeight": "1.35",
+        "name": "Title LG",
+        "size": "16px",
+        "weight": 600
+      },
+      {
+        "family": "Source Serif 4",
+        "id": "title-serif",
+        "lineHeight": "1.35",
+        "name": "Title Serif",
+        "size": "17px",
+        "weight": 600
+      }
+    ]
+  },
+  "version": 1
+}

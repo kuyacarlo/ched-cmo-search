@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHED — Full-Text OCR Search</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e77341ab7cef1050===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#ffffff',
+        'on-primary': '#0f172a',
+        'primary-hover': '#e2e8f0',
+        'accent-blue': '#2563eb',
+        'on-accent-blue': '#ffffff',
+        'secondary': '#1e293b',
+        'on-secondary': '#f8fafc',
+        'accent': '#f59e0b',
+        'on-accent': '#0f172a',
+        'neutral': '#1e293b',
+        'surface': '#0f172a',
+        'on-surface': '#ffffff',
+        'on-surface-variant': '#94a3b8',
+        'surface-dim': '#0b1120',
+        'surface-container': '#1e293b',
+        'surface-container-high': '#263348',
+        'background': '#0f172a',
+        'text-primary': '#ffffff',
+        'text-secondary': '#94a3b8',
+        'text-muted': '#64748b',
+        'border': '#334155',
+        'outline': '#334155',
+        'border-subtle': '#1e293b',
+        'error': '#ef4444',
+        'success': '#10b981',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        '2xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '8px',
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '1.1', fontWeight: '700' }],
+        'display-lg-mobile': ['34px', { lineHeight: '1.15', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '1.2', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '1.25', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '1.3', fontWeight: '600' }],
+        'title-serif': ['17px', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '1.35', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '1.6', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'fast': '150ms',
+        'standard': '250ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'ease-out',
+        'standard': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-accent-blue selection:text-on-accent-blue">
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Thin Disclaimer Strip -->
+    <div class="border-b border-border bg-surface-dim">
+      <div class="max-w-7xl mx-auto px-6 h-8 flex items-center justify-between text-label-sm font-label text-on-surface-variant">
+        <div class="flex items-center gap-2">
+          <span class="text-on-surface font-medium">Independent project — not official</span>
+          <span>•</span>
+          <span>CHED by Karlo is an independent higher education policy research service, not a government website.</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-4">
+          <a href="#" class="hover:text-on-surface transition-colors">legacy.ched.gov.ph source</a>
+          <a href="#" class="hover:text-on-surface transition-colors">Official PDF archive</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 border-b border-border bg-surface">
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-6">
+          <a href="../03356cef3a93415891a3175ac6b60c9c/index.html" class="flex items-center gap-2.5 shrink-0">
+            <span class="w-7 h-7 rounded bg-accent-blue text-on-accent-blue flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg">account_balance</span>
+            </span>
+            <span class="font-headline text-title-lg text-on-surface tracking-tight font-bold">CHED</span>
+            <span class="text-label-sm font-label text-on-surface-variant">by Karlo</span>
+            <span class="px-1.5 py-0.5 rounded-sm bg-accent text-on-accent font-mono text-mono-sm uppercase tracking-wider font-semibold">BETA</span>
+          </a>
+
+          <nav class="hidden lg:flex items-center gap-5 text-body-sm font-label">
+            <a href="../memorandum-orders/MemorandumOrders.html" class="text-on-surface-variant hover:text-on-surface transition-colors py-5">Memorandum Orders</a>
+            <a href="../categories/Categories.html" class="text-on-surface-variant hover:text-on-surface transition-colors py-5">Categories</a>
+            <a href="../year-index/YearIndex.html" class="text-on-surface-variant hover:text-on-surface transition-colors py-5">Year Index</a>
+            <a href="../full-text/FullText.html" class="text-on-surface font-medium border-b-2 border-accent-blue py-5">Full Text</a>
+            <a href="../public-api/PublicAPI.html" class="text-on-surface-variant hover:text-on-surface transition-colors py-5">API</a>
+            <a href="../mcp-server/MCPServer.html" class="text-on-surface-variant hover:text-on-surface transition-colors py-5">MCP</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3 text-body-sm font-label shrink-0">
+          <a href="https://legacy.ched.gov.ph" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary hover:bg-primary-hover font-medium text-body-sm transition-colors">
+            <span>Source records</span>
+            <span class="material-symbols-outlined text-body-sm">north_east</span>
+          </a>
+          <button type="button" aria-label="Toggle theme" class="w-8 h-8 rounded-full border border-border bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-body-md">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Search Header -->
+      <section class="max-w-7xl mx-auto px-6 pt-12 pb-8 border-b border-border">
+        <div class="flex flex-col gap-6">
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider">FULL-TEXT OCR CONCORDANCE · 4.71M CHARACTERS</span>
+            <h1 class="font-display text-display-lg text-on-surface tracking-tight text-balance">
+              Search inside every CMO page.
+            </h1>
+            <p class="font-body text-body-md text-on-surface-variant max-w-prose">
+              Query exact phrases, section numbers, and curriculum unit tables across all 969 OCR-extracted CHED Memorandum Orders.
+            </p>
+          </div>
+
+          <div class="border border-border rounded-2xl bg-surface-container p-4 flex flex-col gap-3">
+            <div class="flex items-center gap-2 border border-border rounded-lg bg-surface p-1.5">
+              <span class="material-symbols-outlined text-on-surface-variant pl-2.5 text-title-lg">document_scanner</span>
+              <input id="ocr-search-input" type="text" value="teacher education" class="w-full bg-transparent border-0 text-body-md text-on-surface focus:ring-0">
+              <button id="ocr-search-btn" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-primary-hover font-medium text-body-sm shrink-0">
+                <span>Search OCR</span>
+                <span class="material-symbols-outlined text-body-sm">arrow_forward</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-label-sm text-on-surface-variant">
+              <div class="flex flex-wrap items-center gap-2">
+                <span>Showing 4 of 142 matching passages for <strong id="ocr-query-label" class="text-on-surface">&#34;teacher education&#34;</strong></span>
+                <span class="text-border">·</span>
+                <button type="button" data-q="teacher education" class="ocr-chip px-2 py-0.5 rounded-full border border-accent-blue bg-accent-blue text-on-accent-blue text-label-sm">teacher education</button>
+                <button type="button" data-q="curriculum" class="ocr-chip px-2 py-0.5 rounded-full border border-border bg-surface text-on-surface-variant hover:text-on-surface text-label-sm">curriculum</button>
+                <button type="button" data-q="Excellence" class="ocr-chip px-2 py-0.5 rounded-full border border-border bg-surface text-on-surface-variant hover:text-on-surface text-label-sm">Centers of Excellence</button>
+              </div>
+              <span class="font-mono text-mono-sm tabular-nums">Index latency: 14ms</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Concordance Hits -->
+      <section class="max-w-7xl mx-auto px-6 py-8 flex flex-col gap-4">
+
+        <!-- Hit 1 -->
+        <article class="border border-border rounded-xl bg-surface-container p-6 flex flex-col gap-3 hover:border-accent-blue transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-mono text-mono-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-accent-blue text-on-accent-blue tabular-nums">CMO No. 30, s. 2004</span>
+              <span class="px-2 py-0.5 rounded-sm border border-border bg-surface text-on-surface-variant">Page 1 · Article I, Sec. 1</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">3 matches</span>
+          </div>
+          <h2 class="font-display text-headline-sm text-on-surface">
+            Revised Policies and Standards for Undergraduate Teacher Education Curriculum
+          </h2>
+          <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+            “Quality pre-service <mark class="bg-accent-blue text-on-accent-blue px-1 rounded-sm">teacher education</mark> is a key factor in quality Philippine education. In the Philippines, the pre-service preparation of teachers for the primary and secondary educational sectors...”
+          </p>
+          <div class="pt-3 border-t border-border flex items-center justify-between text-label-sm">
+            <span class="font-mono text-mono-sm text-on-surface-variant">Curriculum program · 28,410 chars</span>
+            <a href="#" class="text-on-surface font-medium hover:underline">Open in reader →</a>
+          </div>
+        </article>
+
+        <!-- Hit 2 -->
+        <article class="border border-border rounded-xl bg-surface-container p-6 flex flex-col gap-3 hover:border-accent-blue transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-mono text-mono-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-surface border border-border text-on-surface tabular-nums">CMO No. 26, s. 2007</span>
+              <span class="px-2 py-0.5 rounded-sm border border-border bg-surface text-on-surface-variant">Page 2 · Section 4</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">5 matches</span>
+          </div>
+          <h2 class="font-display text-headline-sm text-on-surface">
+            Criteria and Implementing Guidelines for Centers of Excellence (COEs) and Centers of Development (CODs) for Teacher Education Programs
+          </h2>
+          <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+            “Higher education institutions applying for designation as Centers of Excellence in <mark class="bg-accent-blue text-on-accent-blue px-1 rounded-sm">teacher education</mark> must demonstrate consistent Licensure Examination for Teachers performance above the national passing rate...”
+          </p>
+          <div class="pt-3 border-t border-border flex items-center justify-between text-label-sm">
+            <span class="font-mono text-mono-sm text-on-surface-variant">Curriculum program · 19,840 chars</span>
+            <a href="#" class="text-on-surface font-medium hover:underline">Open in reader →</a>
+          </div>
+        </article>
+
+        <!-- Hit 3 -->
+        <article class="border border-border rounded-xl bg-surface-container p-6 flex flex-col gap-3 hover:border-accent-blue transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-mono text-mono-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-surface border border-border text-on-surface tabular-nums">CMO No. 74, s. 2017</span>
+              <span class="px-2 py-0.5 rounded-sm border border-border bg-surface text-on-surface-variant">Page 4 · Section 6</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4 matches</span>
+          </div>
+          <h2 class="font-display text-headline-sm text-on-surface">
+            Policies, Standards and Guidelines for Bachelor of Elementary Education (BEEd)
+          </h2>
+          <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+            “The outcomes-based <mark class="bg-accent-blue text-on-accent-blue px-1 rounded-sm">teacher education</mark> curriculum aligns program outcomes with the Philippine Professional Standards for Teachers (PPST) across all field study and teaching internship courses...”
+          </p>
+          <div class="pt-3 border-t border-border flex items-center justify-between text-label-sm">
+            <span class="font-mono text-mono-sm text-on-surface-variant">Curriculum program · 41,220 chars</span>
+            <a href="#" class="text-on-surface font-medium hover:underline">Open in reader →</a>
+          </div>
+        </article>
+
+        <!-- Hit 4 -->
+        <article class="border border-border rounded-xl bg-surface-container p-6 flex flex-col gap-3 hover:border-accent-blue transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-mono text-mono-sm">
+              <span class="px-2 py-0.5 rounded-sm bg-surface border border-border text-on-surface tabular-nums">CMO No. 52, s. 2007</span>
+              <span class="px-2 py-0.5 rounded-sm border border-border bg-surface text-on-surface-variant">Page 1 · Addendum</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">2 matches</span>
+          </div>
+          <h2 class="font-display text-headline-sm text-on-surface">
+            Addendum to CMO 30, Series of 2004 on Teacher Education
+          </h2>
+          <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+            “To clarify the implementation of the revised <mark class="bg-accent-blue text-on-accent-blue px-1 rounded-sm">teacher education</mark> curriculum under CMO No. 30, s. 2004, HEIs shall observe the updated specialization unit distribution...”
+          </p>
+          <div class="pt-3 border-t border-border flex items-center justify-between text-label-sm">
+            <span class="font-mono text-mono-sm text-on-surface-variant">Curriculum program · 8,650 chars</span>
+            <a href="../memorandum-orders/MemorandumOrders.html" class="text-on-surface font-medium hover:underline">Open in reader →</a>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-border bg-surface-dim">
+      <div class="max-w-7xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-label-sm text-on-surface-variant">
+        <div class="flex items-center gap-3">
+          <span class="font-headline text-title-lg text-on-surface font-bold">CHED</span>
+          <span>by Karlo · 969 Memorandum Orders (2000–2026) · 4.71M OCR characters</span>
+        </div>
+        <span>Sourced from legacy.ched.gov.ph · Released to the Public Domain</span>
+      </div>
+    </footer>
+
+  </div>
+  <script>
+    (function () {
+      const input = document.getElementById('ocr-search-input');
+      const btn = document.getElementById('ocr-search-btn');
+      const label = document.getElementById('ocr-query-label');
+      const chips = document.querySelectorAll('.ocr-chip');
+      const articles = document.querySelectorAll('main section:nth-of-type(2) article');
+
+      function applyQuery(q) {
+        const term = (q || '').trim() || 'teacher education';
+        input.value = term;
+        label.textContent = '"' + term + '"';
+        const lower = term.toLowerCase();
+        articles.forEach((art) => {
+          const text = art.textContent.toLowerCase();
+          art.hidden = !text.includes(lower);
+        });
+        chips.forEach((c) => {
+          if (c.dataset.q.toLowerCase() === lower) {
+            c.className = 'ocr-chip px-2 py-0.5 rounded-full border border-accent-blue bg-accent-blue text-on-accent-blue text-label-sm';
+          } else {
+            c.className = 'ocr-chip px-2 py-0.5 rounded-full border border-border bg-surface text-on-surface-variant hover:text-on-surface text-label-sm';
+          }
+        });
+      }
+
+      btn.addEventListener('click', () => applyQuery(input.value));
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyQuery(input.value); });
+      chips.forEach((c) => c.addEventListener('click', () => applyQuery(c.dataset.q)));
+    })();
+  </script>
+
+
+</body></html>
