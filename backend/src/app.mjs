@@ -66,6 +66,17 @@ function errorBody(error, odp) {
   return odp ? { success: false, error: body.error } : body;
 }
 
+export function pdfPathFor(sourceUrl, year) {
+  try {
+    const segment = new URL(sourceUrl).pathname.split('/').pop() || '';
+    const filename = decodeURIComponent(segment);
+    if (!filename.toLowerCase().endsWith('.pdf')) return null;
+    return `/cmo/${year}/${encodeURIComponent(filename)}`;
+  } catch {
+    return null;
+  }
+}
+
 function documentSummary(row) {
   return {
     id: row.id,
@@ -75,6 +86,7 @@ function documentSummary(row) {
     title: row.title,
     category: row.category,
     source_url: row.source_url,
+    pdf_url: pdfPathFor(row.source_url, row.year),
     url: `/api/v1/documents/${row.id}`,
   };
 }
@@ -91,6 +103,7 @@ function buildDiscovery(info, odp) {
       documents:
         '/api/v1/documents?year=2025&category=scholarship_student_services&limit=10&offset=0',
       document: '/api/v1/documents/{id}',
+      pdf: '/cmo/{year}/{filename}.pdf',
       fulltext: '/api/fulltext/cmo/{id}',
       bettergov: '/api/v1/odp',
     },
@@ -193,6 +206,7 @@ export function createApiApp({ corpus, odp, log = () => {} }) {
           return {
             ...rest,
             source_url: sourceUrl,
+            pdf_url: pdfPathFor(sourceUrl, row.year),
             url: `/api/v1/documents/${row.id}`,
           };
         });
@@ -247,7 +261,11 @@ export function createApiApp({ corpus, odp, log = () => {} }) {
         const id = decodePathSegment(fulltextMatch[1]);
         const row = await corpus.getDocument(id);
         return jsonResponse(
-          { text: row.plain_text, source_url: row.source_url },
+          {
+            text: row.plain_text,
+            source_url: row.source_url,
+            pdf_url: pdfPathFor(row.source_url, row.year),
+          },
           { cacheControl: 'public, max-age=86400' },
         );
       }

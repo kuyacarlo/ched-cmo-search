@@ -304,3 +304,23 @@ Checked 2026-12-25:
 - Native OpenCode subagents preferred for new work; Hermes on `idea` is available separately if needed.
 - Never delete untracked deliverables or clean the working tree to make `git status` look tidy.
 - Use `git profile use kuyacarlo` before commits; keep commits signed; never push unless the task authorizes it.
+
+## R2 PDF Mirror (2026-12-25)
+
+The site now serves its own fast PDF copy from Cloudflare R2 instead of
+clicking through to `legacy.ched.gov.ph`:
+
+- Bucket: `ched-cmo-pdfs` (magallanes account, APAC, Standard).
+- Keys: `pdfs/<year>/<filename>.pdf` — 969 PDFs, 2,312,659,519 bytes uploaded
+  in 542s; report at `.task/r2-upload-report.json` (`scripts/upload-r2.mjs`).
+- Worker route: `/cmo/<year>/<percent-encoded-filename>.pdf` from R2 binding
+  `PDFS` (handled before D1; GET/HEAD, Range, ETag, immutable cache, traversal
+  rejection).
+- Frontend: `scripts/build-data.mjs` emits `pdf` per record (official `url`
+  kept); `src/main.js` opens `r.pdf || r.url`; API adds `pdf_url` while keeping
+  `source_url`.
+- Tests: `pnpm test` → 30 pass / 0 fail (adds `test/r2-worker.test.mjs`).
+- Deployed: Worker version `5b4002dd-4cdc-4ce7-b644-1b3860958c29` at
+  `https://kurso.kuyacarlo.dev`; live GET/HEAD/206 checks passed and sample
+  SHA-256 matches local PDF.
+- Full timeline/evidence: `docs/r2-rollout-log.md`.

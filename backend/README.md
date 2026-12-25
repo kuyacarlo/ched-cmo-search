@@ -46,9 +46,18 @@ fails loudly instead of indexing metadata-only records.
 Production runs at <https://kurso.kuyacarlo.dev> (Workers.dev alias:
 `ched-cmo-search.kuyacarlo.workers.dev`). `/api/*` requests go to
 `backend/worker.mjs` (Worker bound to the D1 database `ched-cmo-search` as
-`DB`); every other path is served from `dist/` by Workers Static Assets with
-single-page-application fallback. `wrangler.jsonc` pins the target account, D1
-database IDs, and the custom domain `kurso.kuyacarlo.dev`.
+`DB`); `/cmo/*` requests are served by the same Worker from the R2 bucket
+`ched-cmo-pdfs` bound as `PDFS`; every other path is served from `dist/` by
+Workers Static Assets with single-page-application fallback. `wrangler.jsonc`
+pins the target account, D1 database IDs, the R2 binding, and the custom domain
+`kurso.kuyacarlo.dev`.
+
+Mirrored PDFs live in R2 under keys `pdfs/<year>/<filename>.pdf`; upload them
+from a machine with the local PDF corpus and Wrangler credentials:
+
+```sh
+node scripts/upload-r2.mjs --concurrency 8
+```
 
 The Worker and Node server share `src/app.mjs` (HTTP contract, parameter
 validation, response shaping), `src/cmo.mjs` (limits and SQL), and `src/odp.mjs`
@@ -93,7 +102,8 @@ corpus changes.
 | `GET` | `/api/v1/search` | FTS5 search. Params: `dataset=cmo`, `q`, `year`, `category`, `limit`. |
 | `GET` | `/api/v1/documents` | Browse documents. Params: `year`, `category`, `limit`, `offset`. |
 | `GET` | `/api/v1/documents/{id}` | Document metadata plus Markdown body and text length. |
-| `GET` | `/api/fulltext/cmo/{id}` | `{ "text": "...", "source_url": "..." }` in plain text (alias: `/api/v1/fulltext/cmo/{id}`). |
+| `GET` | `/api/fulltext/cmo/{id}` | `{ "text": "...", "source_url": "...", "pdf_url": "..." }` in plain text (alias: `/api/v1/fulltext/cmo/{id}`). |
+| `GET`/`HEAD` | `/cmo/{year}/{filename}.pdf` | Mirrored CHED PDF from R2 (supports `Range`, `If-Range`, `If-None-Match`, immutable cache). |
 
 Search parameters:
 
@@ -139,6 +149,7 @@ curl -sS 'http://127.0.0.1:8787/api/v1/search?dataset=cmo&q=scholarship&year=202
       "category": "scholarship_student_services",
       "snippet": "…",
       "source_url": "https://legacy.ched.gov.ph/…pdf",
+      "pdf_url": "/cmo/2025/…pdf",
       "url": "/api/v1/documents/…uuid…"
     }
   ],
@@ -229,7 +240,10 @@ curl -sS 'http://127.0.0.1:8787/api/v1/odp/stats'
 - runs the same corpus queries through the D1 adapter, round-trips the generated
   D1 SQL into a fresh SQLite database, checks SQL chunking stays under D1's
   100 KB statement limit, and invokes the Worker entry point against a fake D1
-  binding.
+  binding;
+- `test/r2-worker.test.mjs` exercises the Worker `/cmo/...` PDF route against a
+  fake R2 binding: full GET, HEAD, byte/suffix ranges, 416, ETag 304, traversal
+  rejection, method restrictions, missing binding, and 404s.
 
 Manual checks against the real corpus on a machine that has `downloads/`:
 
@@ -245,7 +259,8 @@ curl -sS 'http://127.0.0.1:8787/api/v1/odp/stats'
 
 - CMO text is OCR/Markdown from CHED PDF issuances; it can contain errors.
   Always verify consequential claims against each record's `source_url`
-  (official PDF on `legacy.ched.gov.ph`).
+  (official PDF on `legacy.ched.gov.ph`) or `pdf_url` (mirrored copy served
+  from R2). Mirrored PDFs remain CHED publications.
 - This is an independent service, not an official CHED or BetterGov endpoint.
 - Rebuild the SQLite index after changing `data/cmo_index.jsonl` or the
   Markdown corpus. The server opens the database read-only.

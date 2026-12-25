@@ -11,6 +11,17 @@ const src = join(root, 'data', 'cmo_index.jsonl');
 const outDir = join(root, 'public', 'data');
 const out = join(outDir, 'cmo.json');
 
+function pdfPathFor(year, sourceUrl) {
+  try {
+    const segment = new URL(sourceUrl).pathname.split('/').pop() || '';
+    const filename = decodeURIComponent(segment);
+    if (!filename.toLowerCase().endsWith('.pdf')) return null;
+    return `/cmo/${year}/${encodeURIComponent(filename)}`;
+  } catch {
+    return null;
+  }
+}
+
 const raw = readFileSync(src, 'utf8');
 const records = [];
 const problems = [];
@@ -41,6 +52,8 @@ for (const line of raw.split('\n')) {
     problems.push(`line ${lineNo}: bad url ${JSON.stringify(r.url)}`);
     continue;
   }
+  const pdf = pdfPathFor(r.year, r.url);
+  if (!pdf) problems.push(`line ${lineNo}: cannot derive mirror PDF path from ${r.url}`);
   records.push({
     y: r.year,
     no: r.cmo_no,
@@ -48,6 +61,7 @@ for (const line of raw.split('\n')) {
     title: r.title,
     cat: r.category,
     url: r.url,
+    pdf,
     size: r.file_size_bytes,
     pages: r.page_count,
     ocr: !!r.is_ocr_needed,

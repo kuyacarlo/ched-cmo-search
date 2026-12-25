@@ -1,6 +1,7 @@
 // Cloudflare Worker entry point: serves the CMO + BetterGov ODP API on
-// /api/* from D1; static assets (dist/) are served by Workers Static Assets
-// for every other path (see wrangler.jsonc).
+// /api/* from D1, and mirrored CMO PDFs on /cmo/* from R2; static assets
+// (dist/) are served by Workers Static Assets for every other path
+// (see wrangler.jsonc).
 import odpSchema from './odp-openapi.json' with { type: 'json' };
 import { createApiApp } from './src/app.mjs';
 import { createD1Corpus, loadD1CorpusInfo } from './src/d1-corpus.mjs';
@@ -32,9 +33,171 @@ function getInfo(db) {
   return infoPromise;
 }
 
+function plainText(status, message, extraHeaders = {}) {
+  return new Response(message, {
+    status,
+    headers: {
+      'content-type': 'text/plain; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      ...extraHeaders,
+    },
+  });
+}
+
+function safeInlineDisposition(filename) {
+  const ascii = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+  return `inline; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+}
+
+// Route: /cmo/<year>/<percent-encoded-filename>.pdf -> R2 key
+// pdfs/<year>/<filename>.pdf. Returns null for paths outside /cmo/.
+function parsePdfRoute(pathname) {
+  if (pathname !== '/cmo' && !pathname.startsWith('/cmo/')) return null;
+  const parts = pathname.slice('/cmo/'.length).split('/');
+  if (parts.length !== 2) return { error: 404, message: 'PDF not found.' };
+
+  let year;
+  let filename;
+  try {
+    year = decodeURIComponent(parts[0]);
+    filename = decodeURIComponent(parts[1]);
+  } catch {
+    return { error: 400, message: 'Invalid PDF path.' };
+  }
+
+  if (!/^\d{4}$/.test(year) || Number(year) < 1900 || Number(year) > 2100) {
+    return { error: 400, message: 'Invalid CMO year.' };
+  }
+  if (
+    filename === '' ||
+    filename === '.' ||
+    filename === '..' ||
+    filename.includes('/') ||
+    filename.includes('\\') ||
+    filename.includes('\0') ||
+    !filename.toLowerCase().endsWith('.pdf')
+  ) {
+    return { error: 400, message: 'Invalid PDF filename.' };
+  }
+
+  return { year, filename, key: `pdfs/${year}/${filename}` };
+}
+
+async function serveCmoPdf(request, env, url) {
+  const route = parsePdfRoute(url.pathname);
+  if (!route) return null;
+  if (route.error) return plainText(route.error, route.message);
+
+  const method = request.method || 'GET';
+  if (method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        allow: 'GET, HEAD, OPTIONS',
+        'access-control-allow-origin': '*',
+        'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+        'access-control-allow-headers': 'Range, If-None-Match, If-Range',
+        'access-control-max-age': '86400',
+        'cache-control': 'no-store',
+        'content-length': '0',
+      },
+    });
+  }
+  if (method !== 'GET' && method !== 'HEAD') {
+    return plainText(405, 'Method not allowed.\n', {
+      allow: 'GET, HEAD, OPTIONS',
+      'access-control-allow-origin': '*',
+    });
+  }
+
+  if (!env.PDFS || typeof env.PDFS.get !== 'function') {
+    return plainText(503, 'PDF storage is not configured.\n');
+  }
+
+  let object;
+  let totalSize;
+  try {
+    if (method === 'HEAD') {
+      object = await env.PDFS.head(route.key);
+      if (!object) return plainText(404, 'PDF not found.\n');
+      totalSize = object.size;
+    } else {
+      try {
+        // Passing the request headers lets R2 parse Range / If-Range.
+        object = await env.PDFS.get(route.key, { range: request.headers });
+      } catch (err) {
+        if (String(err?.message || err).includes('(10039)')) {
+          const head = await env.PDFS.head(route.key);
+          if (!head) return plainText(404, 'PDF not found.\n');
+          return plainText(416, 'Range not satisfiable.\n', {
+            'content-range': `bytes */${head.size}`,
+          });
+        }
+        throw err;
+      }
+      if (!object) return plainText(404, 'PDF not found.\n');
+      totalSize = object.size;
+    }
+  } catch (err) {
+    console.error(`[pdf] R2 read failed for ${route.key}: ${err?.message || err}`);
+    return plainText(502, 'PDF storage unavailable.\n');
+  }
+
+  const headers = new Headers();
+  if (typeof object.writeHttpMetadata === 'function') object.writeHttpMetadata(headers);
+  headers.set('content-type', 'application/pdf');
+  headers.set('cache-control', 'public, max-age=31536000, immutable');
+  headers.set('accept-ranges', 'bytes');
+  headers.set('x-content-type-options', 'nosniff');
+  headers.set('content-disposition', safeInlineDisposition(route.filename));
+  if (object.httpEtag) headers.set('etag', object.httpEtag);
+  if (object.uploaded instanceof Date) headers.set('last-modified', object.uploaded.toUTCString());
+
+  const ifNoneMatch = request.headers.get('if-none-match');
+  if (
+    object.httpEtag &&
+    ifNoneMatch &&
+    (ifNoneMatch.trim() === '*' || ifNoneMatch.split(',').some((tag) => tag.trim() === object.httpEtag))
+  ) {
+    headers.delete('content-length');
+    return new Response(null, { status: 304, headers });
+  }
+
+  if (method === 'HEAD') {
+    headers.set('content-length', String(totalSize));
+    return new Response(null, { status: 200, headers });
+  }
+
+  const range = object.range;
+  const isPartial =
+    range &&
+    typeof range === 'object' &&
+    'offset' in range &&
+    typeof range.offset === 'number' &&
+    typeof range.length === 'number' &&
+    range.length > 0 &&
+    range.length < totalSize;
+  if (isPartial) {
+    const end = range.offset + range.length - 1;
+    headers.set('content-range', `bytes ${range.offset}-${end}/${totalSize}`);
+    headers.set('content-length', String(range.length));
+    return new Response(object.body, { status: 206, headers });
+  }
+
+  headers.set('content-length', String(totalSize));
+  return new Response(object.body, { status: 200, headers });
+}
+
 export default {
   async fetch(request, env) {
     try {
+      const url = new URL(request.url);
+
+      // Handle mirrored PDFs before touching D1.
+      const pdfResponse = await serveCmoPdf(request, env, url);
+      if (pdfResponse) return pdfResponse;
+
       const info = await getInfo(env.DB);
       const corpus = createD1Corpus(env.DB, info);
       const app = createApiApp({
@@ -45,7 +208,6 @@ export default {
 
       // Edge response cache for ODP routes (per-colo Cache API), on top of the
       // per-isolate in-memory cache inside createOdpClient. /ping is BYPASS.
-      const url = new URL(request.url);
       const cacheable = request.method === 'GET' && url.pathname.startsWith('/api/v1/odp/');
       if (cacheable) {
         try {

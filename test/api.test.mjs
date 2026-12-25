@@ -416,12 +416,15 @@ test('CMO and BetterGov ODP API', async (t) => {
       assert.ok(item.score > 0 && item.score <= 1);
       assert.equal(item.source_url.startsWith('https://legacy.ched.gov.ph/'), true);
       assert.equal(item.url, `/api/v1/documents/${item.id}`);
+      assert.ok(item.pdf_url.startsWith('/cmo/'));
+      assert.ok(item.pdf_url.endsWith('.pdf'));
       assert.ok(item.snippet.length > 0);
     }
     assert.equal(body.items[0].id, cmoIdFor(FIXTURE_DOCS[0].url));
     assert.equal(body.items[0].cmo_reference, FIXTURE_DOCS[0].cmo_reference);
     assert.equal(body.items[0].year, 2024);
     assert.equal(body.items[0].category, 'scholarship_student_services');
+    assert.equal(body.items[0].pdf_url, '/cmo/2024/CMO-No.01-s2024.pdf');
     assert.match(body.items[0].snippet, /scholarship/i);
     assert.deepEqual(body.meta, {
       dataset: 'cmo',
@@ -532,6 +535,7 @@ test('CMO and BetterGov ODP API', async (t) => {
     assert.equal(list.body.meta.offset, 0);
     for (const item of list.body.items) {
       assert.equal(item.url, `/api/v1/documents/${item.id}`);
+      assert.ok(item.pdf_url.startsWith('/cmo/'));
       assert.ok(item.title);
     }
     assert.ok(
@@ -575,6 +579,7 @@ test('CMO and BetterGov ODP API', async (t) => {
     assert.equal(detail.body.id, docId);
     assert.equal(detail.body.cmo_reference, FIXTURE_DOCS[2].cmo_reference);
     assert.equal(detail.body.url, `/api/v1/documents/${docId}`);
+    assert.equal(detail.body.pdf_url, '/cmo/2020/CMO-No.5-s2020.pdf');
     assert.equal(detail.body.fulltext_url, `/api/fulltext/cmo/${docId}`);
     assert.ok(detail.body.text_length > 0);
     assert.match(detail.body.markdown, /# Research Journal Accreditation/);
@@ -586,10 +591,11 @@ test('CMO and BetterGov ODP API', async (t) => {
     assert.equal(fulltext.res.status, 200);
     assert.equal(fulltext.res.headers.get('cache-control'), 'public, max-age=86400');
     assert.equal(fulltext.res.headers.get('access-control-allow-origin'), '*');
-    assert.deepEqual(Object.keys(fulltext.body).sort(), ['source_url', 'text']);
+    assert.deepEqual(Object.keys(fulltext.body).sort(), ['pdf_url', 'source_url', 'text']);
     assert.match(fulltext.body.text, /accrediting research journals/);
     assert.ok(!fulltext.body.text.includes('---'));
     assert.equal(fulltext.body.source_url, FIXTURE_DOCS[2].url);
+    assert.equal(fulltext.body.pdf_url, '/cmo/2020/CMO-No.5-s2020.pdf');
 
     const v1Fulltext = await getJson(base, `/api/v1/fulltext/cmo/${docId}`);
     assert.deepEqual(v1Fulltext.body, fulltext.body);

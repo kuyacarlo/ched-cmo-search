@@ -3,7 +3,8 @@
 Fast, client-side full-text search over **CHED Memorandum Orders (CMOs)**,
 covering memoranda from **2000 through 2026** (~969 records). Inspired by the
 juris.ph search experience: type a query, filter by year range and category,
-click a result to open the official PDF hosted on `legacy.ched.gov.ph`.
+click a result to open a fast mirrored PDF copy served from Cloudflare R2.
+The official CHED URL remains on each record as `url` / `source_url`.
 
 The site is static (no backend required for the UI). An optional **public API**
 in `backend/` exposes the CMO corpus (FTS5 search + fulltext) and a validated
@@ -17,10 +18,12 @@ D1 + Static Assets; see [`backend/README.md`](backend/README.md).
 - Search scoring lives in `src/search.js` as pure functions so it can be unit
   tested in Node without a DOM.
 - Data pipeline: `scripts/build-data.mjs` converts the vendored
-  `data/cmo_index.jsonl` into `public/data/cmo.json` at predev/prebuild time.
-- Optional backend: Node.js 22 built-ins (`node:http` + `node:sqlite` FTS5,
-  zero extra runtime dependencies), or the same API deployed to Cloudflare
-  Workers + D1 with Workers Static Assets.
+  `data/cmo_index.jsonl` into `public/data/cmo.json` at predev/prebuild time,
+  adding a mirror `pdf` path for every record.
+- Backend: Node.js 22 built-ins (`node:http` + `node:sqlite` FTS5, zero extra
+  runtime dependencies), or Cloudflare Workers + D1 + R2 with Workers Static
+  Assets. Mirrored PDFs are served from R2 at `/cmo/<year>/<filename>.pdf`
+  with Range and ETag support.
 
 ## Develop
 
@@ -81,9 +84,19 @@ pnpm api:d1-import  # wrangler d1 execute ched-cmo-search --remote --yes --file 
 pnpm deploy:cf      # pnpm build && wrangler deploy
 ```
 
-`wrangler.jsonc` pins the Cloudflare account (magallanes), D1 database IDs, and
-the custom domain; details and CI notes are in
-[`backend/README.md`](backend/README.md).
+`wrangler.jsonc` pins the Cloudflare account (magallanes), D1 database IDs, R2
+binding `PDFS` (`ched-cmo-pdfs`), and the custom domain; details and CI notes
+are in [`backend/README.md`](backend/README.md).
+
+Mirror the PDF corpus to R2 (keys `pdfs/<year>/<filename>.pdf`) from a machine
+that has `downloads/<year>/*.pdf` and Wrangler auth:
+
+```sh
+node scripts/upload-r2.mjs --concurrency 8
+```
+
+The upload is idempotent and writes `.task/r2-upload-report.json` with counts,
+bytes, timing, and failures.
 
 ## Data provenance
 
@@ -98,8 +111,12 @@ The record index is vendored from
 Fields used: `year`, `cmo_no`, `cmo_reference`, `title`, `category`, `url`,
 `file_size_bytes`, `page_count`, `is_ocr_needed`, `is_corrupted`, `status`.
 
-URLs point at PDFs on `https://legacy.ched.gov.ph/` — this site links out; it
-does **not** host or mirror the documents. Categories in the data:
+Official URLs point at PDFs on `https://legacy.ched.gov.ph/`; those remain in
+`url`/`source_url` for attribution and provenance. The site mirrors the same
+PDFs in Cloudflare R2 and serves them at `/cmo/<year>/<filename>.pdf` so result
+clicks do not depend on the legacy CHED host. The mirrored PDFs remain CHED
+publications; the metadata and OCR/Markdown compilation is CC0 per the HF
+dataset card. Categories in the data:
 `administrative_governance`, `curriculum_program`, `curriculum_college`,
 `scholarship_student_services`, `faculty_development`, `research_journals`.
 
@@ -136,7 +153,8 @@ computed from the newest record, so users can distinguish a missing CMO
 ```
 data/cmo_index.jsonl   vendored upstream index (969 rows)
 downloads/<year>/*.md  local OCR/Markdown corpus (not tracked; needed by backend index)
-scripts/build-data.mjs JSONL -> public/data/cmo.json
+scripts/build-data.mjs JSONL -> public/data/cmo.json (adds mirror `pdf` paths)
+scripts/upload-r2.mjs   upload downloads/<year>/*.pdf to R2 bucket ched-cmo-pdfs
 scripts/refresh-data.mjs scrape CHED year pages -> new JSONL rows
 src/search.js          pure search/filter/scoring (unit-tested)
 src/main.js            DOM wiring, rendering, filters
@@ -146,4 +164,5 @@ vite.config.js         Vite dev proxy for /api -> backend
 backend/               Node API server + FTS5 indexer + ODP wrapper + OpenAPI schema
 test/search.test.mjs   frontend test suite
 test/api.test.mjs      backend API/integration tests (fixture corpus + fake ODP)
+test/r2-worker.test.mjs Worker R2 PDF route tests (GET/HEAD/Range/ETag/errors)
 ```

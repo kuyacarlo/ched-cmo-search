@@ -73,7 +73,7 @@ function render(results, query) {
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.className = 'result';
-    a.href = r.url;
+    a.href = r.pdf || r.url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
 

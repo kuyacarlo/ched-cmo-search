@@ -32,7 +32,7 @@ const records = JSON.parse(readFileSync(outPath, 'utf8'));
 assert.ok(Array.isArray(records), 'cmo.json must be a JSON array');
 assert.ok(records.length >= 900, `expected ~969 records, got ${records.length}`);
 
-const REQUIRED = ['y', 'no', 'ref', 'title', 'cat', 'url', 'hay'];
+const REQUIRED = ['y', 'no', 'ref', 'title', 'cat', 'url', 'pdf', 'hay'];
 for (const r of records) {
   for (const k of REQUIRED) {
     assert.ok(r[k] !== undefined && r[k] !== null && r[k] !== '', `record missing ${k}: ${JSON.stringify(r).slice(0, 120)}`);
@@ -40,6 +40,8 @@ for (const r of records) {
   assert.ok(Number.isInteger(r.y), `year not int: ${r.y}`);
   assert.ok(r.y >= 2000 && r.y <= 2026, `year out of range: ${r.y}`);
   assert.ok(/^https?:\/\//.test(r.url), `bad url scheme: ${r.url}`);
+  assert.ok(r.pdf.startsWith(`/cmo/${r.y}/`), `bad mirror pdf path: ${r.pdf}`);
+  assert.ok(r.pdf.endsWith('.pdf'), `mirror pdf path must end .pdf: ${r.pdf}`);
   assert.ok(r.hay === r.hay.toLowerCase(), 'hay must be lowercase');
   assert.ok(r.hay.includes(String(r.y)), 'hay must contain year');
 }
@@ -56,6 +58,7 @@ const adapted = records.map((r) => ({
   title: r.title,
   cat: r.cat,
   url: r.url,
+  pdf: r.pdf,
   hay: r.hay,
 }));
 
@@ -80,6 +83,13 @@ for (let i = 1; i < combo.length; i++) assert.ok(combo[i - 1].score >= combo[i].
 // score() on a built record — what main.js indirectly relies on via search
 const sample = adapted[0];
 assert.equal(typeof score(sample, sample.title.slice(0, 20)), 'number');
+
+// every mirror path round-trips to a unique local-style filename
+const mirrorFiles = new Set(records.map((r) => decodeURIComponent(r.pdf.split('/').pop())));
+assert.equal(mirrorFiles.size, records.length, 'mirror PDF paths must be unique');
+const encoded = records.filter((r) => /%[0-9A-F]{2}/i.test(r.pdf));
+assert.ok(encoded.length > 0, 'expected at least one percent-encoded PDF path');
+for (const r of records) assert.ok(!/ /.test(r.pdf), 'mirror PDF path must be URL-encoded');
 assert.ok(categoryLabel(sample.cat).length > 0);
 
 // --- temp-dir build sanity: script is deterministic ---
