@@ -250,6 +250,7 @@ Checked 2026-12-25:
 - The ODP dataset schema is in `scripts/init-db-data.json` with datasets, publishers, categories, attribution, and resource metadata. Dataset catalog entries can be submitted through the issue template: dataset name, description, category, source organization, download URLs, formats, size, coverage, quality notes, and related datasets.
 - **Updated 2026-12-25:** issue #7 was retitled to `[Dataset] CHED Memorandum Orders Corpus (2000–2026)` and commented with the new full corpus links, Parquet and Markdown files, field schema, and CC0/CHED attribution details, requesting addition under Education. Comment: https://github.com/bettergovph/open-data-portal/issues/7#issuecomment-8052524737
 - **Hugging Face mirror added to issue #7** after publication: https://huggingface.co/datasets/kuyacarlodev/ched-cmo-corpus
+- **PR opened 2026-12-25:** https://github.com/bettergovph/open-data-portal/pull/13 (branches `kuyacarlo:feat/ched-cmo-corpus` into `main`; adds `scripts/init-db-data.json` entry and `migrations/0005_add_ched_cmo_corpus.sql`; issue #7 commented with PR link).
 
 ## Next Task: Publishing and Building Around the Data
 
