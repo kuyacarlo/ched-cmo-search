@@ -143,7 +143,19 @@ export function createApiServer({
     }
 
     try {
-      const response = await app(new Request(url, { method: req.method || 'GET' }));
+      const method = req.method || 'GET';
+      const headers = new Headers();
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (value === undefined) continue;
+        headers.set(key, Array.isArray(value) ? value.join(', ') : value);
+      }
+      const init = { method, headers };
+      if (method !== 'GET' && method !== 'HEAD') {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(chunk);
+        if (chunks.length > 0) init.body = Buffer.concat(chunks);
+      }
+      const response = await app(new Request(url, init));
       if (response) {
         await sendWebResponse(res, response);
         return;
