@@ -2,12 +2,18 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { buildIndex } from '../backend/build-index.mjs';
+import { D1_MAX_STATEMENT_BYTES, buildD1Sql, sqlTextChunks } from '../backend/d1-dump.mjs';
+import { parseListParams, parseSearchParams } from '../backend/src/cmo.mjs';
+import { createD1Corpus, loadD1CorpusInfo } from '../backend/src/d1-corpus.mjs';
 import { cmoIdFor } from '../backend/src/ids.mjs';
 import { markdownToPlainText, parseFrontmatter } from '../backend/src/markdown.mjs';
-import { compileOdpRoutes, loadOdpSchema } from '../backend/src/odp.mjs';
+import { compileOdpRoutes } from '../backend/src/odp.mjs';
+import { loadOdpSchema } from '../backend/src/odp-schema.mjs';
 import { createApiServer } from '../backend/src/server.mjs';
+import worker from '../backend/worker.mjs';
 
 const UUID_V5_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -318,6 +324,27 @@ test('ODP routes and validation are derived from the vendored OpenAPI schema', (
   const resources = routes.find((route) => route.template === '/api/v1/odp/resources');
   assert.equal(resources.querySpecs.get('dataset_id').required, true);
 });
+
+function createFakeD1(sqliteDb) {
+  return {
+    prepare(sql) {
+      const make = (params) => ({
+        async all() {
+          return { success: true, results: sqliteDb.prepare(sql).all(...params) };
+        },
+        async first() {
+          return sqliteDb.prepare(sql).get(...params) ?? null;
+        },
+      });
+      return {
+        ...make([]),
+        bind(...params) {
+          return make(params);
+        },
+      };
+    },
+  };
+}
 
 test('CMO and BetterGov ODP API', async (t) => {
   const fixtureRoot = mkdtempSync(join(tmpdir(), 'cmo-api-test-'));
@@ -797,4 +824,144 @@ test('CMO and BetterGov ODP API', async (t) => {
     assert.equal(staticMissing.res.status, 404);
     assert.match(staticMissing.text, /Not found/);
   });
+
+  await t.test('D1 adapter runs the same corpus queries', async () => {
+    const dbFile = join(fixtureRoot, 'backend', 'data', 'cmo.sqlite');
+    const sqliteDb = new DatabaseSync(dbFile, { readOnly: true });
+    const fakeD1 = createFakeD1(sqliteDb);
+
+    try {
+      const info = await loadD1CorpusInfo(fakeD1);
+      assert.deepEqual(info, app.corpus.info);
+      const d1Corpus = createD1Corpus(fakeD1, info);
+
+      const searchParams = parseSearchParams(
+        new URLSearchParams('q=scholarship&year=2024&limit=5'),
+        info,
+      );
+      const found = await d1Corpus.search(searchParams);
+      assert.equal(found.matching, 'all');
+      assert.equal(found.results.length, 2);
+      assert.equal(found.results[0].title, FIXTURE_DOCS[0].title);
+      assert.equal(found.results[0].id, cmoIdFor(FIXTURE_DOCS[0].url));
+      assert.match(found.results[0].snippet, /scholarship/i);
+      assert.equal(found.results[0].score, 1);
+
+      const anyParams = parseSearchParams(new URLSearchParams('q=engineering%20research'), info);
+      const any = await d1Corpus.search(anyParams);
+      assert.equal(any.matching, 'any');
+      assert.equal(any.results.length, 3);
+
+      const listParams = parseListParams(
+        new URLSearchParams('year=2024&category=curriculum_program'),
+        info,
+      );
+      const listed = await d1Corpus.list(listParams);
+      assert.equal(listed.total, 1);
+      assert.equal(listed.items[0].title, FIXTURE_DOCS[1].title);
+
+      const docId = cmoIdFor(FIXTURE_DOCS[2].url);
+      const document = await d1Corpus.getDocument(docId);
+      assert.equal(document.cmo_reference, FIXTURE_DOCS[2].cmo_reference);
+      assert.match(document.markdown, /# Research Journal Accreditation/);
+      assert.match(document.plain_text, /accrediting research journals/);
+
+      await assert.rejects(
+        () => d1Corpus.getDocument('00000000-0000-5000-8000-000000000000'),
+        (err) => err.status === 404 && err.code === 'not_found',
+      );
+    } finally {
+      sqliteDb.close();
+    }
+  });
+
+  await t.test('D1 SQL dump rebuilds an equivalent corpus', () => {
+    const dbFile = join(fixtureRoot, 'backend', 'data', 'cmo.sqlite');
+    const dump = buildD1Sql(dbFile);
+    assert.equal(dump.count, 3);
+    assert.ok(dump.statements > 20);
+    assert.ok(dump.maxStatementBytes <= D1_MAX_STATEMENT_BYTES);
+    assert.match(dump.sql, /INSERT INTO documents_fts\(documents_fts\) VALUES\('rebuild'\)/);
+
+    const memory = new DatabaseSync(':memory:');
+    try {
+      memory.exec(dump.sql);
+      assert.equal(memory.prepare('SELECT COUNT(*) AS n FROM documents').get().n, 3);
+      assert.equal(memory.prepare('SELECT COUNT(*) AS n FROM meta').get().n, 8);
+      const hits = memory
+        .prepare(
+          `SELECT d.id, d.title FROM documents_fts
+           JOIN documents d ON d.rowid = documents_fts.rowid
+           WHERE documents_fts MATCH '"scholarship"'
+           ORDER BY bm25(documents_fts, 2.0, 6.0, 1.0)
+           LIMIT 5`,
+        )
+        .all();
+      assert.equal(hits[0].id, cmoIdFor(FIXTURE_DOCS[0].url));
+      const docId = cmoIdFor(FIXTURE_DOCS[2].url);
+      const row = memory
+        .prepare('SELECT markdown, plain_text FROM documents WHERE id = ?')
+        .get(docId);
+      assert.match(row.markdown, /# Research Journal Accreditation/);
+      assert.match(row.plain_text, /accrediting research journals/);
+    } finally {
+      memory.close();
+    }
+  });
+
+  await t.test('Worker serves API routes from D1 and 404s non-API paths', async () => {
+    const dbFile = join(fixtureRoot, 'backend', 'data', 'cmo.sqlite');
+    const sqliteDb = new DatabaseSync(dbFile, { readOnly: true });
+    const env = { DB: createFakeD1(sqliteDb) };
+    try {
+      const discovery = await worker.fetch(new Request('https://worker.test/api/v1'), env);
+      assert.equal(discovery.status, 200);
+      assert.equal(discovery.headers.get('access-control-allow-origin'), '*');
+      const discoveryBody = await discovery.json();
+      assert.equal(discoveryBody.dataset_details.cmo.records, 3);
+
+      const search = await worker.fetch(
+        new Request('https://worker.test/api/v1/search?dataset=cmo&q=scholarship&limit=5'),
+        env,
+      );
+      assert.equal(search.status, 200);
+      const searchBody = await search.json();
+      assert.equal(searchBody.items.length, 2);
+      assert.equal(searchBody.items[0].id, cmoIdFor(FIXTURE_DOCS[0].url));
+
+      const docId = cmoIdFor(FIXTURE_DOCS[2].url);
+      const fulltext = await worker.fetch(
+        new Request(`https://worker.test/api/fulltext/cmo/${docId}`),
+        env,
+      );
+      assert.equal(fulltext.status, 200);
+      assert.equal(fulltext.headers.get('cache-control'), 'public, max-age=86400');
+      const fulltextBody = await fulltext.json();
+      assert.match(fulltextBody.text, /accrediting research journals/);
+
+      const missing = await worker.fetch(new Request('https://worker.test/not-api'), env);
+      assert.equal(missing.status, 404);
+    } finally {
+      sqliteDb.close();
+    }
+  });
+});
+
+test('D1 SQL chunks stay under the statement limit and preserve text', () => {
+  const text = `${"'".repeat(13)}aé😀\n`.repeat(2500);
+  const chunks = [...sqlTextChunks(text, 1000)];
+  assert.ok(chunks.length > 1);
+  assert.equal(chunks.join(''), text);
+  const encoder = new TextEncoder();
+  const originalBytes = encoder.encode(text).length;
+  let chunkBytes = 0;
+  for (const chunk of chunks) {
+    chunkBytes += encoder.encode(chunk).length;
+    const statement = `UPDATE documents SET markdown = markdown || '${chunk.replaceAll(
+      "'",
+      "''",
+    )}' WHERE rowid = 1`;
+    assert.ok(Buffer.byteLength(statement, 'utf8') <= 1000 + 120);
+  }
+  assert.equal(chunkBytes, originalBytes);
 });

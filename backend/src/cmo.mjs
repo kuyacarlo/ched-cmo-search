@@ -1,6 +1,7 @@
-import { DatabaseSync } from 'node:sqlite';
-import { existsSync } from 'node:fs';
-import { badRequest, notFound } from './errors.mjs';
+// CHED CMO corpus contract: limits, parameter parsing, SQL, and response
+// shaping shared by the Node SQLite adapter (`sqlite-corpus.mjs`) and the
+// Cloudflare D1 adapter (`d1-corpus.mjs`). No runtime-specific imports here.
+import { badRequest } from './errors.mjs';
 
 export const SEARCH_LIMITS = Object.freeze({
   maxResults: 10,
@@ -16,7 +17,44 @@ export const LIST_LIMITS = Object.freeze({
 
 // FTS5 bm25() weights, in documents_fts column order:
 //   cmo_reference, title, plain_text
-const BM25_WEIGHTS = '2.0, 6.0, 1.0';
+export const BM25_WEIGHTS = '2.0, 6.0, 1.0';
+
+export const SEARCH_SQL = `
+  SELECT d.id, d.year, d.cmo_no, d.cmo_reference, d.title, d.category, d.source_url,
+         -bm25(documents_fts, ${BM25_WEIGHTS}) AS raw_score,
+         snippet(documents_fts, 2, '', '', ' … ', 24) AS snippet
+  FROM documents_fts
+  JOIN documents d ON d.rowid = documents_fts.rowid
+  WHERE documents_fts MATCH ?
+    AND (? IS NULL OR d.year = ?)
+    AND (? IS NULL OR d.category = ?)
+  ORDER BY raw_score DESC
+  LIMIT ?
+`;
+
+export const LIST_SQL = `
+  SELECT id, year, cmo_no, cmo_reference, title, category, source_url
+  FROM documents
+  WHERE (? IS NULL OR year = ?)
+    AND (? IS NULL OR category = ?)
+  ORDER BY year DESC, id ASC
+  LIMIT ? OFFSET ?
+`;
+
+export const COUNT_SQL = `
+  SELECT COUNT(*) AS total
+  FROM documents
+  WHERE (? IS NULL OR year = ?)
+    AND (? IS NULL OR category = ?)
+`;
+
+export const DOCUMENT_SQL = `
+  SELECT id, year, cmo_no, cmo_reference, title, category, source_url, md_path, markdown, plain_text
+  FROM documents
+  WHERE id = ?
+`;
+
+export const META_SQL = 'SELECT key, value FROM meta';
 
 export function tokenizeQuery(query) {
   const tokens = String(query)
@@ -26,7 +64,7 @@ export function tokenizeQuery(query) {
   return [...new Set(tokens)];
 }
 
-function ftsMatchExpression(tokens, mode) {
+export function ftsMatchExpression(tokens, mode) {
   const quoted = tokens.map((token) => `"${token.replaceAll('"', '""')}"`);
   return quoted.join(mode === 'all' ? ' AND ' : ' OR ');
 }
@@ -138,17 +176,9 @@ export function parseListParams(searchParams, info) {
   return { year, category, limit, offset };
 }
 
-export function openCorpus(dbPath) {
-  if (!existsSync(dbPath)) {
-    throw new Error(`CMO SQLite index not found at ${dbPath}. Run \`pnpm api:index\` first.`);
-  }
-
-  const db = new DatabaseSync(dbPath, { readOnly: true });
-
-  const meta = Object.fromEntries(
-    db.prepare('SELECT key, value FROM meta').all().map((row) => [row.key, row.value]),
-  );
-  const info = {
+export function infoFromMetaRows(rows) {
+  const meta = Object.fromEntries(rows.map((row) => [row.key, row.value]));
+  return {
     schemaVersion: Number(meta.schema_version || 0),
     builtAt: meta.built_at || null,
     documents: Number(meta.document_count || 0),
@@ -156,95 +186,38 @@ export function openCorpus(dbPath) {
     categories: JSON.parse(meta.categories || '[]'),
     source: meta.source || null,
   };
+}
 
-  const searchStmt = db.prepare(`
-    SELECT d.id, d.year, d.cmo_no, d.cmo_reference, d.title, d.category, d.source_url,
-           -bm25(documents_fts, ${BM25_WEIGHTS}) AS raw_score,
-           snippet(documents_fts, 2, '', '', ' … ', 24) AS snippet
-    FROM documents_fts
-    JOIN documents d ON d.rowid = documents_fts.rowid
-    WHERE documents_fts MATCH ?
-      AND (? IS NULL OR d.year = ?)
-      AND (? IS NULL OR d.category = ?)
-    ORDER BY raw_score DESC
-    LIMIT ?
-  `);
+export function shapeSearchResults(rows) {
+  const maxScore = rows.reduce((max, row) => Math.max(max, Number(row.raw_score) || 0), 0);
+  return rows.map((row) => ({
+    id: row.id,
+    score: maxScore > 0 ? Number((row.raw_score / maxScore).toFixed(6)) : 0,
+    cmo_reference: row.cmo_reference,
+    cmo_no: row.cmo_no,
+    year: row.year,
+    title: row.title,
+    category: row.category,
+    snippet: snippet(row.snippet),
+    source_url: row.source_url,
+  }));
+}
 
-  const listStmt = db.prepare(`
-    SELECT id, year, cmo_no, cmo_reference, title, category, source_url
-    FROM documents
-    WHERE (? IS NULL OR year = ?)
-      AND (? IS NULL OR category = ?)
-    ORDER BY year DESC, id ASC
-    LIMIT ? OFFSET ?
-  `);
-
-  const countStmt = db.prepare(`
-    SELECT COUNT(*) AS total
-    FROM documents
-    WHERE (? IS NULL OR year = ?)
-      AND (? IS NULL OR category = ?)
-  `);
-
-  const documentStmt = db.prepare(`
-    SELECT id, year, cmo_no, cmo_reference, title, category, source_url, md_path, markdown, plain_text
-    FROM documents
-    WHERE id = ?
-  `);
-
-  function runSearch({ tokens, year, category, limit }) {
-    let rows = searchStmt.all(
-      ftsMatchExpression(tokens, 'all'),
-      year,
-      year,
-      category,
-      category,
-      limit,
-    );
-    let matching = 'all';
-    if (rows.length === 0 && tokens.length > 1) {
-      rows = searchStmt.all(
-        ftsMatchExpression(tokens, 'any'),
-        year,
-        year,
-        category,
-        category,
-        limit,
-      );
-      matching = 'any';
-    }
-    const maxScore = rows.reduce((max, row) => Math.max(max, row.raw_score), 0);
-    const results = rows.map((row) => ({
-      id: row.id,
-      score: maxScore > 0 ? Number((row.raw_score / maxScore).toFixed(6)) : 0,
-      cmo_reference: row.cmo_reference,
-      cmo_no: row.cmo_no,
-      year: row.year,
-      title: row.title,
-      category: row.category,
-      snippet: snippet(row.snippet),
-      source_url: row.source_url,
-    }));
-    return { results, matching };
+// Shared query runners. `exec(sql, params)` returns an array of rows; both
+// adapters provide one (sync functions are fine when awaited).
+export async function executeSearch(exec, { tokens, year, category, limit }) {
+  const bindsFor = (expression) => [expression, year, year, category, category, limit];
+  let rows = await exec(SEARCH_SQL, bindsFor(ftsMatchExpression(tokens, 'all')));
+  let matching = 'all';
+  if (rows.length === 0 && tokens.length > 1) {
+    rows = await exec(SEARCH_SQL, bindsFor(ftsMatchExpression(tokens, 'any')));
+    matching = 'any';
   }
+  return { results: shapeSearchResults(rows), matching };
+}
 
-  function list({ year, category, limit, offset }) {
-    const items = listStmt.all(year, year, category, category, limit, offset);
-    const { total } = countStmt.get(year, year, category, category);
-    return { items, total };
-  }
-
-  function getDocument(id) {
-    const row = documentStmt.get(id);
-    if (!row) throw notFound('Document not found.');
-    return row;
-  }
-
-  return {
-    info,
-    search: runSearch,
-    list,
-    getDocument,
-    close: () => db.close(),
-  };
+export async function executeList(exec, { year, category, limit, offset }) {
+  const items = await exec(LIST_SQL, [year, year, category, category, limit, offset]);
+  const countRows = await exec(COUNT_SQL, [year, year, category, category]);
+  return { items, total: Number(countRows[0]?.total ?? 0) };
 }

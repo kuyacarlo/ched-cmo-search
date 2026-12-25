@@ -5,10 +5,11 @@ covering memoranda from **2000 through 2026** (~969 records). Inspired by the
 juris.ph search experience: type a query, filter by year range and category,
 click a result to open the official PDF hosted on `legacy.ched.gov.ph`.
 
-The site is static (no backend required for the UI). An optional Node.js
-**public API** in `backend/` exposes the CMO corpus (FTS5 search + fulltext) and
-a validated wrapper around the **BetterGov Open Data Portal API** on the same
-origin under `/api/v1`; see [`backend/README.md`](backend/README.md).
+The site is static (no backend required for the UI). An optional **public API**
+in `backend/` exposes the CMO corpus (FTS5 search + fulltext) and a validated
+wrapper around the **BetterGov Open Data Portal API** on the same origin under
+`/api/v1`. It runs locally on Node.js 22 built-ins or on Cloudflare Workers +
+D1 + Static Assets; see [`backend/README.md`](backend/README.md).
 
 ## Stack
 
@@ -18,7 +19,8 @@ origin under `/api/v1`; see [`backend/README.md`](backend/README.md).
 - Data pipeline: `scripts/build-data.mjs` converts the vendored
   `data/cmo_index.jsonl` into `public/data/cmo.json` at predev/prebuild time.
 - Optional backend: Node.js 22 built-ins (`node:http` + `node:sqlite` FTS5,
-  zero extra npm dependencies), served from `backend/`.
+  zero extra runtime dependencies), or the same API deployed to Cloudflare
+  Workers + D1 with Workers Static Assets.
 
 ## Develop
 
@@ -64,6 +66,22 @@ pnpm api        # serve /api/v1, /api/v1/odp, and dist/ if built (PORT=8787)
 
 Full contract, cache/error behavior, and environment variables are in
 [`backend/README.md`](backend/README.md).
+
+### Cloudflare deployment
+
+Live at <https://ched-cmo-search.kuyacarlo.workers.dev> (Worker + D1 + Static
+Assets from `dist/`, same origin for UI and `/api/*`). To redeploy or refresh
+the D1 corpus from a machine with the Markdown corpus:
+
+```sh
+pnpm api:index      # backend/data/cmo.sqlite from data/ + downloads/
+pnpm api:d1-sql     # chunked SQL import under D1's 100 KB statement limit
+pnpm api:d1-import  # wrangler d1 execute ched-cmo-search --remote --yes --file ...
+pnpm deploy:cf      # pnpm build && wrangler deploy
+```
+
+`wrangler.jsonc` pins the Cloudflare account (magallanes) and D1 database IDs;
+details and CI notes are in [`backend/README.md`](backend/README.md).
 
 ## Data provenance
 

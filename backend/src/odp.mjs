@@ -5,18 +5,12 @@
 // passed through unchanged when they already match the schema; validation
 // errors and upstream failures are normalized to the schema's ErrorResponse:
 //   { "success": false, "error": { "code": "...", "message": "..." } }
-import { readFileSync } from 'node:fs';
 import { ApiError, badRequest } from './errors.mjs';
 
 export const ODP_PREFIX = '/api/v1/odp';
-const SCHEMA_PATH = new URL('../odp-openapi.json', import.meta.url);
 
 export const ODP_NOTICE =
   'Data comes from the BetterGov Open Data Portal. Verify datasets, licenses, and attribution with the upstream publisher before reuse.';
-
-export function loadOdpSchema(path = SCHEMA_PATH) {
-  return JSON.parse(readFileSync(path, 'utf8'));
-}
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -235,7 +229,7 @@ function upstreamError(status, text, headers) {
 }
 
 export function createOdpClient({
-  schema = loadOdpSchema(),
+  schema,
   origin = 'https://data.bettergov.ph',
   cacheTtlMs = 5 * 60 * 1000,
   cacheMaxEntries = 200,
@@ -244,11 +238,11 @@ export function createOdpClient({
   now = () => Date.now(),
   userAgent = 'ched-cmo-search-api/0.1',
 } = {}) {
+  if (!schema || typeof schema !== 'object' || !schema.paths) {
+    throw new TypeError('createOdpClient requires the BetterGov ODP OpenAPI schema.');
+  }
   if (typeof fetchImpl !== 'function') {
     throw new TypeError('fetchImpl must be a function');
-  }
-  if (typeof AbortSignal?.timeout !== 'function') {
-    throw new Error('This backend requires AbortSignal.timeout (Node.js 18+).');
   }
 
   let parsedOrigin;
@@ -297,7 +291,15 @@ export function createOdpClient({
   }
 
   async function performFetch(upstreamUrl) {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+
     let response;
+    let text;
     try {
       response = await fetchImpl(upstreamUrl, {
         method: 'GET',
@@ -305,15 +307,23 @@ export function createOdpClient({
           accept: 'application/json',
           'user-agent': userAgent,
         },
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: controller.signal,
         redirect: 'follow',
       });
+      text = await response.text();
     } catch (error) {
-      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      if (timedOut || error?.name === 'TimeoutError' || error?.name === 'AbortError') {
         throw new ApiError(
           504,
           'UPSTREAM_TIMEOUT',
           `BetterGov ODP API did not respond within ${Math.round(timeoutMs / 1000)}s.`,
+        );
+      }
+      if (response) {
+        throw new ApiError(
+          502,
+          'UPSTREAM_UNAVAILABLE',
+          'BetterGov ODP API response could not be read.',
         );
       }
       throw new ApiError(
@@ -321,17 +331,8 @@ export function createOdpClient({
         'UPSTREAM_UNAVAILABLE',
         'BetterGov ODP API is unavailable.',
       );
-    }
-
-    let text;
-    try {
-      text = await response.text();
-    } catch {
-      throw new ApiError(
-        502,
-        'UPSTREAM_UNAVAILABLE',
-        'BetterGov ODP API response could not be read.',
-      );
+    } finally {
+      clearTimeout(timer);
     }
 
     if (response.status !== 200) {

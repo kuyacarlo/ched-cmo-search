@@ -1,7 +1,9 @@
 # Backend API: CHED CMO corpus + BetterGov ODP wrapper
 
 A small, read-only public API served with Node.js 22 built-ins only
-(`node:http`, `node:sqlite`/FTS5, global `fetch`). No new npm dependencies.
+(`node:http`, `node:sqlite`/FTS5, global `fetch`). It also runs on Cloudflare
+Workers with D1 (SQLite) and Workers Static Assets, serving the API and the
+static UI from one origin. No runtime npm dependencies are added.
 
 It exposes two surfaces on the same origin:
 
@@ -38,6 +40,49 @@ The SQLite index is generated and gitignored at `backend/data/cmo.sqlite`. The
 index build needs both `data/cmo_index.jsonl` (metadata) and the Markdown corpus
 under `downloads/<year>/*.md`. If the Markdown files are not present, the build
 fails loudly instead of indexing metadata-only records.
+
+## Cloudflare Workers + D1
+
+Production runs at <https://ched-cmo-search.kuyacarlo.workers.dev>. `/api/*`
+requests go to `backend/worker.mjs` (Worker bound to the D1 database
+`ched-cmo-search` as `DB`); every other path is served from `dist/` by Workers
+Static Assets with single-page-application fallback. `wrangler.jsonc` pins the
+target account and D1 database IDs.
+
+The Worker and Node server share `src/app.mjs` (HTTP contract, parameter
+validation, response shaping), `src/cmo.mjs` (limits and SQL), and `src/odp.mjs`
+(schema-derived ODP wrapper). Only the corpus adapter differs:
+`src/sqlite-corpus.mjs` on Node and `src/d1-corpus.mjs` on D1.
+
+To rebuild the corpus in D1 from a machine that has the Markdown corpus
+(`downloads/`) and Wrangler credentials for the account:
+
+```sh
+pnpm api:index       # build backend/data/cmo.sqlite from data + downloads/
+pnpm api:d1-sql      # generate backend/data/d1-import.sql from that SQLite file
+pnpm api:d1-import   # wrangler d1 execute ched-cmo-search --remote --yes --file ...
+pnpm deploy:cf       # pnpm build && wrangler deploy
+```
+
+D1 rejects SQL statements over 100 KB, so `backend/d1-dump.mjs` inserts each
+document with empty text columns, appends `markdown` and `plain_text` in
+chunks via `UPDATE ... SET col = col || '...'`, then runs the FTS5 `rebuild`.
+For the 969-record corpus this produces a ~61 MB file with 3,454 statements
+(max statement ~60 KB). The dump is gitignored and generated on demand; CI
+neither needs `downloads/` nor D1, since the fixture tests exercise the D1
+adapter, the dump round-trip, and the Worker entry point.
+
+Wrangler note: the repo pins `account_id` (magallanes) and `database_id` in
+`wrangler.jsonc`, so the CLI targets that account even when the default OAuth
+profile lists another account first. For explicit selection use
+`wrangler ... --profile magallanes`; in CI set `CLOUDFLARE_API_TOKEN` (D1 +
+Workers edit) and `CLOUDFLARE_ACCOUNT_ID=04a311dd63265e896ca15a8e8124f144`.
+Free-tier D1 allows 500 MB storage, 5M rows read and 100k rows written per day;
+the corpus database is ~75 MB.
+
+Importing the SQL drops and recreates `documents`, `documents_fts`, and `meta`,
+so rerun `api:index`, `api:d1-sql`, and `api:d1-import` together whenever the
+corpus changes.
 
 ## CMO corpus endpoints
 
@@ -144,7 +189,9 @@ All routes are under `/api/v1/odp` and map 1:1 onto the upstream OpenAPI paths:
   `502 UPSTREAM_UNAVAILABLE` / `504 UPSTREAM_TIMEOUT`.
 - **Caching.** Successful `200` GET responses are cached in memory per process
   (default TTL 300s, max 200 entries, no cache for `/ping`), with in-flight
-  request de-duplication. Responses include `X-Cache: HIT|MISS|BYPASS`.
+  request de-duplication. Responses include `X-Cache: HIT|MISS|BYPASS`. On
+  Workers, ODP GETs are also stored in the colo Cache API keyed by full URL, so
+  repeat requests across isolates in that colo return `X-Cache: HIT`.
 - **Success responses** are passed through unchanged and therefore conform to
   the upstream OpenAPI response schemas (`{ success: true, data, pagination }`
   where applicable).
@@ -177,7 +224,11 @@ curl -sS 'http://127.0.0.1:8787/api/v1/odp/stats'
   fulltext, and static fallback behavior;
 - verifies ODP routing, defaults, schema-derived validation, upstream error
   normalization, 404/429 pass-through, and cache `MISS`/`HIT`/`BYPASS` behavior
-  using an injected fake `fetch` (no live network calls in tests).
+  using an injected fake `fetch` (no live network calls in tests);
+- runs the same corpus queries through the D1 adapter, round-trips the generated
+  D1 SQL into a fresh SQLite database, checks SQL chunking stays under D1's
+  100 KB statement limit, and invokes the Worker entry point against a fake D1
+  binding.
 
 Manual checks against the real corpus on a machine that has `downloads/`:
 
@@ -197,5 +248,6 @@ curl -sS 'http://127.0.0.1:8787/api/v1/odp/stats'
 - This is an independent service, not an official CHED or BetterGov endpoint.
 - Rebuild the SQLite index after changing `data/cmo_index.jsonl` or the
   Markdown corpus. The server opens the database read-only.
-- The ODP cache is per-process memory; multiple processes each keep their own
-  cache and share the upstream rate limits.
+- The ODP cache is per-process memory on Node, and per-isolate memory plus a
+  colo Cache API layer on Workers; isolates and colos each keep their own copy
+  and share the upstream rate limits.
