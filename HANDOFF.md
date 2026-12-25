@@ -136,6 +136,71 @@ The final full run took about 5 hours 20 minutes on `idea` using tesseract at 2 
 
 ---
 
+## Open Data Sources to Reuse
+
+Research checked 2026-12-25. Prefer these over scraping news or commercial aggregators.
+
+### Official CHED data on data.gov.ph
+
+`data.gov.ph` has an Angular SPA backed by `https://api.data.gov.ph/api/public/dataset/search` via POST. The API requires an `X-API-KEY` header. The BetterGov scraper repo `bettergovph/open-data` documents the request format and access pattern.
+
+Verified CHED publisher datasets:
+
+| Dataset | Contents | Formats |
+|---|---|---|
+| **2020 Higher Education Facts and Figures** | HEI counts by type and region, programs by level/type/region, enrollment by sex and institution type, and related tables. | `.xlsx` |
+| **Higher Education Statistical Data** (2017, 2018, 2019, 2020, 2022) | PRC national passing percentages, private HEI and SUC faculty by program level/highest degree, faculty-student ratios, SUC budgets, and related tables. | `.pdf`, `.xlsx` |
+
+Publisher is listed as **Commissions on Higher Education** and license as **Open [open]**. Verify the exact per-resource license before republishing.
+
+Other same-portal datasets useful around education:
+
+- **PH Basic Education School Master List (DepEd 2020)** on `data.bettergov.ph` (CC BY 4.0): 60,924 schools with region, division, district, municipality, barangay, sector, and classification.
+- **Education Facilities of Philippines** on `data.bettergov.ph` (ODbL via OSM/HOT): schools, colleges, universities, and other education facilities for geospatial views.
+
+### BetterGov.PH Open Data Portal
+
+Portal: <https://data.bettergov.ph>  
+API: `GET /api/v1/datasets`, `GET /api/v1/datasets/:id`, `GET /api/v1/publishers`, `GET /api/v1/categories`, `GET /api/v1/stats`, `GET /openapi.json`
+
+- **45 datasets, 475 resources, 16 publishers, about 28.4 GB** total.
+- Code is MIT; dataset licenses are per-dataset metadata, often CC0, ODbL, CC BY 4.0, or public domain.
+- Does not currently contain a CHED CMO text dataset, but supplies strong surrounding data:
+  - **Philippine Legal Documents Library** (dataset id 24, BetterGov.PH)
+  - **Open Congress Data** (CC0) and REST API at `https://open-congress-api.bettergov.ph`
+  - **Open Budget Data 2020 to 2026** (CC0) and REST API at `https://budget.bettergov.ph`
+  - **COA Annual Financial Reports, CY 1997 to 2025** (MIT; REST API and MCP server at `https://audits.bettergov.ph`)
+  - **OpenStreetMap vector tiles**, education facilities, and **Philippine Administrative Boundaries PMTiles**
+  - **BIR zonal values**, **PhilGEPS**, **BLGF LGU fiscal data**, and **critical facilities**
+
+### BetterGov.PH legal corpus for a juris.ph-like build
+
+Hugging Face dataset: <https://huggingface.co/datasets/bettergovph/gov-library>
+
+- **114,340 legal documents**, 1900 to 2025, extracted from Lawphil.net into Markdown and Parquet.
+- Breakdown: 68,080 jurisprudence; 19,793 statutes; 26,458 executive issuances; 9 constitutions.
+- Files include `consolidated.parquet` (~789 MB), `juris.parquet` (~704 MB), `repacts.parquet` (~36 MB), and `markdown.tar.gz` (~498 MB).
+- Useful for cross-linking CHED CMOs to laws, jurisprudence, and executive issuances.
+- Caveat: the dataset card has no explicit license tag. Confirm Lawphil.net terms and add attribution before publishing.
+
+### Other official / adjacent sources
+
+- **CHED legacy archive:** `https://legacy.ched.gov.ph/` works and serves yearly CMO pages and PDFs. `https://ched.gov.ph/` currently returns Cloudflare 403 to curl and `https://www.ched.gov.ph/` shows an eGov CMS admin portal, so legacy remains the reliable CHED CMO source.
+- **Data.gov.ph** official portal: <https://data.gov.ph> with API endpoints requiring `X-API-KEY`; BetterGov's `open-data` repo includes a public scraper and request example. A public `odph.jsonl` snapshot exists in that repo.
+- **PSA OpenSTAT:** `https://openstat.psa.gov.ph` is linked from data.gov.ph. It blocks curl with 403, so use a browser session for official statistics.
+- **PIDS EconDB:** `http://econdb.pids.gov.ph/` did not resolve from the test environment on 2026-12-25. Do not rely on it without rechecking.
+- **OpenStreetMap / HOT via BetterGov or HDX:** good for geospatial joins by region, province, municipality, and school/HEI facility location.
+
+### Suggested use in the product
+
+1. Import the CHED statistical datasets as context cards or filters beside CMO search, especially HEI distribution, enrollment, PRC passing rates, faculty, and SUC budgets.
+2. Join CHED CMOs to BetterGov legal corpus by year, CHED reference, and topic for a legal-research-style view.
+3. Use GAA/Open Budget and COA audits to show CHED and SUC funding context.
+4. Use OSM/admin boundaries for map views and region filters.
+5. Record license and attribution per source in a `DATA-SOURCES.md` before publishing.
+
+---
+
 ## Next Task: Publishing and Building Around the Data
 
 ### 1. Decide the product shape
