@@ -55,15 +55,7 @@ function shellHtml() {
 
       <div class="disclaimer">
         <div class="wrap disclaimer-inner">
-          <div class="disclaimer-left">
-            <span class="disclaimer-strong">Independent project — not official</span>
-            <span class="disclaimer-sep" aria-hidden="true">•</span>
-            <span class="disclaimer-long">CHED by Karlo is an independent higher education policy research service, not a government website.</span>
-          </div>
-          <div class="disclaimer-links">
-            <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph source</a>
-            <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">Official PDF archive</a>
-          </div>
+          <span class="disclaimer-strong">Independent project — not official</span>
         </div>
       </div>
 
@@ -109,7 +101,7 @@ function shellHtml() {
             <span class="footer-brand">CHED</span>
             <span data-footer-line>by Karlo · independent higher education policy research</span>
           </div>
-          <span>Sourced from legacy.ched.gov.ph · Released to the Public Domain</span>
+          <p class="footer-legal">CHED by Karlo is an independent higher education policy research service, not a government website. Sourced from <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a>. Released to the Public Domain.</p>
         </div>
       </footer>
     </div>
@@ -181,7 +173,10 @@ function initMenu() {
   document.addEventListener('click', (event) => {
     const nav = document.getElementById('mobile-nav');
     if (!nav || nav.hidden) return;
-    if (!event.target.closest('.site-header')) closeMenu();
+    const withinHeader = event
+      .composedPath()
+      .some((node) => node instanceof Element && node.classList.contains('site-header'));
+    if (!withinHeader) closeMenu();
   });
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 1024) closeMenu();

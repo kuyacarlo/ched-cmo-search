@@ -3972,3 +3972,104 @@ mark {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+[data-copy-label] {
+  display: inline-block;
+  min-width: 9ch;
+  text-align: center;
+}
+
+.status-callout {
+  min-height: 5rem;
+}
+
+.disclaimer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@media (max-width: 40rem) {
+  .brand-sub {
+    display: inline;
+  }
+
+  .disclaimer-long {
+    display: inline;
+  }
+
+  .disclaimer-sep {
+    display: inline;
+  }
+
+  .disclaimer-links {
+    display: flex;
+  }
+
+  .search-field .input-icon {
+    display: inline-flex;
+  }
+
+  .search-field input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .search-field .btn-primary {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}
+
+.disclaimer-links {
+  flex-shrink: 1;
+  max-width: 100%;
+}
+
+.status-callout-body,
+.status-callout-body p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.status-callout code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.snippet-head {
+  flex-wrap: wrap;
+}
+
+.disclaimer-inner {
+  justify-content: flex-start;
+}
+
+.footer-legal {
+  margin: 0;
+  max-width: 75ch;
+  line-height: 1.5;
+}
+
+.footer-legal a {
+  color: var(--on-surface);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+.setup-menu.is-dismissed .setup-popover {
+  display: none !important;
+}
+
+/* Scalar API reference mount */
+.api-reference-section {
+  padding-bottom: 3rem;
+}
+
+.api-reference-shell {
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-container);
+  overflow: hidden;
+  min-height: 30rem;
+}

@@ -1,6 +1,6 @@
 # ched-cmo-search
 
-Web frontend for **CHED Memorandum Orders (CMOs)** from **2000 through 2026**, built to the Stitch mockups under `mockups/stitch/`. The dark-slate app reads the public API on the same origin: discovery stats, full-text OCR search, browse with year/category filters, a full-text document reader, category and year indexes, a live JSON API explorer, and an MCP status page. PDF links use the fast mirrored copy served from Cloudflare R2 when the deployment provides it, falling back to the official CHED URL (`source_url`).
+Web frontend for **CHED Memorandum Orders (CMOs)** from **2000 through 2026**, built to the Stitch mockups under `mockups/stitch/`. The dark-slate app reads the public API on the same origin: discovery stats, full-text OCR search, browse with year/category filters, a full-text document reader, category and year indexes, a live JSON API explorer, and an MCP setup/status page. PDF links use the fast mirrored copy served from Cloudflare R2 when the deployment provides it, falling back to the official CHED URL (`source_url`).
 
 The API and UI ship together on one origin: Node.js 22 built-ins (`node:http` + `node:sqlite` FTS5) locally, or Cloudflare Workers + D1 + R2 + Static Assets in production (`https://kurso.kuyacarlo.dev`). See [`backend/README.md`](backend/README.md) for the full contract.
 
@@ -13,8 +13,8 @@ The API and UI ship together on one origin: Node.js 22 built-ins (`node:http` + 
 | `/categories` | Policy categories with live counts, representative CMOs, and links to filtered orders |
 | `/year-index` | All series years with live counts, derived peak year, and a year spotlight (`?year=`) |
 | `/full-text` | Full-text search via `/api/v1/search` (`?q=&year=&category=`), highlighted snippets, example chips, 10-result API cap note |
-| `/public-api` | Live request explorer against `/api/v1/search`, curl/JS snippets using the current origin, copy buttons, endpoint reference |
-| `/mcp-server` | MCP client setup layout; probes `/mcp` and reports that MCP is not enabled on this deployment |
+| `/public-api` | Scalar API Reference over `/openapi.json` (interactive client, code samples, schemas) |
+| `/mcp-server` | MCP server status, client setup commands, and tools; probes `/mcp` with an `initialize` request |
 
 Unknown paths render a 404 screen. Deep links work through the History API and server SPA fallback (Worker Static Assets and the Node server's `index.html` fallback).
 
@@ -36,16 +36,16 @@ src/style.css         dark-slate design tokens from the mockups, light theme tok
 src/search.js         original pure metadata search (kept intact; exercised by existing tests)
 ```
 
-- **API contract.** `src/api.js` uses same-origin relative URLs. Search always sends `dataset=cmo`, requires `q` (2–500 chars), accepts `year`/`category`/`limit` (1–10), and has no offset. Browse uses `/api/v1/documents` (`limit` 1–100, `offset`, `meta.total`). Document text comes from `/api/v1/documents/{id}` (`markdown`), falling back to `fulltext_url` plain text when markdown is empty.
+- **API contract.** `src/api.js` uses same-origin relative URLs; `/public-api` embeds Scalar API Reference against `/openapi.json`. Search always sends `dataset=cmo`, requires `q` (2–500 chars), accepts `year`/`category`/`limit` (1–10), and has no offset. Browse uses `/api/v1/documents` (`limit` 1–100, `offset`, `meta.total`). Document text comes from `/api/v1/documents/{id}` (`markdown`), falling back to `fulltext_url` plain text when markdown is empty.
 - **PDF links.** Records use `pdf_url` (mirrored copy at `/cmo/<year>/<file>.pdf`) when the deployment provides it, otherwise `source_url` (official CHED PDF on `legacy.ched.gov.ph`).
 - **Numbers.** Stats, footer counts, category counts, year counts, totals, OCR character counts, and query timing all come from the API. The frontend does not hardcode record totals, year ranges, or OCR character totals.
 - **Safety.** All backend text is escaped; Markdown is rendered by an escape-first parser that allows only http(s)/mailto/relative links. `src/markdown.js` and `src/api.js` are unit-tested against XSS and error payloads.
 - **Theme and mobile.** Dark is the default; the header moon/sun button toggles a light token set (`data-theme="light"`, persisted in `localStorage`). Below `64rem` the primary nav collapses into a working mobile menu.
 - **Deep links.** Filters, queries, years, categories, and the selected document ID are reflected in the URL and restored on load and `popstate`.
 
-### MCP status (not yet enabled)
+### MCP server
 
-The mockup advertises `https://ched.karlo.ph/mcp`, but the backend currently mounts only `/api/*` and `/cmo/*`; `/mcp` returns the SPA HTML shell. `/mcp-server` probes `/mcp` at load time and shows a **Not yet enabled** callout pointing to the live JSON API (`/api/v1`, documented on `/public-api`), while keeping the mockup's layout, server URL (`window.location.origin + "/mcp"`), and client setup snippets. No MCP server exists in this repository.
+`POST /mcp` is a stateless Streamable HTTP MCP endpoint (JSON-RPC 2.0) for the CMO corpus, served by the same Node/Worker app as the JSON API. Tools: `search_cmos`, `search_ocr_text`, `get_cmo`, `list_categories`, `list_years`. `/mcp-server` probes it with an initialize request and shows the live server URL, client setup commands in a hover/focus popover, and the tool list. See [`backend/README.md`](backend/README.md) for protocol and tool schemas.
 
 ## Develop
 
@@ -90,6 +90,7 @@ The backend exposes the CMO corpus and a validated BetterGov ODP wrapper on `/ap
 - `GET /api/v1/documents` and `GET /api/v1/documents/{id}` — browse list (`meta.total`) and document markdown/metadata.
 - `GET /api/v1/fulltext/cmo/{id}` (alias `/api/fulltext/cmo/{id}`) — plain-text full document.
 - `GET /cmo/<year>/<filename>.pdf` — mirrored CMO PDF from R2 (Range and ETag supported).
+- `POST /mcp` — stateless Streamable HTTP MCP endpoint (JSON-RPC 2.0; initialize, tools/list, tools/call).
 - `GET /api/v1/odp/...` — cached BetterGov Open Data Portal wrapper.
 
 ### Cloudflare deployment
@@ -126,15 +127,20 @@ The record index is vendored from [`kuyacarlo/ched-cmo-data`](https://github.com
 ## Repo layout
 
 ```
-index.html                 app shell (fonts, Material Symbols, #app)
+index.html                 app shell (fonts, #app)
 src/                       frontend app modules and views (see architecture above)
-src/style.css              design tokens and responsive styles
+src/ui.js                  plain inline SVG stroke icons
+src/style.css              design tokens, anti-slop accessibility rules, responsive layout
 mockups/stitch/            Stitch mockup HTML + design system (visual spec)
-backend/                   Node/Worker API implementation + R2 PDF route
+backend/                   Node/Worker API implementation, MCP server, R2 PDF route
+public/openapi.json        OpenAPI 3.1 contract rendered by Scalar
+public/scalar-standalone.js  Scalar API Reference standalone bundle (MIT; see adjacent LICENSE)
+public/favicon.svg         site icon
+public/og-image.png        Open Graph preview image
 data/                      vendored metadata index
 scripts/build-data.mjs     JSONL -> public/data/cmo.json (adds mirror `pdf` paths)
 scripts/upload-r2.mjs      upload downloads/<year>/*.pdf to R2 bucket ched-cmo-pdfs
 scripts/refresh-data.mjs   scrape CHED year pages -> new JSONL rows
 downloads/                 local OCR/Markdown/PDF corpus (not tracked; needed for api:index and R2 upload)
-test/                      frontend, pure-module, backend/API, and R2 Worker tests
+test/                      frontend, pure-module, backend/API, MCP, OpenAPI, and R2 Worker tests
 ```

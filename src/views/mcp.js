@@ -167,28 +167,45 @@ export function mountMcp(root, ctx) {
     });
   }
 
+  let setupPinned = false;
   function setSetupOpen(open) {
     setupMenu.classList.toggle('is-open', open);
     setupToggle.setAttribute('aria-expanded', String(open));
   }
 
   setupToggle.addEventListener('click', () => {
-    setSetupOpen(!setupMenu.classList.contains('is-open'));
+    setupMenu.classList.remove('is-dismissed');
+    setupPinned = !setupPinned;
+    setSetupOpen(setupPinned);
   });
-  setupMenu.addEventListener('mouseenter', () => setSetupOpen(true));
-  setupMenu.addEventListener('mouseleave', () => setSetupOpen(false));
-  setupMenu.addEventListener('focusin', () => setSetupOpen(true));
+  setupMenu.addEventListener('mouseenter', () => {
+    setupMenu.classList.remove('is-dismissed');
+    setSetupOpen(true);
+  });
+  setupMenu.addEventListener('mouseleave', () => {
+    setupMenu.classList.remove('is-dismissed');
+    if (!setupPinned) setSetupOpen(false);
+  });
+  setupMenu.addEventListener('focusin', () => {
+    setupMenu.classList.remove('is-dismissed');
+    setSetupOpen(true);
+  });
   setupMenu.addEventListener('focusout', (event) => {
-    if (!setupMenu.contains(event.relatedTarget)) setSetupOpen(false);
+    if (!setupMenu.contains(event.relatedTarget) && !setupPinned) setSetupOpen(false);
   });
-  setupPopover.addEventListener('keydown', (event) => {
+  setupMenu.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      setupPinned = false;
+      setupMenu.classList.add('is-dismissed');
       setSetupOpen(false);
-      setupToggle.focus();
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     }
   });
   document.addEventListener('click', (event) => {
-    if (!setupMenu.contains(event.target)) setSetupOpen(false);
+    if (!setupMenu.contains(event.target)) {
+      setupPinned = false;
+      setSetupOpen(false);
+    }
   });
 
   store
@@ -201,7 +218,7 @@ export function mountMcp(root, ctx) {
         statusEl.className = 'status-callout status-callout-ok';
         statusEl.innerHTML = `<span class="status-callout-icon">${icon('check_circle')}</span>
           <div class="status-callout-body">
-            <p><strong>MCP server is live.</strong> The endpoint at <code>${escapeHtml(serverUrl)}</code> answered an MCP initialize request.</p>
+            <p><strong>MCP server is live</strong> at <code>${escapeHtml(serverUrl)}</code>.</p>
           </div>`;
       } else if (!probe.reachable) {
         badgeEl.textContent = 'Status unknown';
