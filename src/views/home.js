@@ -421,6 +421,7 @@ export function mountHome(root, ctx) {
 
   updateToolbar();
   if (state.year || state.category) clearBtn.hidden = false;
+  syncUrl();
   loadPage({ reset: true });
 
   return () => {

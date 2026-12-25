@@ -38,7 +38,7 @@ const TITLES = {
 const THEME_KEY = 'ched-cmo-theme';
 const app = document.getElementById('app');
 const origin = window.location.origin;
-const api = createApi();
+const api = createApi({ origin });
 const store = createStore(api);
 
 let cleanup = null;

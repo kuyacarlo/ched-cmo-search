@@ -12,7 +12,7 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-const SAFE_LINK = /^(https?:\/\/|mailto:|\/)/i;
+const SAFE_LINK = /^(?:https?:\/\/|mailto:|\/(?!\/))/i;
 
 function renderLink(raw) {
   const match = /^\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/.exec(raw);

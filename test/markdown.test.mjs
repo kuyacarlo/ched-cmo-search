@@ -51,6 +51,7 @@ assert.equal(
 assert.equal(renderMarkdown('[mail](mailto:a@b.test)'), '<p><a href="mailto:a@b.test" target="_blank" rel="noopener noreferrer">mail</a></p>');
 assert.equal(renderMarkdown('[local](/full-text)'), '<p><a href="/full-text">local</a></p>');
 assert.equal(renderMarkdown('[x](javascript:alert(1))'), '<p>[x](javascript:alert(1))</p>');
+assert.equal(renderMarkdown('[x](//evil.example/path)'), '<p>[x](//evil.example/path)</p>');
 
 // XSS: raw HTML is escaped everywhere.
 const xss = renderMarkdown(

@@ -150,6 +150,18 @@ test('Worker serves mirrored CMO PDFs from R2', async (t) => {
     assert.equal((await res.arrayBuffer()).byteLength, 0);
   });
 
+  await t.test('legacy /cmo/:id deep link redirects to the reader', async () => {
+    const res = await worker.fetch(
+      new Request('https://worker.test/cmo/6059b89a-7856-5c95-b430-e640223da25c'),
+      env,
+    );
+    assert.equal(res.status, 302);
+    assert.equal(
+      res.headers.get('location'),
+      'https://worker.test/memorandum-orders?id=6059b89a-7856-5c95-b430-e640223da25c',
+    );
+  });
+
   await t.test('missing object returns 404', async () => {
     const res = await worker.fetch(
       new Request('https://worker.test/cmo/2024/does-not-exist.pdf'),
