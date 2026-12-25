@@ -220,10 +220,20 @@ export function mountOrders(root, ctx) {
           <button type="button" class="btn-pill" data-load-more hidden>Load more</button>
         </div>
       </div>
-      <div class="orders-reader-col" data-reader>${readerEmptyHtml()}</div>
+      <div class="orders-reader-col">
+        <button type="button" class="btn-outline btn-sm reader-back" data-reader-back hidden>
+          ${icon('arrow_back', 'btn-icon')}<span>All memorandum orders</span>
+        </button>
+        <div data-reader>${readerEmptyHtml()}</div>
+      </div>
     </section>
   `;
 
+  const layoutEl = root.querySelector('.orders-layout');
+  const listColEl = root.querySelector('.orders-list-col');
+  const readerColEl = root.querySelector('.orders-reader-col');
+  const readerBackBtn = root.querySelector('[data-reader-back]');
+  const compactViewport = window.matchMedia('(max-width: 63.999rem)');
   const listEl = root.querySelector('[data-list]');
   const listStatusEl = root.querySelector('[data-list-status]');
   const listLive = root.querySelector('[data-list-live]');
@@ -255,6 +265,19 @@ export function mountOrders(root, ctx) {
         id: state.selectedId || undefined,
       }),
     );
+  }
+
+  function scrollToColumn(el) {
+    if (!compactViewport.matches || !el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo({ top: Math.max(0, top) });
+  }
+
+  function updateReaderMode({ scroll = false } = {}) {
+    const reading = Boolean(state.selectedId);
+    layoutEl.classList.toggle('is-reading', reading);
+    readerBackBtn.hidden = !reading;
+    if (reading && scroll) requestAnimationFrame(() => scrollToColumn(readerColEl));
   }
 
   function syncYearChipStates() {
@@ -393,11 +416,12 @@ export function mountOrders(root, ctx) {
     });
   }
 
-  async function loadReader(id) {
+  async function loadReader(id, { scroll = false } = {}) {
     const seq = ++state.readerSeq;
     state.selectedId = id;
     syncUrl();
     renderList();
+    updateReaderMode({ scroll });
 
     const summary = state.items.find((item) => item.id === id) || null;
     readerEl.innerHTML = readerLoadingHtml(summary);
@@ -496,10 +520,19 @@ export function mountOrders(root, ctx) {
     applyFilters();
   }
 
+  readerBackBtn.addEventListener('click', () => {
+    state.selectedId = '';
+    state.autoSelected = true;
+    syncUrl();
+    renderList();
+    updateReaderMode();
+    scrollToColumn(listColEl);
+  });
+
   listEl.addEventListener('click', (event) => {
     const card = event.target.closest('[data-doc-id]');
     if (card) {
-      loadReader(card.dataset.docId);
+      loadReader(card.dataset.docId, { scroll: true });
       return;
     }
     if (event.target.closest('[data-retry]')) {
@@ -510,7 +543,8 @@ export function mountOrders(root, ctx) {
   });
 
   syncYearChipStates();
-  loadList({ reset: true, autoSelect: true });
+  updateReaderMode();
+  loadList({ reset: true, autoSelect: !compactViewport.matches });
   if (state.selectedId) loadReader(state.selectedId);
 
   return () => {
