@@ -94,7 +94,11 @@ The backend exposes the CMO corpus and a validated BetterGov ODP wrapper on `/ap
 
 ### Cloudflare deployment
 
-Live at <https://kurso.kuyacarlo.dev> (Worker + D1 + R2 + Static Assets from `dist/`, same origin for UI, `/api/*`, and `/cmo/*`; `ched-cmo-search.kuyacarlo.workers.dev` remains a workers.dev alias). To redeploy or refresh the D1 corpus from a machine with the Markdown corpus:
+Live at <https://kurso.kuyacarlo.dev> (Worker + D1 + R2 + Static Assets from `dist/`, same origin for UI, `/api/*`, and `/cmo/*`; `ched-cmo-search.kuyacarlo.workers.dev` remains a workers.dev alias).
+
+Operations run on GitHub (`https://github.com/kuyacarlo/ched-cmo-search`): `.github/workflows/ci.yml` runs tests/build/dry-run on pushes and PRs, and `.github/workflows/deploy.yml` tests, builds, and deploys `main` to Cloudflare Workers. The deploy workflow requires repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The old Forgejo CI workflow is removed; Forgejo is only a backup remote.
+
+To refresh the D1 corpus manually from a machine with the Markdown corpus, or to deploy locally as a fallback:
 
 ```sh
 pnpm api:index      # backend/data/cmo.sqlite from data/ + downloads/
