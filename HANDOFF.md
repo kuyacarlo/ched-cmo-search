@@ -201,6 +201,49 @@ Hugging Face dataset: <https://huggingface.co/datasets/bettergovph/gov-library>
 
 ---
 
+## Hugging Face Dataset Staging
+
+The corpus export is prepared in BetterGov legal-library style under:
+
+- **Idea:** `/home/kaoru/learnings/inventory/ched-cmo-hf`
+- **Thinkpad mirror:** `/home/kaoru/learnings/inventory/ched-cmo-hf`
+- **Exporter:** `scripts/export-hf.py` in this repo
+- **Dataset card:** `docs/hf-dataset-card.md`
+
+Staged files:
+
+| File | Size | Notes |
+|---|---:|---|
+| `ched_cmos.parquet` | 19 MB | 969 rows, metadata plus `content` Markdown body and `plain_text`; verified 969 rows and 30.6M Markdown chars |
+| `markdown.tar.gz` | 8.9 MB | 969 `.md` files under `downloads/<year>/` paths |
+| `metadata/cmo_index.csv` | 283 KB | original metadata index |
+| `metadata/cmo_index.jsonl` | 434 KB | original metadata index |
+| `README.md` | 5.5 KB | dataset card with schema, usage, limits, provenance, license |
+
+The card sets `license: cc0-1.0` for metadata and OCR/Markdown compilation while noting that original CHED PDFs remain CHED publications and are not redistributed.
+
+No Hugging Face login or token is configured on `thinkpad` or `idea` as of 2026-12-25. Once authenticated, publish with:
+
+```bash
+cd /home/kaoru/learnings/inventory/ched-cmo-hf
+hf auth login
+hf repo create kuyacarlo/ched-cmo-corpus --repo-type dataset
+hf upload kuyacarlo/ched-cmo-corpus . --repo-type dataset
+```
+
+Or publish under a BetterGov Hugging Face org repo if access is granted. Re-run `python3 scripts/export-hf.py --out /home/kaoru/learnings/inventory/ched-cmo-hf` after data updates.
+
+## BetterGov Open Data Portal Submission
+
+Checked 2026-12-25:
+
+- The existing contribution is **GitHub issue #7** in `bettergovph/open-data-portal`: `[Dataset] CHED Memorandum Orders (CMO) Index (2000-2026)`.
+- It was opened by `kuyacarlo` on 2026-07-23 and is still **open**, marked `stale`, with no maintainer acceptance comment.
+- There are **no PRs authored by `kuyacarlo`** in any `bettergovph` repository; this was an issue, not a PR.
+- The portal's Contribute page says dataset contributions can come as a GitHub PR or issue proposal. Accepted example: issue #8 (DepEd school master list) was closed with "Added in https://data.bettergov.ph/datasets/41".
+- The ODP dataset schema is in `scripts/init-db-data.json` with datasets, publishers, categories, attribution, and resource metadata. Dataset catalog entries can be submitted through the issue template: dataset name, description, category, source organization, download URLs, formats, size, coverage, quality notes, and related datasets.
+- Next step: once the Hugging Face dataset is public, comment on issue #7 with the new full corpus links, Parquet and Markdown files, field schema, and CC0/CHED attribution details; ask maintainers to add the Education dataset and link it to the legal corpus and CHED statistics datasets.
+
 ## Next Task: Publishing and Building Around the Data
 
 ### 1. Decide the product shape
