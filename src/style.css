@@ -2836,7 +2836,7 @@ mark {
 
 /* ---- MCP ---- */
 .mcp-hero {
-  max-width: 42rem;
+  max-width: none;
   display: flex;
   flex-direction: column;
   gap: 1rem;
