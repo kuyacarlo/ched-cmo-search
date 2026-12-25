@@ -7,6 +7,12 @@
   // OAuth profile's first account). See references/tool-gotchas.md.
   "account_id": "04a311dd63265e896ca15a8e8124f144",
   "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "kurso.kuyacarlo.dev",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",

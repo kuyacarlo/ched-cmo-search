@@ -69,9 +69,10 @@ Full contract, cache/error behavior, and environment variables are in
 
 ### Cloudflare deployment
 
-Live at <https://ched-cmo-search.kuyacarlo.workers.dev> (Worker + D1 + Static
-Assets from `dist/`, same origin for UI and `/api/*`). To redeploy or refresh
-the D1 corpus from a machine with the Markdown corpus:
+Live at <https://kurso.kuyacarlo.dev> (Worker + D1 + Static Assets from `dist/`,
+same origin for UI and `/api/*`; `ched-cmo-search.kuyacarlo.workers.dev` remains
+a workers.dev alias). To redeploy or refresh the D1 corpus from a machine with
+the Markdown corpus:
 
 ```sh
 pnpm api:index      # backend/data/cmo.sqlite from data/ + downloads/
@@ -80,8 +81,9 @@ pnpm api:d1-import  # wrangler d1 execute ched-cmo-search --remote --yes --file 
 pnpm deploy:cf      # pnpm build && wrangler deploy
 ```
 
-`wrangler.jsonc` pins the Cloudflare account (magallanes) and D1 database IDs;
-details and CI notes are in [`backend/README.md`](backend/README.md).
+`wrangler.jsonc` pins the Cloudflare account (magallanes), D1 database IDs, and
+the custom domain; details and CI notes are in
+[`backend/README.md`](backend/README.md).
 
 ## Data provenance
 

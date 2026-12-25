@@ -43,11 +43,12 @@ fails loudly instead of indexing metadata-only records.
 
 ## Cloudflare Workers + D1
 
-Production runs at <https://ched-cmo-search.kuyacarlo.workers.dev>. `/api/*`
-requests go to `backend/worker.mjs` (Worker bound to the D1 database
-`ched-cmo-search` as `DB`); every other path is served from `dist/` by Workers
-Static Assets with single-page-application fallback. `wrangler.jsonc` pins the
-target account and D1 database IDs.
+Production runs at <https://kurso.kuyacarlo.dev> (Workers.dev alias:
+`ched-cmo-search.kuyacarlo.workers.dev`). `/api/*` requests go to
+`backend/worker.mjs` (Worker bound to the D1 database `ched-cmo-search` as
+`DB`); every other path is served from `dist/` by Workers Static Assets with
+single-page-application fallback. `wrangler.jsonc` pins the target account, D1
+database IDs, and the custom domain `kurso.kuyacarlo.dev`.
 
 The Worker and Node server share `src/app.mjs` (HTTP contract, parameter
 validation, response shaping), `src/cmo.mjs` (limits and SQL), and `src/odp.mjs`
