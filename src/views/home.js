@@ -43,26 +43,25 @@ export function mountHome(root, ctx) {
 
   root.innerHTML = `
     <section class="hero wrap">
-      <div class="hero-pill">${icon('verified', 'accent-blue-icon')}<span>Free &amp; open access — no account required</span></div>
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1 class="display">CHED memorandum orders, on the open web.</h1>
-          <p class="lede">Search Commission on Higher Education Memorandum Orders by number, title, subject, issue, or plain-language question.</p>
+          <h1 class="display">CHED Memorandum Orders, 2000–2026</h1>
+          <p class="lede">Search Commission on Higher Education Memorandum Orders by number, title, subject, issue, or keyword.</p>
         </div>
         <div class="hero-stats">
           <div class="stat-card stat-card-3">
             <div class="stat-cell">
-              <span class="stat-label">MEMORANDUM ORDERS</span>
+              <span class="stat-label">Memorandum orders</span>
               <span class="stat-value tabular">${escapeHtml(formatNumber(discovery?.records ?? null))}</span>
               <span class="stat-sub">${escapeHtml(formatYearRange(years) || '—')}</span>
             </div>
             <div class="stat-cell">
-              <span class="stat-label">CATEGORIES</span>
+              <span class="stat-label">Categories</span>
               <span class="stat-value tabular">${escapeHtml(String(categories.length || '—'))}</span>
               <span class="stat-sub">policy areas</span>
             </div>
             <div class="stat-cell">
-              <span class="stat-label">INDEX UPDATED</span>
+              <span class="stat-label">Index updated</span>
               <span class="stat-value stat-value-sm">${escapeHtml(formatUpdated(discovery?.updatedAt) || '—')}</span>
               <span class="stat-sub">last index build</span>
             </div>
@@ -74,11 +73,9 @@ export function mountHome(root, ctx) {
     <section class="wrap home-search-section">
       <div class="search-panel">
         <div class="search-panel-intro">
-          <div class="icon-tile">${icon('manage_search')}</div>
           <div class="search-panel-copy">
-            <span class="eyebrow">START YOUR RESEARCH</span>
-            <h2 class="headline-sm">What would you like to look into?</h2>
-            <p class="muted-sm">Use everyday language, a CMO number, policy topic, or program name.</p>
+            <h2 class="headline-sm">Search memorandum orders</h2>
+            <p class="muted-sm">Use a CMO number, policy topic, or program name.</p>
           </div>
         </div>
         <form class="home-search-form" role="search" novalidate>
@@ -92,31 +89,23 @@ export function mountHome(root, ctx) {
           </div>
           <p class="form-error" data-search-error role="alert" hidden></p>
           <div class="home-controls">
-            <label class="select-card">
-              ${icon('library_books')}
-              <span class="select-card-body">
-                <span class="select-label">BROWSING</span>
-                <select id="home-browse-select">
-                  <option value="orders">Memorandum Orders</option>
-                  <option value="categories">Categories</option>
-                  <option value="years">Year Index</option>
-                </select>
-              </span>
-              ${icon('expand_more', 'select-chevron')}
+            <label class="field">
+              <span class="field-label">Browse</span>
+              <select id="home-browse-select" class="input-control">
+                <option value="orders">Memorandum Orders</option>
+                <option value="categories">Categories</option>
+                <option value="years">Year Index</option>
+              </select>
             </label>
-            <label class="select-card">
-              ${icon('calendar_today')}
-              <span class="select-card-body">
-                <span class="select-label">YEAR</span>
-                <select id="home-year-select">
-                  <option value="">Any year</option>
-                  ${allYears.map((y) => `<option value="${y}">${y}</option>`).join('')}
-                </select>
-              </span>
-              ${icon('expand_more', 'select-chevron')}
+            <label class="field">
+              <span class="field-label">Year</span>
+              <select id="home-year-select" class="input-control">
+                <option value="">Any year</option>
+                ${allYears.map((y) => `<option value="${y}">${y}</option>`).join('')}
+              </select>
             </label>
           </div>
-          <p class="helper">Try “teacher education,” “scholarship,” “Curriculum program,” or “CMO No. 46, Series of 2012.”</p>
+          <p class="helper">Try “teacher education”, “scholarship”, “Curriculum program”, or “CMO No. 46, Series of 2012”.</p>
         </form>
       </div>
     </section>
@@ -124,10 +113,9 @@ export function mountHome(root, ctx) {
     <section class="wrap home-library">
       <div class="section-head">
         <div class="section-head-copy">
-          <span class="eyebrow">LEGAL LIBRARY</span>
           <h2 class="headline-lg">Browse memorandum orders</h2>
         </div>
-        <p class="section-note">Search source-linked CHED records and open any result for its full OCR text, official PDF, citation details, and public JSON API links.</p>
+        <p class="section-note">Open any result for its full OCR text, PDF, citation details, and JSON API links.</p>
       </div>
 
       <div class="toolbar">
@@ -147,13 +135,13 @@ export function mountHome(root, ctx) {
 
       <div class="filter-panel">
         <div class="filter-row">
-          <span class="filter-label">YEAR</span>
+          <span class="filter-label">Year</span>
           <div class="chips" data-year-chips>
             ${notableYears.map((y) => yearChipHtml(y, { active: String(y) === String(state.year) })).join('')}
           </div>
         </div>
         <div class="filter-row filter-row-divider">
-          <span class="filter-label">CATEGORY</span>
+          <span class="filter-label">Category</span>
           <div class="chips" data-cat-chips>
             ${categories.map((slug) => categoryChipHtml(slug, { pill: true, active: slug === state.category, count: store.peekCategoryCount(slug) })).join('')}
           </div>
@@ -218,14 +206,11 @@ export function mountHome(root, ctx) {
   function cardHtml(doc) {
     const href = `/memorandum-orders?id=${encodeURIComponent(doc.id)}`;
     return `<article class="doc-card">
-      <div class="doc-card-body">
-        <div class="doc-card-top">
-          <span class="ref-chip tabular">${escapeHtml(doc.cmoReference)}</span>
-          <span class="card-year tabular">${escapeHtml(doc.year ?? '')}</span>
-        </div>
-        <div><span class="cat-pill">${escapeHtml(categoryLabel(doc.category))}</span></div>
-        <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
-      </div>
+      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
+      <p class="doc-card-meta">
+        <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
+        <span>${escapeHtml(categoryLabel(doc.category))}</span>
+      </p>
       <div class="doc-card-foot">
         <span class="mono-muted">OCR · PDF</span>
         <a href="${href}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>

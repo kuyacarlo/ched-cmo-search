@@ -38,22 +38,16 @@ function citationFor(doc) {
 
 function readerEmptyHtml() {
   return `<div class="reader-panel reader-placeholder">
-    ${icon('description', 'reader-placeholder-icon')}
     <h2 class="headline-sm">Select a memorandum order</h2>
-    <p class="muted-sm">Pick a record from the list to read its full OCR text, metadata, citation, and official PDF link.</p>
+    <p class="muted-sm">Pick a record from the list to read its full OCR text, metadata, citation, and PDF link.</p>
   </div>`;
 }
 
 function readerLoadingHtml(summary) {
   const head = summary
     ? `<div class="reader-head">
-        <div class="reader-top">
-          <div class="reader-chips">
-            <span class="ref-chip-blue tabular">${escapeHtml(summary.cmoReference)}</span>
-            <span class="cat-chip">${escapeHtml(categoryLabel(summary.category))}</span>
-          </div>
-        </div>
         <h2 class="reader-title">${escapeHtml(summary.title)}</h2>
+        <p class="reader-head-meta tabular">${escapeHtml(summary.cmoReference)} · ${escapeHtml(categoryLabel(summary.category))}</p>
       </div>`
     : '';
   return `<div class="reader-panel">${head}<div class="reader-body">${loadingBlock('Loading full text…')}</div></div>`;
@@ -91,34 +85,26 @@ function readerHtml(doc, { bodyHtml, fulltextError }) {
 
   return `<div class="reader-panel">
     <div class="reader-head">
-      <div class="reader-top">
-        <div class="reader-chips">
-          <span class="ref-chip-blue tabular">${escapeHtml(doc.cmoReference)}</span>
-          <span class="cat-chip">${escapeHtml(categoryLabel(doc.category))}</span>
-        </div>
-        <div class="reader-actions">
-          <button type="button" class="btn-outline btn-sm" data-cite>
-            ${icon('content_copy', 'btn-icon')}<span data-copy-label>Cite CMO</span>
-          </button>
-          ${pdfCta}
-        </div>
-      </div>
       <h2 class="reader-title">${escapeHtml(doc.title)}</h2>
       <dl class="reader-meta">
         <div class="reader-meta-cell">
-          <dt>REFERENCE</dt>
+          <dt>Reference</dt>
           <dd class="tabular">${escapeHtml(doc.cmoReference || '—')}</dd>
         </div>
         <div class="reader-meta-cell">
-          <dt>ISSUING BODY</dt>
+          <dt>Category</dt>
+          <dd>${escapeHtml(categoryLabel(doc.category))}</dd>
+        </div>
+        <div class="reader-meta-cell">
+          <dt>Issuing body</dt>
           <dd>Commission on Higher Education</dd>
         </div>
         <div class="reader-meta-cell">
-          <dt>OCR COVERAGE</dt>
+          <dt>Text length</dt>
           <dd class="tabular">${escapeHtml(chars || '—')}</dd>
         </div>
         <div class="reader-meta-cell">
-          <dt>SOURCE</dt>
+          <dt>Source</dt>
           <dd>${
             sourceHref
               ? `<a href="${escapeHtml(sourceHref)}" target="_blank" rel="noopener noreferrer" class="source-link">${escapeHtml(sourceLabel)}</a>`
@@ -126,12 +112,18 @@ function readerHtml(doc, { bodyHtml, fulltextError }) {
           }</dd>
         </div>
       </dl>
+      <div class="reader-actions">
+        <button type="button" class="btn-outline btn-sm" data-cite>
+          ${icon('content_copy', 'btn-icon')}<span data-copy-label>Cite CMO</span>
+        </button>
+        ${pdfCta}
+      </div>
     </div>
     <div class="reader-body">
-      <div class="ocr-notice">
-        <span>Full-text OCR extracted from the official CHED Memorandum Order PDF. Verify consequential claims against the source PDF.</span>
+      <p class="ocr-notice">
+        <span>Full-text OCR text may contain errors. Verify consequential claims against the source PDF.</span>
         <span class="mono-strong">${escapeHtml(chars || 'OCR text')}</span>
-      </div>
+      </p>
       ${body}
       ${doc.notice ? `<p class="doc-notice">${escapeHtml(doc.notice)}</p>` : ''}
     </div>
@@ -172,8 +164,8 @@ export function mountOrders(root, ctx) {
       <div class="wrap band-inner">
         <div class="band-top">
           <div class="band-title">
-            <span class="eyebrow">LEGAL LIBRARY · ${escapeHtml(formatNumber(discovery?.records ?? null))} RECORDS</span>
             <h1 class="display-sm">Memorandum Orders &amp; Full-Text Reader</h1>
+            <p class="band-meta">${escapeHtml(formatNumber(discovery?.records ?? null))} records</p>
           </div>
           <form class="band-search-form" role="search" novalidate>
             <div class="search-field">
@@ -186,13 +178,13 @@ export function mountOrders(root, ctx) {
           </form>
         </div>
         <div class="filter-chips-row">
-          <span class="filter-label">YEAR</span>
+          <span class="filter-label">Year</span>
           <button type="button" class="chip chip-rounded${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
           <div class="chips" data-year-chips>
             ${yearButtons.map((y) => yearChipHtml(y, { active: String(y) === state.year })).join('')}
           </div>
           <span class="filter-divider" aria-hidden="true">|</span>
-          <span class="filter-label">CATEGORY</span>
+          <span class="filter-label">Category</span>
           <div class="chips" data-cat-chips>
             ${categories
               .map((slug) =>
@@ -294,11 +286,10 @@ export function mountOrders(root, ctx) {
       : '<span class="badge-muted mono-muted">OCR · PDF</span>';
     return `<article class="list-card${active ? ' active' : ''}">
       <button type="button" class="list-card-button" data-doc-id="${escapeHtml(doc.id)}" aria-pressed="${active}" aria-label="${escapeHtml(`${doc.cmoReference} — ${doc.title}`)}">
-        <span class="list-card-top">
-          <span class="ref-chip tabular">${escapeHtml(doc.cmoReference)}</span>
-          <span class="mono-muted tabular">${escapeHtml(doc.year ?? '')}</span>
-        </span>
         <span class="list-card-title">${escapeHtml(doc.title)}</span>
+        <span class="list-card-top">
+          <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
+        </span>
         <span class="list-card-foot">
           <span class="list-card-cat">${escapeHtml(categoryLabel(doc.category))}</span>
           ${badge}

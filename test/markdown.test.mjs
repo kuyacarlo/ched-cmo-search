@@ -8,11 +8,12 @@ import {
 
 assert.equal(escapeHtml(`<a href="x" onclick='y'>&`), '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;');
 
-// Headings downshift so they sit under the reader's h2.
+// Headings downshift under the reader's h2 without skipping levels.
 assert.match(renderMarkdown('# Title'), /^<h3>Title<\/h3>$/);
-assert.match(renderMarkdown('## Sub'), /^<h4>Sub<\/h4>$/);
-assert.match(renderMarkdown('### Section I'), /^<h5>Section I<\/h5>$/);
-assert.match(renderMarkdown('###### Deep'), /^<h6>Deep<\/h6>$/);
+assert.match(renderMarkdown('## Sub'), /^<h3>Sub<\/h3>$/);
+assert.match(renderMarkdown('### Section I'), /^<h3>Section I<\/h3>$/);
+assert.match(renderMarkdown('# Title\n\n## Sub\n\n### Deep'), /<h3>Title<\/h3>\n<h4>Sub<\/h4>\n<h5>Deep<\/h5>/);
+assert.match(renderMarkdown('# Title\n\n### Skipped'), /<h3>Title<\/h3>\n<h4>Skipped<\/h4>/);
 
 // Paragraphs, bold, italic, inline code.
 assert.equal(renderMarkdown('Hello **world** and *friends*.'), '<p>Hello <strong>world</strong> and <em>friends</em>.</p>');

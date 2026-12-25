@@ -55,15 +55,7 @@ function shellHtml() {
 
       <div class="disclaimer">
         <div class="wrap disclaimer-inner">
-          <div class="disclaimer-left">
-            <span class="disclaimer-strong">Independent project — not official</span>
-            <span class="disclaimer-sep" aria-hidden="true">•</span>
-            <span class="disclaimer-long">CHED by Karlo is an independent higher education policy research service, not a government website.</span>
-          </div>
-          <div class="disclaimer-links">
-            <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph source</a>
-            <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">Official PDF archive</a>
-          </div>
+          <span class="disclaimer-strong">Independent project — not official</span>
         </div>
       </div>
 
@@ -71,10 +63,9 @@ function shellHtml() {
         <div class="wrap header-inner">
           <div class="header-left">
             <a class="brand" href="/" aria-label="CHED by Karlo — home">
-              <span class="brand-mark">${icon('account_balance')}</span>
+              <span class="brand-icon">${icon('account_balance')}</span>
               <span class="brand-name">CHED</span>
               <span class="brand-sub">by Karlo</span>
-              <span class="beta-pill">BETA</span>
             </a>
             <nav class="main-nav" aria-label="Primary">
               ${navLinks('nav-link')}
@@ -85,10 +76,10 @@ function shellHtml() {
               <span>Source records</span>${icon('north_east', 'btn-icon')}
             </a>
             <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
-              <span class="material-symbols-outlined" data-theme-icon aria-hidden="true">dark_mode</span>
+              <span data-theme-icon>${icon('dark_mode')}</span>
             </button>
-            <button type="button" class="icon-btn mobile-menu-btn" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
-              <span class="material-symbols-outlined" data-menu-icon aria-hidden="true">menu</span>
+            <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+              <span data-menu-icon>${icon('menu')}</span>
             </button>
           </div>
         </div>
@@ -110,7 +101,7 @@ function shellHtml() {
             <span class="footer-brand">CHED</span>
             <span data-footer-line>by Karlo · independent higher education policy research</span>
           </div>
-          <span>Sourced from legacy.ched.gov.ph · Released to the Public Domain</span>
+          <p class="footer-legal">CHED by Karlo is an independent higher education policy research service, not a government website. Sourced from <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a>. Released to the Public Domain.</p>
         </div>
       </footer>
     </div>
@@ -133,7 +124,7 @@ function applyTheme(theme) {
     toggle.setAttribute('title', label);
     toggle.setAttribute('aria-pressed', String(next === 'light'));
   }
-  if (iconEl) iconEl.textContent = next === 'dark' ? 'dark_mode' : 'light_mode';
+  if (iconEl) iconEl.innerHTML = icon(next === 'dark' ? 'dark_mode' : 'light_mode');
 }
 
 function initTheme() {
@@ -164,7 +155,7 @@ function setMenuOpen(open) {
   nav.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
   toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  if (iconEl) iconEl.textContent = open ? 'close' : 'menu';
+  if (iconEl) iconEl.innerHTML = icon(open ? 'close' : 'menu');
 }
 
 function closeMenu() {
@@ -182,7 +173,10 @@ function initMenu() {
   document.addEventListener('click', (event) => {
     const nav = document.getElementById('mobile-nav');
     if (!nav || nav.hidden) return;
-    if (!event.target.closest('.site-header')) closeMenu();
+    const withinHeader = event
+      .composedPath()
+      .some((node) => node instanceof Element && node.classList.contains('site-header'));
+    if (!withinHeader) closeMenu();
   });
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 1024) closeMenu();

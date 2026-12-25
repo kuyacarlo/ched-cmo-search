@@ -5,7 +5,7 @@ A small, read-only public API served with Node.js 22 built-ins only
 Workers with D1 (SQLite) and Workers Static Assets, serving the API and the
 static UI from one origin. No runtime npm dependencies are added.
 
-It exposes two surfaces on the same origin:
+It exposes three surfaces on the same origin:
 
 1. **CHED CMO corpus** — full-text search, browse, and fulltext endpoints
    modeled on the [`juris.ph`](https://juris.ph) public API contract
@@ -13,6 +13,8 @@ It exposes two surfaces on the same origin:
 2. **BetterGov Open Data Portal (ODP)** — a validated, cached wrapper around
    `https://data.bettergov.ph/api/v1`, with routes and query validation derived
    from the vendored OpenAPI 3.1 schema in `backend/odp-openapi.json`.
+3. **MCP endpoint** — a stateless Streamable HTTP Model Context Protocol server
+   at `POST /mcp` exposing the corpus as MCP tools (JSON-RPC 2.0).
 
 Requires **Node.js >= 22.5** for `node:sqlite`.
 
@@ -44,12 +46,13 @@ fails loudly instead of indexing metadata-only records.
 ## Cloudflare Workers + D1
 
 Production runs at <https://kurso.kuyacarlo.dev> (Workers.dev alias:
-`ched-cmo-search.kuyacarlo.workers.dev`). `/api/*` requests go to
+`ched-cmo-search.kuyacarlo.workers.dev`). `/api/*` and `/mcp` requests go to
 `backend/worker.mjs` (Worker bound to the D1 database `ched-cmo-search` as
 `DB`); `/cmo/*` requests are served by the same Worker from the R2 bucket
 `ched-cmo-pdfs` bound as `PDFS`; every other path is served from `dist/` by
 Workers Static Assets with single-page-application fallback. `wrangler.jsonc`
-pins the target account, D1 database IDs, the R2 binding, and the custom domain
+pins the target account, D1 database IDs, the R2 binding, `run_worker_first`
+for `/api`, `/api/*`, `/cmo/*`, and `/mcp`, and the custom domain
 `kurso.kuyacarlo.dev`.
 
 Mirrored PDFs live in R2 under keys `pdfs/<year>/<filename>.pdf`; upload them
@@ -104,6 +107,7 @@ corpus changes.
 | `GET` | `/api/v1/documents/{id}` | Document metadata plus Markdown body and text length. |
 | `GET` | `/api/fulltext/cmo/{id}` | `{ "text": "...", "source_url": "...", "pdf_url": "..." }` in plain text (alias: `/api/v1/fulltext/cmo/{id}`). |
 | `GET`/`HEAD` | `/cmo/{year}/{filename}.pdf` | Mirrored CHED PDF from R2 (supports `Range`, `If-Range`, `If-None-Match`, immutable cache). |
+| `POST` | `/mcp` | Stateless MCP Streamable HTTP JSON-RPC 2.0 endpoint (see below). |
 
 Search parameters:
 
@@ -170,6 +174,42 @@ Responses are read-only (`GET`, `HEAD`, `OPTIONS`), require no authentication,
 send `Access-Control-Allow-Origin: *`, and use `Cache-Control: no-store` for
 discovery/search/documents/browse, `public, max-age=86400` for fulltext, and
 `public, max-age=300` for ODP discovery.
+
+## MCP endpoint
+
+`POST /mcp` is a stateless Model Context Protocol server over Streamable HTTP
+(JSON-RPC 2.0, `Content-Type: application/json`; `Accept: application/json,
+text/event-stream` is accepted). It is wired into `src/app.mjs`, so the Node
+server and the Cloudflare Worker share one implementation with the REST API.
+`GET`/`HEAD /mcp` return `405` with `Allow: POST, OPTIONS`; `OPTIONS /mcp`
+handles CORS preflight (`POST, OPTIONS`).
+
+Supported JSON-RPC methods: `initialize`, `notifications/initialized`
+(notifications with no `id` get `202` and an empty body), `ping`, `tools/list`,
+and `tools/call`. Protocol errors use JSON-RPC error codes (`-32700` parse,
+`-32600` invalid request, `-32601` unknown method, `-32602` invalid params /
+unknown tool); tool execution failures return an MCP result with
+`isError: true` and a text message.
+
+Tools:
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| `search_cmos` | `query` (2–500 chars), optional `year`, `category`, `limit` (1–10) | Ranked FTS matches with `score`, `snippet`, `source_url`, `pdf_url`, `url`, plus `meta.matching`/`meta.count`. |
+| `search_ocr_text` | Same as `search_cmos` | Same ranked search results, framed for OCR full-text passage lookup. |
+| `get_cmo` | `id` or exact `cmo_reference` | Metadata, `markdown`, plain `text`, `text_length`, `source_url`, `pdf_url`, `fulltext_url`. Missing records return `isError: true`. |
+| `list_categories` | none | Every indexed category with `slug`, `count`, and up to 3 representative CMOs. |
+| `list_years` | none | Every year from `years.min` through `years.max` with `count`, plus total. |
+
+Successful tool results include both `content: [{ type: "text", text: ... }]`
+(the structured payload as JSON) and `structuredContent`. Example:
+
+```sh
+curl -sS -X POST http://127.0.0.1:8787/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_cmos","arguments":{"query":"scholarship","limit":2}}}'
+```
 
 ## BetterGov ODP wrapper
 
@@ -243,7 +283,11 @@ curl -sS 'http://127.0.0.1:8787/api/v1/odp/stats'
   binding;
 - `test/r2-worker.test.mjs` exercises the Worker `/cmo/...` PDF route against a
   fake R2 binding: full GET, HEAD, byte/suffix ranges, 416, ETag 304, traversal
-  rejection, method restrictions, missing binding, and 404s.
+  rejection, method restrictions, missing binding, and 404s;
+- `test/mcp.test.mjs` covers the `/mcp` JSON-RPC endpoint against a fake corpus:
+  `initialize`, notifications, `ping`, `tools/list` schemas, all five tools,
+  tool errors, parse/request/method/params errors, `GET`/`HEAD`/`OPTIONS`, and
+  the `/api` method-guard regression.
 
 Manual checks against the real corpus on a machine that has `downloads/`:
 

@@ -236,19 +236,26 @@ export function createApi({ fetchImpl, origin = '' } = {}) {
   };
 }
 
-// MCP is not part of the documented API today. Probe `/mcp` and report it as
-// enabled only when a real JSON-RPC / SSE payload comes back, never on an SPA
-// HTML fallback.
+// Probe /mcp with a real MCP initialize request. Report enabled only when a
+// JSON-RPC initialize result comes back, never on an SPA HTML fallback.
 export async function probeMcp({ fetchImpl, origin = '', signal } = {}) {
   const fetcher = fetchImpl || globalThis.fetch.bind(globalThis);
   const url = absoluteUrl('/mcp', origin);
   let response;
   try {
     response = await fetcher(url, {
-      method: 'GET',
-      // Include text/html so an SPA fallback returns the app shell (not a 404)
-      // and the content-type check below can tell it apart from an MCP endpoint.
-      headers: { accept: 'application/json, text/event-stream, text/html' },
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-06-18',
+          capabilities: {},
+          clientInfo: { name: 'ched-cmo-web', version: '1.0.0' },
+        },
+      }),
       signal,
     });
   } catch {
@@ -263,7 +270,9 @@ export async function probeMcp({ fetchImpl, origin = '', signal } = {}) {
   }
   const looksLikeSse = contentType.includes('text/event-stream') && /data:\s*\{/.test(body);
   const looksLikeJsonRpc =
-    contentType.includes('application/json') && /"(jsonrpc|result|error|serverInfo|protocolVersion)"/.test(body);
+    contentType.includes('application/json') &&
+    /"jsonrpc"\s*:\s*"2\.0"/.test(body) &&
+    /"(result|serverInfo|protocolVersion)"/.test(body);
   const enabled = response.ok && (looksLikeSse || looksLikeJsonRpc);
   return {
     enabled,
@@ -272,6 +281,8 @@ export async function probeMcp({ fetchImpl, origin = '', signal } = {}) {
     contentType,
     detail: enabled
       ? 'MCP endpoint responded.'
-      : 'This deployment returns the web app for /mcp, so the MCP endpoint is not enabled yet.',
+      : response.ok
+        ? 'This deployment returns the web app for /mcp, so the MCP endpoint is not enabled.'
+        : `MCP endpoint returned HTTP ${response.status}.`,
   };
 }

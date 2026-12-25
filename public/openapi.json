@@ -1,0 +1,425 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CHED CMO Search Public API",
+    "version": "1.0.0",
+    "description": "Read-only JSON API for CHED Memorandum Orders (2000–2026), their OCR text, metadata, and mirrored PDFs. No API key required.",
+    "contact": {
+      "name": "CHED by Karlo",
+      "url": "https://kurso.kuyacarlo.dev"
+    }
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Current origin"
+    }
+  ],
+  "tags": [
+    {
+      "name": "CMO",
+      "description": "CHED Memorandum Orders, search, documents, full text, and PDFs."
+    },
+    {
+      "name": "ODP",
+      "description": "Cached wrapper around the BetterGov Open Data Portal API."
+    }
+  ],
+  "paths": {
+    "/api/v1": {
+      "get": {
+        "tags": ["CMO"],
+        "summary": "API discovery",
+        "description": "Returns dataset metadata, limits, endpoint paths, MCP endpoint, and disclaimer notice.",
+        "operationId": "getDiscovery",
+        "responses": {
+          "200": {
+            "description": "Discovery document",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Discovery" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "tags": ["CMO"],
+        "summary": "Search memorandum orders",
+        "description": "Full-text and metadata search over the CHED Memorandum Orders corpus. Returns at most 10 results; there is no offset parameter. Multi-word queries match all tokens first, then fall back to any token when no all-token match exists.",
+        "operationId": "searchCmo",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search query, 2 to 500 characters.",
+            "schema": { "type": "string", "minLength": 2, "maxLength": 500 },
+            "example": "teacher education"
+          },
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": false,
+            "description": "Dataset key. Only `cmo` is available.",
+            "schema": { "type": "string", "enum": ["cmo"], "default": "cmo" }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "Four-digit series year within the indexed range (2000–2026).",
+            "schema": { "type": "integer", "minimum": 2000, "maximum": 2026 },
+            "example": 2017
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Policy category slug.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "administrative_governance",
+                "curriculum_program",
+                "curriculum_college",
+                "scholarship_student_services",
+                "faculty_development",
+                "research_journals"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Number of results, 1 to 10.",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 10, "default": 5 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching memorandum orders",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SearchResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents": {
+      "get": {
+        "tags": ["CMO"],
+        "summary": "Browse memorandum orders",
+        "description": "Lists documents ordered by series year descending. Use page metadata for totals and pagination.",
+        "operationId": "listDocuments",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "Four-digit series year.",
+            "schema": { "type": "integer", "minimum": 2000, "maximum": 2026 }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Policy category slug.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size, 1 to 100.",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 50 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Row offset, 0 or greater.",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DocumentListResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{id}": {
+      "get": {
+        "tags": ["CMO"],
+        "summary": "Get a memorandum order",
+        "description": "Returns metadata, Markdown body, text length, and links for one document.",
+        "operationId": "getDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Deterministic document UUID.",
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "8da7f0d0-214d-5a0a-978d-3bc1831ba146"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document record",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Document" }
+              }
+            }
+          },
+          "404": {
+            "description": "Document not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fulltext/cmo/{id}": {
+      "get": {
+        "tags": ["CMO"],
+        "summary": "Get plain text",
+        "description": "Plain-text full document with source and mirrored PDF links. Also available at `/api/v1/fulltext/cmo/{id}`.",
+        "operationId": "getFulltext",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Document UUID.",
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plain-text document",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Fulltext" }
+              }
+            }
+          },
+          "404": {
+            "description": "Document not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cmo/{year}/{filename}": {
+      "get": {
+        "tags": ["CMO"],
+        "summary": "Download a mirrored PDF",
+        "description": "Serves the R2-mirrored PDF for a document. Supports Range, HEAD, and ETag requests.",
+        "operationId": "getPdf",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[0-9]{4}$" },
+            "example": "2004"
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "example": "CMO-No.30-s2004.pdf"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF bytes",
+            "content": {
+              "application/pdf": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "404": {
+            "description": "PDF not found",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/odp": {
+      "get": {
+        "tags": ["ODP"],
+        "summary": "BetterGov ODP wrapper discovery",
+        "description": "Discovery document for the cached BetterGov Open Data Portal wrapper. Routes include datasets, resources, publishers, categories, stats, and ping.",
+        "operationId": "getOdpDiscovery",
+        "responses": {
+          "200": {
+            "description": "ODP wrapper discovery",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "additionalProperties": true }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DocumentSummary": {
+        "type": "object",
+        "required": ["id", "cmo_reference", "year", "title", "category", "source_url", "url"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "cmo_reference": { "type": "string", "example": "CMO No. 30, Series of 2004" },
+          "cmo_no": { "type": "string", "example": "30" },
+          "year": { "type": "integer", "example": 2004 },
+          "title": { "type": "string" },
+          "category": { "type": "string" },
+          "source_url": { "type": "string", "format": "uri" },
+          "pdf_url": { "type": ["string", "null"], "example": "/cmo/2004/CMO-No.30-s2004.pdf" },
+          "url": { "type": "string", "example": "/api/v1/documents/8da7f0d0-214d-5a0a-978d-3bc1831ba146" }
+        }
+      },
+      "Document": {
+        "allOf": [
+          { "$ref": "#/components/schemas/DocumentSummary" },
+          {
+            "type": "object",
+            "properties": {
+              "fulltext_url": { "type": "string" },
+              "text_length": { "type": "integer" },
+              "markdown": { "type": "string" },
+              "notice": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "SearchItem": {
+        "allOf": [
+          { "$ref": "#/components/schemas/DocumentSummary" },
+          {
+            "type": "object",
+            "properties": {
+              "score": { "type": "number", "minimum": 0, "maximum": 1 },
+              "snippet": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "SearchResponse": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/SearchItem" } },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "dataset": { "type": "string", "example": "cmo" },
+              "query": { "type": "string" },
+              "year": { "type": ["integer", "null"] },
+              "category": { "type": ["string", "null"] },
+              "limit": { "type": "integer" },
+              "count": { "type": "integer" },
+              "matching": { "type": "string", "enum": ["all", "any"] }
+            }
+          },
+          "notice": { "type": "string" }
+        }
+      },
+      "DocumentListResponse": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/DocumentSummary" } },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "dataset": { "type": "string" },
+              "year": { "type": ["integer", "null"] },
+              "category": { "type": ["string", "null"] },
+              "limit": { "type": "integer" },
+              "offset": { "type": "integer" },
+              "count": { "type": "integer" },
+              "total": { "type": "integer" }
+            }
+          },
+          "notice": { "type": "string" }
+        }
+      },
+      "Fulltext": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "source_url": { "type": "string", "format": "uri" },
+          "pdf_url": { "type": ["string", "null"] }
+        }
+      },
+      "Discovery": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "documentation": { "type": "string" },
+          "authentication": { "type": "string", "example": "none" },
+          "endpoints": { "type": "object", "additionalProperties": { "type": "string" } },
+          "datasets": { "type": "array", "items": { "type": "string" } },
+          "dataset_details": { "type": "object", "additionalProperties": true },
+          "limits": { "type": "object", "additionalProperties": true },
+          "upstream": { "type": "object", "additionalProperties": true },
+          "notice": { "type": "string" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}
