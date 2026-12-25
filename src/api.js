@@ -246,7 +246,9 @@ export async function probeMcp({ fetchImpl, origin = '', signal } = {}) {
   try {
     response = await fetcher(url, {
       method: 'GET',
-      headers: { accept: 'application/json, text/event-stream' },
+      // Include text/html so an SPA fallback returns the app shell (not a 404)
+      // and the content-type check below can tell it apart from an MCP endpoint.
+      headers: { accept: 'application/json, text/event-stream, text/html' },
       signal,
     });
   } catch {

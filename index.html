@@ -1,93 +1,51 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CHED CMO Search — Memorandum Orders 2000–2026</title>
+    <title>CHED — Memorandum Orders, Searchable &amp; Free</title>
     <meta
       name="description"
-      content="Fast full-text search over CHED Memorandum Orders: titles, categories, and fast mirrored PDF copies."
+      content="Search CHED Memorandum Orders (2000–2026) with full-text OCR search, browse by policy category or series year, read full documents, and query the public JSON API."
     />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta property="og:title" content="CHED — Memorandum Orders, Searchable & Free" />
+    <meta
+      property="og:description"
+      content="Full-text search over CHED Memorandum Orders (2000–2026), with document reading, category and year indexes, and a public JSON API."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="wrap">
-        <h1>CHED Memorandum Orders</h1>
-        <p class="tagline">
-          Full-text search across
-          <strong id="record-count">…</strong> CMOs
-          <span id="year-span">…</span>.
-          <span id="index-freshness" class="index-freshness"></span>
-          Links open a fast mirrored PDF copy; official source on
-          <code>legacy.ched.gov.ph</code>.
-        </p>
-      </div>
-    </header>
-
-    <main class="wrap">
-      <section class="controls" aria-label="Search and filters">
-        <input
-          id="q"
-          type="search"
-          placeholder="Search titles — e.g. teacher education, scholarships, IT…"
-          autocomplete="off"
-          spellcheck="false"
-          autofocus
-        />
-
-        <div class="filter-row">
-          <label class="year-range">
-            Year
-            <input
-              id="min-year" type="number" min="1900" max="2100"
-              aria-label="Minimum year"
-            />
-            <span aria-hidden="true">–</span>
-            <input
-              id="max-year" type="number" min="1900" max="2100"
-              aria-label="Maximum year"
-            />
-            <span id="year-count" class="year-count"></span>
-          </label>
-
-          <button id="clear-filters" type="button" class="clear-btn">
-            Clear filters
-          </button>
-
-          <details class="cat-filter">
-            <summary>Category <span id="cat-summary">(all)</span></summary>
-            <div id="cat-list" class="cat-list" role="group" aria-label="Categories"></div>
-          </details>
-        </div>
-      </section>
-
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-
-      <ol id="results" class="results"></ol>
-
-      <p id="empty" class="empty" hidden>
-        No memoranda match those filters. Try widening the year range or
-        <button id="empty-clear" type="button" class="linklike">clearing the search</button>.
-      </p>
-
-      <p class="keys-hint">
-        <kbd>/</kbd> focus search · <kbd>↑</kbd><kbd>↓</kbd> or
-        <kbd>j</kbd><kbd>k</kbd> navigate · <kbd>Enter</kbd> open ·
-        <kbd>Esc</kbd> clear
-      </p>
-    </main>
-
-    <footer class="site-footer">
-      <div class="wrap">
-        <p>
-          Data: <a href="https://github.com/kuyacarlo/ched-cmo-data">ched-cmo-data</a>,
-          with PDFs from CHED served from a fast mirrored copy. This site is an
-          independent search frontend, not affiliated with CHED.
-        </p>
-      </div>
-    </footer>
-
+    <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

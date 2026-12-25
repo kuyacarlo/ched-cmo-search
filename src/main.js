@@ -1,297 +1,306 @@
-import { search, categoryLabel, yearRange, facets } from './search.js';
+// App entry: shell, theme, mobile nav, routing, and view mounting.
+import { createApi } from './api.js';
+import { formatNumber, formatYearRange } from './catalog.js';
+import { NAV_ITEMS, matchRoute, navItemFor, parseQuery } from './router.js';
+import { createStore } from './store.js';
+import { icon, loadingBlock } from './ui.js';
+import { mountApi } from './views/api.js';
+import { mountCategories } from './views/categories.js';
+import { mountFulltext } from './views/fulltext.js';
+import { mountHome } from './views/home.js';
+import { mountMcp } from './views/mcp.js';
+import { mountNotFound } from './views/not-found.js';
+import { mountOrders } from './views/orders.js';
+import { mountYears } from './views/years.js';
 
-const PAGE_SIZE = 50;
-
-const state = {
-  records: [],
-  shown: PAGE_SIZE,
-  cats: new Set(), // empty = all
+const VIEWS = {
+  home: mountHome,
+  orders: mountOrders,
+  categories: mountCategories,
+  years: mountYears,
+  fulltext: mountFulltext,
+  api: mountApi,
+  mcp: mountMcp,
+  'not-found': mountNotFound,
 };
 
-const $ = (sel) => document.querySelector(sel);
-const q = $('#q');
-const minYear = $('#min-year');
-const maxYear = $('#max-year');
-const resultsEl = $('#results');
-const statusEl = $('#status');
-const emptyEl = $('#empty');
-const catListEl = $('#cat-list');
-const catSummaryEl = $('#cat-summary');
-const clearBtn = $('#clear-filters');
-const emptyClearBtn = $('#empty-clear');
-const yearCountEl = $('#year-count');
+const TITLES = {
+  home: 'CHED — Memorandum Orders, Searchable & Free',
+  orders: 'CHED — Memorandum Orders & Reader',
+  categories: 'CHED — Policy Categories',
+  years: 'CHED — Year Index',
+  fulltext: 'CHED — Full-Text OCR Search',
+  api: 'CHED — Public JSON API',
+  mcp: 'CHED — MCP for AI Clients',
+  'not-found': 'CHED — Page not found',
+};
 
-function fmtSize(bytes) {
-  if (!bytes) return '';
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${Math.round(kb)} KB`;
-  return `${(kb / 1024).toFixed(1)} MB`;
-}
+const THEME_KEY = 'ched-cmo-theme';
+const app = document.getElementById('app');
+const origin = window.location.origin;
+const api = createApi();
+const store = createStore(api);
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+let cleanup = null;
 
-function highlight(title, query) {
-  // Escape, then wrap matched terms in <mark>. Safe because input is textContent-built.
-  const esc = escapeHtml(title);
-  const phrase = query.trim();
-  if (!phrase) return esc;
-  const tokens = phrase.toLowerCase().split(/\s+/).filter(Boolean);
-  let out = esc;
-  // Mark the longest tokens first to avoid nested marks.
-  const sorted = [...tokens].sort((a, b) => b.length - a.length);
-  for (const t of sorted) {
-    const re = new RegExp(
-      `(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`,
-      'gi',
-    );
-    out = out.replace(re, '<mark>$1</mark>');
-  }
-  return out;
-}
+function shellHtml() {
+  const navLinks = (className) =>
+    NAV_ITEMS.map(
+      (item) =>
+        `<a class="${className}" href="${item.href}" data-nav-name="${item.name}">${item.label}</a>`,
+    ).join('');
+  return `
+    <div class="page">
+      <a class="skip-link" href="#main">Skip to content</a>
 
-function currentFilters() {
-  return {
-    q: q.value,
-    minYear: parseInt(minYear.value, 10) || -Infinity,
-    maxYear: parseInt(maxYear.value, 10) || Infinity,
-    cats: state.cats,
-  };
-}
-
-function render(results, query) {
-  resultsEl.innerHTML = '';
-  const slice = results.slice(0, state.shown);
-  const frag = document.createDocumentFragment();
-
-  for (const { record: r } of slice) {
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.className = 'result';
-    a.href = r.pdf || r.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-
-    const metaBits = [];
-    if (r.size) metaBits.push(fmtSize(r.size));
-    if (r.pages) metaBits.push(`${r.pages} p.`);
-    if (r.st && r.st !== 'downloaded') metaBits.push(r.st.replace(/_/g, ' '));
-
-    a.innerHTML = `
-      <div class="top">
-        <span class="ref">${escapeHtml(r.ref)}</span>
-        <span class="year">${r.y}</span>
-        <span class="cat">${escapeHtml(categoryLabel(r.cat))}</span>
+      <div class="disclaimer">
+        <div class="wrap disclaimer-inner">
+          <div class="disclaimer-left">
+            <span class="disclaimer-strong">Independent project — not official</span>
+            <span class="disclaimer-sep" aria-hidden="true">•</span>
+            <span class="disclaimer-long">CHED by Karlo is an independent higher education policy research service, not a government website.</span>
+          </div>
+          <div class="disclaimer-links">
+            <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph source</a>
+            <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">Official PDF archive</a>
+          </div>
+        </div>
       </div>
-      <div class="title">${highlight(r.title, query)}</div>
-      ${metaBits.length ? `<div class="meta">${metaBits.join(' · ')}</div>` : ''}
-    `;
-    li.appendChild(a);
-    frag.appendChild(li);
-  }
-  resultsEl.appendChild(frag);
 
-  const total = results.length;
-  statusEl.textContent =
-    total === 0
-      ? ''
-      : `Showing ${Math.min(state.shown, total)} of ${total} result${total === 1 ? '' : 's'}` +
-        (total > state.shown ? ' — scroll or press Load more' : '');
-  emptyEl.hidden = total !== 0;
+      <header class="site-header">
+        <div class="wrap header-inner">
+          <div class="header-left">
+            <a class="brand" href="/" aria-label="CHED by Karlo — home">
+              <span class="brand-mark">${icon('account_balance')}</span>
+              <span class="brand-name">CHED</span>
+              <span class="brand-sub">by Karlo</span>
+              <span class="beta-pill">BETA</span>
+            </a>
+            <nav class="main-nav" aria-label="Primary">
+              ${navLinks('nav-link')}
+            </nav>
+          </div>
+          <div class="header-actions">
+            <a class="cta-pill" href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">
+              <span>Source records</span>${icon('north_east', 'btn-icon')}
+            </a>
+            <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+              <span class="material-symbols-outlined" data-theme-icon aria-hidden="true">dark_mode</span>
+            </button>
+            <button type="button" class="icon-btn mobile-menu-btn" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+              <span class="material-symbols-outlined" data-menu-icon aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+        <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile primary" hidden>
+          <div class="wrap mobile-nav-inner">
+            ${navLinks('mobile-nav-link')}
+            <a class="mobile-nav-source" href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">
+              <span>Source records</span>${icon('north_east', 'btn-icon')}
+            </a>
+          </div>
+        </nav>
+      </header>
+
+      <main id="main" class="main" tabindex="-1"></main>
+
+      <footer class="site-footer">
+        <div class="wrap footer-inner">
+          <div class="footer-left">
+            <span class="footer-brand">CHED</span>
+            <span data-footer-line>by Karlo · independent higher education policy research</span>
+          </div>
+          <span>Sourced from legacy.ched.gov.ph · Released to the Public Domain</span>
+        </div>
+      </footer>
+    </div>
+  `;
 }
 
-// Refresh category counts (each ignores the cat filter so counts stay stable).
-function updateCatCounts() {
-  const { cats: counts } = facets(state.records, currentFilters());
-  for (const label of catListEl.querySelectorAll('label')) {
-    const cb = label.querySelector('input');
-    const count = counts[cb.value] || 0;
-    let countEl = label.querySelector('.count');
-    if (!countEl) {
-      countEl = document.createElement('span');
-      countEl.className = 'count';
-      label.appendChild(countEl);
+function renderShell() {
+  app.innerHTML = shellHtml();
+}
+
+// --- Theme ---
+function applyTheme(theme) {
+  const next = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  const toggle = document.querySelector('[data-theme-toggle]');
+  const iconEl = document.querySelector('[data-theme-icon]');
+  if (toggle) {
+    const label = next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    toggle.setAttribute('aria-label', label);
+    toggle.setAttribute('title', label);
+    toggle.setAttribute('aria-pressed', String(next === 'light'));
+  }
+  if (iconEl) iconEl.textContent = next === 'dark' ? 'dark_mode' : 'light_mode';
+}
+
+function initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_KEY);
+  } catch {
+    saved = null;
+  }
+  applyTheme(saved || 'dark');
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // storage unavailable; theme still applies for this page
     }
-    countEl.textContent = count;
-    label.classList.toggle('zero', count === 0 && !cb.checked);
-  }
-}
-
-// Matching CMOs in the selected year range — shown under the year inputs.
-function updateYearCount() {
-  const { years } = facets(state.records, {
-    ...currentFilters(),
-    minYear: -Infinity,
-    maxYear: Infinity,
   });
-  const f = currentFilters();
-  let n = 0;
-  for (const [y, c] of Object.entries(years)) {
-    const yr = Number(y);
-    if (yr >= f.minYear && yr <= f.maxYear) n += c;
+}
+
+// --- Mobile menu ---
+function setMenuOpen(open) {
+  const nav = document.getElementById('mobile-nav');
+  const toggle = document.querySelector('[data-menu-toggle]');
+  const iconEl = document.querySelector('[data-menu-icon]');
+  if (!nav || !toggle) return;
+  nav.hidden = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  if (iconEl) iconEl.textContent = open ? 'close' : 'menu';
+}
+
+function closeMenu() {
+  setMenuOpen(false);
+}
+
+function initMenu() {
+  document.querySelector('[data-menu-toggle]')?.addEventListener('click', () => {
+    const nav = document.getElementById('mobile-nav');
+    setMenuOpen(nav?.hidden !== false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
+  document.addEventListener('click', (event) => {
+    const nav = document.getElementById('mobile-nav');
+    if (!nav || nav.hidden) return;
+    if (!event.target.closest('.site-header')) closeMenu();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) closeMenu();
+  });
+}
+
+// --- Discovery / footer ---
+function updateFooter() {
+  const discovery = store.peekDiscovery();
+  const line = document.querySelector('[data-footer-line]');
+  if (!line) return;
+  if (!discovery) {
+    line.textContent = 'by Karlo · independent higher education policy research';
+    return;
   }
-  yearCountEl.textContent = `${n.toLocaleString()} matching`;
+  const range = formatYearRange(discovery.years);
+  line.textContent = `by Karlo · ${formatNumber(discovery.records)} Memorandum Orders${range ? ` (${range})` : ''} · ${discovery.categories.length} policy areas`;
 }
 
-let currentResults = [];
-let currentQuery = '';
-
-function run() {
-  const filters = currentFilters();
-  currentQuery = q.value;
-  currentResults = search(state.records, filters);
-  state.shown = PAGE_SIZE;
-  render(currentResults, currentQuery);
-  updateCatCounts();
-  updateYearCount();
-}
-
-function loadMore() {
-  state.shown += PAGE_SIZE;
-  render(currentResults, currentQuery);
-}
-
-function buildCategoryFilter() {
-  const cats = [...new Set(state.records.map((r) => r.cat))].sort();
-  for (const cat of cats) {
-    const label = document.createElement('label');
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.value = cat;
-    cb.addEventListener('change', () => {
-      if (cb.checked) state.cats.add(cat);
-      else state.cats.delete(cat);
-      catSummaryEl.textContent =
-        state.cats.size === 0 ? '(all)' : `(${state.cats.size} selected)`;
-      run();
-    });
-    label.append(cb, document.createTextNode(categoryLabel(cat)));
-    catListEl.appendChild(label);
+function updateNav(routeName) {
+  const active = navItemFor(routeName)?.name || null;
+  for (const link of document.querySelectorAll('[data-nav-name]')) {
+    const isActive = link.dataset.navName === active;
+    link.classList.toggle('active', isActive);
+    if (isActive) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
 }
 
-function clearFilters() {
-  q.value = '';
-  const [lo, hi] = yearRange(state.records);
-  minYear.value = lo;
-  maxYear.value = hi;
-  state.cats.clear();
-  catSummaryEl.textContent = '(all)';
-  for (const cb of catListEl.querySelectorAll('input')) cb.checked = false;
-  run();
-  q.focus();
+// --- Routing ---
+function navigate(href, { replace = false } = {}) {
+  const url = new URL(href, origin);
+  const target = `${url.pathname}${url.search}${url.hash}`;
+  if (replace) history.replaceState(null, '', target);
+  else history.pushState(null, '', target);
+  closeMenu();
+  window.scrollTo(0, 0);
+  renderRoute();
 }
 
-// Keyboard navigation: j/k or arrows move through results, Enter opens.
-function setupKeyboardNav() {
-  let activeIndex = -1;
-  const links = () => [...resultsEl.querySelectorAll('a.result')];
-
-  function setActive(i) {
-    const items = links();
-    if (items.length === 0) return;
-    activeIndex = (i + items.length) % items.length;
-    items.forEach((el, idx) => el.classList.toggle('active', idx === activeIndex));
-    items[activeIndex].scrollIntoView({ block: 'nearest' });
+function renderRoute() {
+  if (cleanup) {
+    try {
+      cleanup();
+    } catch (err) {
+      console.error(err);
+    }
+    cleanup = null;
   }
 
-  document.addEventListener('keydown', (e) => {
-    const tag = document.activeElement?.tagName;
-    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if (e.key === '/' && !typing) {
-      e.preventDefault();
-      q.focus();
-      return;
-    }
-    if (e.key === 'Escape' && document.activeElement === q) {
-      q.value = '';
-      run();
-      return;
-    }
-    if (typing && document.activeElement !== q) return;
-    if (document.activeElement === q && (e.key === 'ArrowDown' || e.key === 'j')) {
-      e.preventDefault();
-      setActive(0);
-      return;
-    }
-    if (activeIndex < 0) return;
-    if (e.key === 'ArrowDown' || e.key === 'j') {
-      e.preventDefault();
-      setActive(activeIndex + 1);
-    } else if (e.key === 'ArrowUp' || e.key === 'k') {
-      e.preventDefault();
-      setActive(activeIndex - 1);
-    } else if (e.key === 'Enter' && document.activeElement !== q) {
-      const items = links();
-      if (items[activeIndex]) {
-        e.preventDefault();
-        window.open(items[activeIndex].href, '_blank', 'noopener');
+  const route = matchRoute(window.location.pathname);
+  const query = parseQuery(window.location.search);
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  updateNav(route.name);
+  document.title = TITLES[route.name] || TITLES['not-found'];
+  closeMenu();
+
+  const ctx = {
+    api,
+    store,
+    origin,
+    discovery: store.peekDiscovery(),
+    route,
+    query,
+    params: route.params,
+    navigate,
+    replaceUrl: (href) => history.replaceState(null, '', href),
+    pushUrl: (href) => history.pushState(null, '', href),
+    reloadDiscovery: async () => {
+      try {
+        await store.getDiscovery();
+      } catch {
+        // surface via the view's unchanged error state
       }
-    }
-  });
+      updateFooter();
+      renderRoute();
+    },
+  };
 
-  // Reset active item whenever results re-render.
-  const observer = new MutationObserver(() => {
-    activeIndex = -1;
-    for (const el of resultsEl.querySelectorAll('.active')) el.classList.remove('active');
-  });
-  observer.observe(resultsEl, { childList: true });
+  const mount = VIEWS[route.name] || mountNotFound;
+  cleanup = mount(main, ctx) || null;
 }
 
-async function init() {
-  const res = await fetch('/data/cmo.json');
-  if (!res.ok) throw new Error(`Failed to load data: ${res.status}`);
-  state.records = await res.json();
-
-  const [lo, hi] = yearRange(state.records);
-  $('#record-count').textContent = state.records.length.toLocaleString();
-  $('#year-span').textContent = `${lo}–${hi}`;
-  // Pin data freshness so users can tell a missing CMO (data gap) from a
-  // search miss. Derived from the newest record actually in the index.
-  const currentYear = new Date().getFullYear();
-  const freshnessEl = $('#index-freshness');
-  freshnessEl.textContent = `Index covers through ${hi}.`;
-  freshnessEl.classList.toggle('stale', hi < currentYear - 1);
-  minYear.value = lo;
-  maxYear.value = hi;
-  minYear.min = lo;
-  minYear.max = hi;
-  maxYear.min = lo;
-  maxYear.max = hi;
-
-  buildCategoryFilter();
-  setupKeyboardNav();
-
-  let t;
-  q.addEventListener('input', () => {
-    clearTimeout(t);
-    t = setTimeout(run, 80);
-  });
-  minYear.addEventListener('input', run);
-  maxYear.addEventListener('input', run);
-  clearBtn.addEventListener('click', clearFilters);
-  emptyClearBtn.addEventListener('click', clearFilters);
-
-  // Infinite-scroll-ish: load more when near bottom.
-  window.addEventListener('scroll', () => {
-    if (
-      window.innerHeight + window.scrollY >=
-        document.body.offsetHeight - 400 &&
-      state.shown < currentResults.length
-    ) {
-      loadMore();
-    }
-  });
-
-  run();
+function handleLinkClick(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return;
+  }
+  const anchor = event.target.closest?.('a[href]');
+  if (!anchor) return;
+  const target = anchor.getAttribute('target');
+  if (target && target !== '_self') return;
+  if (anchor.hasAttribute('download')) return;
+  const href = anchor.getAttribute('href');
+  if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+  const path = href.split(/[?#]/)[0];
+  if (path.startsWith('/api/') || path.startsWith('/api')) return;
+  // Mirrored PDFs live under /cmo/<year>/<file>.pdf; the /cmo/:id alias is a
+  // single path segment. Leave files and multi-segment paths to the browser.
+  if (path.startsWith('/cmo/') && (href.endsWith('.pdf') || path.split('/').length > 3)) return;
+  event.preventDefault();
+  navigate(href);
 }
 
-init().catch((err) => {
-  statusEl.textContent = `Error loading index: ${err.message}`;
-  console.error(err);
-});
+async function boot() {
+  renderShell();
+  initTheme();
+  initMenu();
+  document.addEventListener('click', handleLinkClick);
+  window.addEventListener('popstate', () => renderRoute());
+  document.getElementById('main').innerHTML = loadingBlock('Loading CHED Memorandum Orders…');
+  try {
+    await store.getDiscovery();
+  } catch (err) {
+    console.warn('Discovery metadata unavailable:', err?.message || err);
+  }
+  updateFooter();
+  renderRoute();
+}
+
+boot();
