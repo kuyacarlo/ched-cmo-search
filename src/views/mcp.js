@@ -32,7 +32,7 @@ const TOOLS = [
 ];
 
 export function mountMcp(root, ctx) {
-  const { store, discovery, origin } = ctx;
+  const { discovery, origin } = ctx;
   const serverUrl = `${origin}/mcp`;
   const years = discovery?.years || null;
   const context = {
@@ -75,26 +75,19 @@ export function mountMcp(root, ctx) {
 
   root.innerHTML = `
     <section class="wrap mcp-layout">
+      <h1 class="display mcp-title">CHED Memorandum Orders MCP server</h1>
+      <p class="lede mcp-lede">Search ${escapeHtml(context.records)} CHED Memorandum Orders and read their OCR text from any MCP-capable client. Read-only, no API key required.</p>
+      <h2 class="headline-lg mcp-tools-title-desktop">Tools</h2>
+
       <div class="mcp-main">
-        <div class="mcp-hero hero">
-          <h1 class="display">CHED Memorandum Orders MCP server</h1>
-          <p class="lede">Search ${escapeHtml(context.records)} CHED Memorandum Orders and read their OCR text from any MCP-capable client. Read-only, no API key required.</p>
-
-          <div class="status-callout" data-mcp-status role="status" aria-live="polite">
-            <span class="status-callout-icon">${icon('hourglass_top')}</span>
-            <div class="status-callout-body"><p>Checking <code>/mcp</code> on this deployment…</p></div>
+        <div class="server-url-card">
+          <div class="server-url-head">
+            <span class="field-label">Server URL</span>
           </div>
-
-          <div class="server-url-card">
-            <div class="server-url-head">
-              <span class="field-label">Server URL</span>
-              <span class="status-pill" data-mcp-badge>Checking…</span>
-            </div>
-            <code class="server-url-value" data-mcp-url>${escapeHtml(serverUrl)}</code>
-            <button type="button" id="copy-mcp-url" class="btn-outline btn-sm" data-copy-mcp>
-              ${icon('content_copy', 'btn-icon')}<span data-copy-label>Copy URL</span>
-            </button>
-          </div>
+          <code class="server-url-value" data-mcp-url>${escapeHtml(serverUrl)}</code>
+          <button type="button" id="copy-mcp-url" class="btn-outline btn-sm" data-copy-mcp>
+            ${icon('content_copy', 'btn-icon')}<span data-copy-label>Copy URL</span>
+          </button>
         </div>
 
         <div class="mcp-setup">
@@ -135,7 +128,7 @@ export function mountMcp(root, ctx) {
       </div>
 
       <aside class="mcp-tools">
-        <h2 class="headline-lg">Tools</h2>
+        <h2 class="headline-lg mcp-tools-title-mobile">Tools</h2>
         <div class="mcp-tools-list">
           ${TOOLS.map(
             (tool) => `<div class="mcp-tool-row">
@@ -148,8 +141,6 @@ export function mountMcp(root, ctx) {
     </section>
   `;
 
-  const statusEl = root.querySelector('[data-mcp-status]');
-  const badgeEl = root.querySelector('[data-mcp-badge]');
   const copyBtn = root.querySelector('[data-copy-mcp]');
   const setupMenu = root.querySelector('.setup-menu');
   const setupToggle = root.querySelector('[data-setup-toggle]');
@@ -209,47 +200,6 @@ export function mountMcp(root, ctx) {
       setSetupOpen(false);
     }
   });
-
-  store
-    .probeMcp()
-    .then((probe) => {
-      if (destroyed.value) return;
-      if (probe.enabled) {
-        badgeEl.textContent = 'Live';
-        badgeEl.classList.add('status-pill-ok');
-        statusEl.className = 'status-callout status-callout-ok';
-        statusEl.innerHTML = `<span class="status-callout-icon">${icon('check_circle')}</span>
-          <div class="status-callout-body">
-            <p><strong>MCP server is live</strong> at <code>${escapeHtml(serverUrl)}</code>.</p>
-          </div>`;
-      } else if (!probe.reachable) {
-        badgeEl.textContent = 'Status unknown';
-        badgeEl.classList.add('status-pill-warn');
-        statusEl.className = 'status-callout status-callout-warn';
-        statusEl.innerHTML = `<span class="status-callout-icon">${icon('info')}</span>
-          <div class="status-callout-body">
-            <p><strong>Could not reach the MCP endpoint.</strong> ${escapeHtml(probe.detail)} The JSON API is at <a href="/api/v1" target="_blank" rel="noopener noreferrer" class="text-link-strong">/api/v1</a> and documented on the <a href="/public-api" class="text-link-strong">API page</a>.</p>
-          </div>`;
-      } else {
-        badgeEl.textContent = 'Not enabled';
-        badgeEl.classList.add('status-pill-warn');
-        statusEl.className = 'status-callout status-callout-warn';
-        statusEl.innerHTML = `<span class="status-callout-icon">${icon('info')}</span>
-          <div class="status-callout-body">
-            <p><strong>MCP is not enabled on this deployment.</strong> ${escapeHtml(probe.detail)} The JSON API at <a href="/api/v1" target="_blank" rel="noopener noreferrer" class="text-link-strong">/api/v1</a> is available and documented on the <a href="/public-api" class="text-link-strong">API page</a>.</p>
-          </div>`;
-      }
-    })
-    .catch(() => {
-      if (destroyed.value) return;
-      badgeEl.textContent = 'Status unknown';
-      badgeEl.classList.add('status-pill-warn');
-      statusEl.className = 'status-callout status-callout-warn';
-      statusEl.innerHTML = `<span class="status-callout-icon">${icon('info')}</span>
-        <div class="status-callout-body">
-          <p><strong>Could not check the MCP endpoint.</strong> The JSON API is at <a href="/api/v1" target="_blank" rel="noopener noreferrer" class="text-link-strong">/api/v1</a> and documented on the <a href="/public-api" class="text-link-strong">API page</a>.</p>
-        </div>`;
-    });
 
   return () => {
     destroyed.value = true;

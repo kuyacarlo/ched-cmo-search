@@ -2958,17 +2958,32 @@ mark {
   display: grid;
   grid-template-columns: 1fr;
   gap: 2rem;
-  padding-bottom: 4rem;
+  padding-top: 3rem;
+  padding-bottom: 1.5rem;
+}
+
+.mcp-tools-title-desktop {
+  display: none;
+}
+
+.mcp-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .mcp-main {
   display: flex;
   flex-direction: column;
+  gap: 2rem;
   min-width: 0;
 }
 
 .mcp-setup {
-  padding-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 0;
 }
 
 .mcp-main .ask-block {
@@ -2977,13 +2992,41 @@ mark {
 
 @media (min-width: 64rem) {
   .mcp-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
-    gap: 3rem;
+    grid-template-columns: 50% 40%;
+    column-gap: 2rem;
+    row-gap: 2rem;
     align-items: start;
   }
 
+  .mcp-title {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .mcp-lede {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .mcp-tools-title-desktop {
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .mcp-main {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .mcp-tools-title-mobile {
+    display: none;
+  }
+
   .mcp-tools {
-    padding-top: 3rem;
+    grid-column: 2;
+    grid-row: 3;
+    padding-top: 0;
     position: sticky;
     top: 2rem;
   }
@@ -3929,20 +3972,14 @@ mark {
 }
 
 .setup-menu {
-  position: relative;
-  display: inline-block;
+  display: block;
   max-width: 100%;
 }
 
 .setup-popover {
   display: none;
-  position: absolute;
-  z-index: 50;
-  left: 0;
-  top: calc(100% + 0.5rem);
-  width: min(42rem, calc(100vw - 2rem));
-  max-height: 70vh;
-  overflow: auto;
+  width: 100%;
+  margin-top: 0.5rem;
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--surface-container);
