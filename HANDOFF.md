@@ -222,6 +222,13 @@ Staged files:
 
 The card sets `license: cc0-1.0` for metadata and OCR/Markdown compilation while noting that original CHED PDFs remain CHED publications and are not redistributed.
 
+A public fallback copy is already published on the `dataset-export` branch of the public Forgejo repo:
+
+- Branch commit: `4a671dd` (`data: publish CHED CMO parquet and markdown export`)
+- Dataset card: https://forge.kuyacarlo.dev/kuyacarlo/ched-cmo-search/raw/branch/dataset-export/dataset/README.md
+- Parquet: https://forge.kuyacarlo.dev/kuyacarlo/ched-cmo-search/raw/branch/dataset-export/dataset/ched_cmos.parquet
+- Markdown archive: https://forge.kuyacarlo.dev/kuyacarlo/ched-cmo-search/raw/branch/dataset-export/dataset/markdown.tar.gz
+
 No Hugging Face login or token is configured on `thinkpad` or `idea` as of 2026-12-25. Once authenticated, publish with:
 
 ```bash
@@ -242,7 +249,8 @@ Checked 2026-12-25:
 - There are **no PRs authored by `kuyacarlo`** in any `bettergovph` repository; this was an issue, not a PR.
 - The portal's Contribute page says dataset contributions can come as a GitHub PR or issue proposal. Accepted example: issue #8 (DepEd school master list) was closed with "Added in https://data.bettergov.ph/datasets/41".
 - The ODP dataset schema is in `scripts/init-db-data.json` with datasets, publishers, categories, attribution, and resource metadata. Dataset catalog entries can be submitted through the issue template: dataset name, description, category, source organization, download URLs, formats, size, coverage, quality notes, and related datasets.
-- Next step: once the Hugging Face dataset is public, comment on issue #7 with the new full corpus links, Parquet and Markdown files, field schema, and CC0/CHED attribution details; ask maintainers to add the Education dataset and link it to the legal corpus and CHED statistics datasets.
+- **Updated 2026-12-25:** issue #7 was retitled to `[Dataset] CHED Memorandum Orders Corpus (2000–2026)` and commented with the new full corpus links, Parquet and Markdown files, field schema, and CC0/CHED attribution details, requesting addition under Education. Comment: https://github.com/bettergovph/open-data-portal/issues/7#issuecomment-8052524737
+- Hugging Face mirror remains pending HF authentication.
 
 ## Next Task: Publishing and Building Around the Data
 
