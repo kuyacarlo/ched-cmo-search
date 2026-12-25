@@ -229,16 +229,15 @@ A public fallback copy is already published on the `dataset-export` branch of th
 - Parquet: https://forge.kuyacarlo.dev/kuyacarlo/ched-cmo-search/raw/branch/dataset-export/dataset/ched_cmos.parquet
 - Markdown archive: https://forge.kuyacarlo.dev/kuyacarlo/ched-cmo-search/raw/branch/dataset-export/dataset/markdown.tar.gz
 
-No Hugging Face login or token is configured on `thinkpad` or `idea` as of 2026-12-25. Once authenticated, publish with:
+Published 2026-12-25 as a public dataset under the authenticated Hugging Face account `kuyacarlodev`:
 
-```bash
-cd /home/kaoru/learnings/inventory/ched-cmo-hf
-hf auth login
-hf repo create kuyacarlo/ched-cmo-corpus --repo-type dataset
-hf upload kuyacarlo/ched-cmo-corpus . --repo-type dataset
-```
+- **URL:** https://huggingface.co/datasets/kuyacarlodev/ched-cmo-corpus
+- **Account note:** authenticated as `kuyacarlodev`; current token has no `bettergovph` org access. Transfer or mirror to a BetterGov HF org later if they want it under their organization.
+- **Files live:** `.gitattributes`, `README.md`, `ched_cmos.parquet` (19.8 MB), `markdown.tar.gz` (9.3 MB), `metadata/cmo_index.csv`, `metadata/cmo_index.jsonl`
+- **Initial dataset commit:** `91d77492f5458a3279a370b27bb8ee437f97b8ac`
+- **README link fix commit:** `1ebe32c7124af2d751e2668b7148db199a1244eb`
 
-Or publish under a BetterGov Hugging Face org repo if access is granted. Re-run `python3 scripts/export-hf.py --out /home/kaoru/learnings/inventory/ched-cmo-hf` after data updates.
+The Forgejo `dataset-export` branch remains the public fallback. Re-run `python3 scripts/export-hf.py --out /home/kaoru/learnings/inventory/ched-cmo-hf` after data updates and upload with `huggingface_hub` from `idea` or `hf upload` from an authenticated host.
 
 ## BetterGov Open Data Portal Submission
 
@@ -250,7 +249,7 @@ Checked 2026-12-25:
 - The portal's Contribute page says dataset contributions can come as a GitHub PR or issue proposal. Accepted example: issue #8 (DepEd school master list) was closed with "Added in https://data.bettergov.ph/datasets/41".
 - The ODP dataset schema is in `scripts/init-db-data.json` with datasets, publishers, categories, attribution, and resource metadata. Dataset catalog entries can be submitted through the issue template: dataset name, description, category, source organization, download URLs, formats, size, coverage, quality notes, and related datasets.
 - **Updated 2026-12-25:** issue #7 was retitled to `[Dataset] CHED Memorandum Orders Corpus (2000–2026)` and commented with the new full corpus links, Parquet and Markdown files, field schema, and CC0/CHED attribution details, requesting addition under Education. Comment: https://github.com/bettergovph/open-data-portal/issues/7#issuecomment-8052524737
-- Hugging Face mirror remains pending HF authentication.
+- **Hugging Face mirror added to issue #7** after publication: https://huggingface.co/datasets/kuyacarlodev/ched-cmo-corpus
 
 ## Next Task: Publishing and Building Around the Data
 
