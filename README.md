@@ -1,81 +1,100 @@
 # ched-cmo-search
 
-Fast, client-side full-text search over **CHED Memorandum Orders (CMOs)**,
-covering memoranda from **2000 through 2026** (~969 records). Inspired by the
-juris.ph search experience: type a query, filter by year range and category,
-click a result to open a fast mirrored PDF copy served from Cloudflare R2.
-The official CHED URL remains on each record as `url` / `source_url`.
+Web frontend for **CHED Memorandum Orders (CMOs)** from **2000 through 2026**, built to the Stitch mockups under `mockups/stitch/`. The dark-slate app reads the public API on the same origin: discovery stats, full-text OCR search, browse with year/category filters, a full-text document reader, category and year indexes, a live JSON API explorer, and an MCP status page. PDF links use the fast mirrored copy served from Cloudflare R2 when the deployment provides it, falling back to the official CHED URL (`source_url`).
 
-The site is static (no backend required for the UI). An optional **public API**
-in `backend/` exposes the CMO corpus (FTS5 search + fulltext) and a validated
-wrapper around the **BetterGov Open Data Portal API** on the same origin under
-`/api/v1`. It runs locally on Node.js 22 built-ins or on Cloudflare Workers +
-D1 + Static Assets; see [`backend/README.md`](backend/README.md).
+The API and UI ship together on one origin: Node.js 22 built-ins (`node:http` + `node:sqlite` FTS5) locally, or Cloudflare Workers + D1 + R2 + Static Assets in production (`https://kurso.kuyacarlo.dev`). See [`backend/README.md`](backend/README.md) for the full contract.
 
-## Stack
+## Routes
 
-- **Vite** (vanilla JS, no framework) — fastest path to a static site.
-- Search scoring lives in `src/search.js` as pure functions so it can be unit
-  tested in Node without a DOM.
-- Data pipeline: `scripts/build-data.mjs` converts the vendored
-  `data/cmo_index.jsonl` into `public/data/cmo.json` at predev/prebuild time,
-  adding a mirror `pdf` path for every record.
-- Backend: Node.js 22 built-ins (`node:http` + `node:sqlite` FTS5, zero extra
-  runtime dependencies), or Cloudflare Workers + D1 + R2 with Workers Static
-  Assets. Mirrored PDFs are served from R2 at `/cmo/<year>/<filename>.pdf`
-  with Range and ETag support.
+| Route | Screen |
+| --- | --- |
+| `/` | Home & Browse: discovery stats, search panel, year/category chips, browse cards (`/api/v1/documents`, 8 per page, Load more, newest/oldest sort) |
+| `/memorandum-orders` | Master-detail list + full-text reader; filters (`?year=`, `?category=`), search (`?q=`), selected document (`?id=`); alias `/cmo/:id` |
+| `/categories` | Policy categories with live counts, representative CMOs, and links to filtered orders |
+| `/year-index` | All series years with live counts, derived peak year, and a year spotlight (`?year=`) |
+| `/full-text` | Full-text search via `/api/v1/search` (`?q=&year=&category=`), highlighted snippets, example chips, 10-result API cap note |
+| `/public-api` | Live request explorer against `/api/v1/search`, curl/JS snippets using the current origin, copy buttons, endpoint reference |
+| `/mcp-server` | MCP client setup layout; probes `/mcp` and reports that MCP is not enabled on this deployment |
+
+Unknown paths render a 404 screen. Deep links work through the History API and server SPA fallback (Worker Static Assets and the Node server's `index.html` fallback).
+
+## Frontend architecture
+
+Vanilla JS + Vite, no framework and no new runtime dependencies.
+
+```
+index.html            document shell, fonts, Material Symbols
+src/main.js           shell, theme, mobile nav, History API routing, view mounting
+src/api.js            API boundary: URL builders, fetch/error parsing, normalization, PDF fallback, MCP probe
+src/router.js         route matching, query parsing/building, nav mapping
+src/markdown.js       escape-first Markdown -> HTML renderer, plain-text fallback, query highlighting
+src/catalog.js        category labels/descriptions and number/date formatters
+src/store.js          cached discovery, category/year counts, lists, documents, MCP probe
+src/ui.js             DOM/copy/status helpers
+src/views/*.js        one mount function per screen (home, orders, categories, years, fulltext, api, mcp, not-found)
+src/style.css         dark-slate design tokens from the mockups, light theme tokens, responsive layout
+src/search.js         original pure metadata search (kept intact; exercised by existing tests)
+```
+
+- **API contract.** `src/api.js` uses same-origin relative URLs. Search always sends `dataset=cmo`, requires `q` (2–500 chars), accepts `year`/`category`/`limit` (1–10), and has no offset. Browse uses `/api/v1/documents` (`limit` 1–100, `offset`, `meta.total`). Document text comes from `/api/v1/documents/{id}` (`markdown`), falling back to `fulltext_url` plain text when markdown is empty.
+- **PDF links.** Records use `pdf_url` (mirrored copy at `/cmo/<year>/<file>.pdf`) when the deployment provides it, otherwise `source_url` (official CHED PDF on `legacy.ched.gov.ph`).
+- **Numbers.** Stats, footer counts, category counts, year counts, totals, OCR character counts, and query timing all come from the API. The frontend does not hardcode record totals, year ranges, or OCR character totals.
+- **Safety.** All backend text is escaped; Markdown is rendered by an escape-first parser that allows only http(s)/mailto/relative links. `src/markdown.js` and `src/api.js` are unit-tested against XSS and error payloads.
+- **Theme and mobile.** Dark is the default; the header moon/sun button toggles a light token set (`data-theme="light"`, persisted in `localStorage`). Below `64rem` the primary nav collapses into a working mobile menu.
+- **Deep links.** Filters, queries, years, categories, and the selected document ID are reflected in the URL and restored on load and `popstate`.
+
+### MCP status (not yet enabled)
+
+The mockup advertises `https://ched.karlo.ph/mcp`, but the backend currently mounts only `/api/*` and `/cmo/*`; `/mcp` returns the SPA HTML shell. `/mcp-server` probes `/mcp` at load time and shows a **Not yet enabled** callout pointing to the live JSON API (`/api/v1`, documented on `/public-api`), while keeping the mockup's layout, server URL (`window.location.origin + "/mcp"`), and client setup snippets. No MCP server exists in this repository.
 
 ## Develop
 
 ```sh
 pnpm install
-pnpm dev        # builds data bundle, then vite dev server
+
+# local API (requires downloads/<year>/*.md for the full-text index)
+pnpm api:index
+pnpm api:dev            # http://127.0.0.1:8787
+
+# frontend dev server; Vite proxies /api to API_PROXY_TARGET (default http://127.0.0.1:8787)
+pnpm dev                # http://127.0.0.1:5173
 ```
 
-To run the API during frontend development (Vite proxies `/api` to `:8787`):
+`API_PROXY_TARGET` selects another HTTP API origin, for example a staging server. `pnpm preview` proxies `/api` the same way. The built `dist/` is served by the Node backend (`pnpm api`) or by Workers Static Assets in production.
 
-```sh
-pnpm api:index  # build backend/data/cmo.sqlite from the corpus + Markdown
-pnpm api:dev    # http://127.0.0.1:8787
-```
+`predev`/`prebuild`/`pretest` still run `scripts/build-data.mjs` to write `public/data/cmo.json`; the current UI does not fetch that file, but the existing `test/search.test.mjs` and `test/e2e-build.test.mjs` suites still validate the legacy bundle, `src/search.js`, and derived mirror `pdf` paths.
 
 ## Build & test
 
 ```sh
-pnpm test       # frontend tests + backend API tests (fixtures, no network)
-pnpm build      # data bundle + vite production build -> dist/
-pnpm preview    # serve dist/ locally
+pnpm test       # existing frontend + backend tests plus src/{api,router,markdown,catalog} unit tests
+pnpm build      # data bundle + Vite production build -> dist/
+pnpm preview    # serve dist/ locally (with /api proxy)
 ```
+
+New pure-module tests:
+
+- `test/frontend-api.test.mjs` — URL builders, response normalization, PDF fallback, error parsing, fetch boundary, MCP probe.
+- `test/router.test.mjs` — route matching (including `/cmo/:id`), query helpers, nav mapping.
+- `test/markdown.test.mjs` — headings, lists, blockquotes, links, code, XSS payloads, highlighting, plain-text fallback.
+- `test/catalog.test.mjs` — category labels/order and formatters.
+
+`test/r2-worker.test.mjs` covers the Worker R2 PDF route (GET/HEAD/Range/ETag/errors).
 
 ## Backend API
 
-Requires **Node.js >= 22.5** (for `node:sqlite`) and the Markdown corpus under
-`downloads/<year>/*.md` to build the full-text index.
+The backend exposes the CMO corpus and a validated BetterGov ODP wrapper on `/api/v1` (see [`backend/README.md`](backend/README.md)):
 
-```sh
-pnpm api:index  # data/cmo_index.jsonl + downloads/*/*.md -> backend/data/cmo.sqlite
-pnpm api        # serve /api/v1, /api/v1/odp, and dist/ if built (PORT=8787)
-```
-
-- `GET /api/v1` — discovery document (datasets, limits, sources, notice).
-- `GET /api/v1/search?dataset=cmo&q=&year=&category=&limit=` — juris.ph-style
-  search over CMO titles/references/fulltext (1–10 results, 2–500 char query).
-- `GET /api/v1/documents` and `GET /api/v1/documents/{id}` — browse/metadata.
-- `GET /api/fulltext/cmo/{id}` — plain-text full document + `source_url`.
-- `GET /api/v1/odp/...` — cached wrapper for BetterGov ODP (`datasets`,
-  `resources`, `publishers`, `categories`, `stats`, `ping`), with parameter
-  validation derived from the vendored OpenAPI schema
-  (`backend/odp-openapi.json`).
-
-Full contract, cache/error behavior, and environment variables are in
-[`backend/README.md`](backend/README.md).
+- `GET /api/v1` — discovery (dataset records/years/categories, limits, endpoints, notice).
+- `GET /api/v1/search?dataset=cmo&q=&year=&category=&limit=` — FTS5 search, 1–10 results, `meta.matching` (`all`/`any`).
+- `GET /api/v1/documents` and `GET /api/v1/documents/{id}` — browse list (`meta.total`) and document markdown/metadata.
+- `GET /api/v1/fulltext/cmo/{id}` (alias `/api/fulltext/cmo/{id}`) — plain-text full document.
+- `GET /cmo/<year>/<filename>.pdf` — mirrored CMO PDF from R2 (Range and ETag supported).
+- `GET /api/v1/odp/...` — cached BetterGov Open Data Portal wrapper.
 
 ### Cloudflare deployment
 
-Live at <https://kurso.kuyacarlo.dev> (Worker + D1 + Static Assets from `dist/`,
-same origin for UI and `/api/*`; `ched-cmo-search.kuyacarlo.workers.dev` remains
-a workers.dev alias). To redeploy or refresh the D1 corpus from a machine with
-the Markdown corpus:
+Live at <https://kurso.kuyacarlo.dev> (Worker + D1 + R2 + Static Assets from `dist/`, same origin for UI, `/api/*`, and `/cmo/*`; `ched-cmo-search.kuyacarlo.workers.dev` remains a workers.dev alias). To redeploy or refresh the D1 corpus from a machine with the Markdown corpus:
 
 ```sh
 pnpm api:index      # backend/data/cmo.sqlite from data/ + downloads/
@@ -84,85 +103,34 @@ pnpm api:d1-import  # wrangler d1 execute ched-cmo-search --remote --yes --file 
 pnpm deploy:cf      # pnpm build && wrangler deploy
 ```
 
-`wrangler.jsonc` pins the Cloudflare account (magallanes), D1 database IDs, R2
-binding `PDFS` (`ched-cmo-pdfs`), and the custom domain; details and CI notes
-are in [`backend/README.md`](backend/README.md).
+`wrangler.jsonc` pins the Cloudflare account (magallanes), D1 database IDs, R2 binding `PDFS` (`ched-cmo-pdfs`), and the custom domain; details and CI notes are in [`backend/README.md`](backend/README.md).
 
-Mirror the PDF corpus to R2 (keys `pdfs/<year>/<filename>.pdf`) from a machine
-that has `downloads/<year>/*.pdf` and Wrangler auth:
+Mirror the PDF corpus to R2 (keys `pdfs/<year>/<filename>.pdf`) from a machine that has `downloads/<year>/*.pdf` and Wrangler auth:
 
 ```sh
 node scripts/upload-r2.mjs --concurrency 8
 ```
 
-The upload is idempotent and writes `.task/r2-upload-report.json` with counts,
-bytes, timing, and failures.
+The upload is idempotent and writes `.task/r2-upload-report.json` with counts, bytes, timing, and failures.
 
 ## Data provenance
 
-The record index is vendored from
-[`kuyacarlo/ched-cmo-data`](https://github.com/kuyacarlo/ched-cmo-data)
-(archived repo), specifically:
+The record index is vendored from [`kuyacarlo/ched-cmo-data`](https://github.com/kuyacarlo/ched-cmo-data) (archived repo): `data/cmo_index.jsonl`, `data/cmo_index.csv`, and `data/manifest.json`. Official URLs point at PDFs on `https://legacy.ched.gov.ph/`; those remain as `source_url` for attribution. The site mirrors the same PDFs in Cloudflare R2 and serves them at `/cmo/<year>/<filename>.pdf`; mirrored PDFs remain CHED publications, and the metadata/OCR-Markdown compilation is CC0 per the HF dataset card. Categories: `administrative_governance`, `curriculum_program`, `curriculum_college`, `scholarship_student_services`, `faculty_development`, `research_journals`.
 
-- `data/cmo_index.jsonl` — one JSON object per CMO
-- `data/cmo_index.csv` — same data, CSV form
-- `data/manifest.json` — upstream generation metadata
-
-Fields used: `year`, `cmo_no`, `cmo_reference`, `title`, `category`, `url`,
-`file_size_bytes`, `page_count`, `is_ocr_needed`, `is_corrupted`, `status`.
-
-Official URLs point at PDFs on `https://legacy.ched.gov.ph/`; those remain in
-`url`/`source_url` for attribution and provenance. The site mirrors the same
-PDFs in Cloudflare R2 and serves them at `/cmo/<year>/<filename>.pdf` so result
-clicks do not depend on the legacy CHED host. The mirrored PDFs remain CHED
-publications; the metadata and OCR/Markdown compilation is CC0 per the HF
-dataset card. Categories in the data:
-`administrative_governance`, `curriculum_program`, `curriculum_college`,
-`scholarship_student_services`, `faculty_development`, `research_journals`.
-
-## Refreshing the data
-
-The upstream repo (`github.com/kuyacarlo/ched-cmo-data`) is archived, so
-`scripts/refresh-data.mjs` is the successor ingestion path. It scrapes each
-year's CMO listing page on `legacy.ched.gov.ph` (`/{year}-ched-memorandum-orders/`)
-for CMO PDF anchors, parses the "CMO No. X, series of YYYY – Title" link text,
-and appends records not already in the index.
-
-```sh
-node scripts/refresh-data.mjs                  # current year ± 2
-node scripts/refresh-data.mjs --years 2026     # specific years
-node scripts/refresh-data.mjs --dry-run        # preview, write nothing
-pnpm data                                      # regenerate public/data/cmo.json
-```
-
-Scraped rows get `status: "new"`, keyword-guessed `category`, and null
-`file_size_bytes`/`page_count` — review them (category especially) before
-treating them as curated. Existing rows are never modified.
-
-If a successor upstream index becomes available instead, replace
-`data/cmo_index.jsonl` (and `.csv`/`manifest.json` for consistency), then
-`pnpm build` regenerates `public/data/cmo.json`; commit source data + code.
-`public/data/cmo.json` is a build artifact and is gitignored.
-
-The UI pins data freshness: the header shows "Index covers through YYYY"
-computed from the newest record, so users can distinguish a missing CMO
-(data gap) from a search miss.
+`scripts/refresh-data.mjs` scrapes year listing pages on `legacy.ched.gov.ph` and appends new records (keyword-guessed category, null size/pages) for review.
 
 ## Repo layout
 
 ```
-data/cmo_index.jsonl   vendored upstream index (969 rows)
-downloads/<year>/*.md  local OCR/Markdown corpus (not tracked; needed by backend index)
-scripts/build-data.mjs JSONL -> public/data/cmo.json (adds mirror `pdf` paths)
-scripts/upload-r2.mjs   upload downloads/<year>/*.pdf to R2 bucket ched-cmo-pdfs
-scripts/refresh-data.mjs scrape CHED year pages -> new JSONL rows
-src/search.js          pure search/filter/scoring (unit-tested)
-src/main.js            DOM wiring, rendering, filters
-src/style.css          styles
-index.html             app shell
-vite.config.js         Vite dev proxy for /api -> backend
-backend/               Node API server + FTS5 indexer + ODP wrapper + OpenAPI schema
-test/search.test.mjs   frontend test suite
-test/api.test.mjs      backend API/integration tests (fixture corpus + fake ODP)
-test/r2-worker.test.mjs Worker R2 PDF route tests (GET/HEAD/Range/ETag/errors)
+index.html                 app shell (fonts, Material Symbols, #app)
+src/                       frontend app modules and views (see architecture above)
+src/style.css              design tokens and responsive styles
+mockups/stitch/            Stitch mockup HTML + design system (visual spec)
+backend/                   Node/Worker API implementation + R2 PDF route
+data/                      vendored metadata index
+scripts/build-data.mjs     JSONL -> public/data/cmo.json (adds mirror `pdf` paths)
+scripts/upload-r2.mjs      upload downloads/<year>/*.pdf to R2 bucket ched-cmo-pdfs
+scripts/refresh-data.mjs   scrape CHED year pages -> new JSONL rows
+downloads/                 local OCR/Markdown/PDF corpus (not tracked; needed for api:index and R2 upload)
+test/                      frontend, pure-module, backend/API, and R2 Worker tests
 ```
