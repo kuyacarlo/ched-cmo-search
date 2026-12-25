@@ -74,75 +74,77 @@ export function mountMcp(root, ctx) {
   ];
 
   root.innerHTML = `
-    <section class="hero wrap">
-      <div class="mcp-hero">
-        <h1 class="display">CHED Memorandum Orders MCP server</h1>
-        <p class="lede">Search ${escapeHtml(context.records)} CHED Memorandum Orders and read their OCR text from any MCP-capable client. Read-only, no API key required.</p>
+    <section class="wrap mcp-layout">
+      <div class="mcp-main">
+        <div class="mcp-hero hero">
+          <h1 class="display">CHED Memorandum Orders MCP server</h1>
+          <p class="lede">Search ${escapeHtml(context.records)} CHED Memorandum Orders and read their OCR text from any MCP-capable client. Read-only, no API key required.</p>
 
-        <div class="status-callout" data-mcp-status role="status" aria-live="polite">
-          <span class="status-callout-icon">${icon('hourglass_top')}</span>
-          <div class="status-callout-body"><p>Checking <code>/mcp</code> on this deployment…</p></div>
-        </div>
-
-        <div class="server-url-card">
-          <div class="server-url-head">
-            <span class="field-label">Server URL</span>
-            <span class="status-pill" data-mcp-badge>Checking…</span>
+          <div class="status-callout" data-mcp-status role="status" aria-live="polite">
+            <span class="status-callout-icon">${icon('hourglass_top')}</span>
+            <div class="status-callout-body"><p>Checking <code>/mcp</code> on this deployment…</p></div>
           </div>
-          <code class="server-url-value" data-mcp-url>${escapeHtml(serverUrl)}</code>
-          <button type="button" id="copy-mcp-url" class="btn-outline btn-sm" data-copy-mcp>
-            ${icon('content_copy', 'btn-icon')}<span data-copy-label>Copy URL</span>
-          </button>
+
+          <div class="server-url-card">
+            <div class="server-url-head">
+              <span class="field-label">Server URL</span>
+              <span class="status-pill" data-mcp-badge>Checking…</span>
+            </div>
+            <code class="server-url-value" data-mcp-url>${escapeHtml(serverUrl)}</code>
+            <button type="button" id="copy-mcp-url" class="btn-outline btn-sm" data-copy-mcp>
+              ${icon('content_copy', 'btn-icon')}<span data-copy-label>Copy URL</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mcp-setup">
+          <h2 class="headline-lg">Client setup</h2>
+          <div class="setup-menu">
+            <button type="button" class="btn-outline" data-setup-toggle aria-expanded="false" aria-controls="setup-popover">
+              Client setup commands
+            </button>
+            <div id="setup-popover" class="setup-popover" data-setup-popover>
+              ${setupClients
+                .map(
+                  (client, index) => `<div class="setup-item">
+                    <h3 class="setup-title">${escapeHtml(client.title)}</h3>
+                    <p class="muted-sm">${escapeHtml(client.note)}</p>
+                    ${
+                      client.code
+                        ? `<pre class="code-snippet">${escapeHtml(client.code)}</pre>
+                           <button type="button" class="btn-outline btn-xs" data-copy-setup="${index}">
+                             ${icon('content_copy', 'btn-icon')}<span data-copy-label>Copy</span>
+                           </button>`
+                        : ''
+                    }
+                  </div>`,
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="ask-block">
+          <h2 class="headline-lg">Example requests</h2>
+          <ul class="ask-lines">
+            <li>Compare undergraduate teacher education unit requirements in CMO No. 30, s. 2004 and CMO No. 74, s. 2017.</li>
+            <li>List all CHED Memorandum Orders on scholarships and student services from ${escapeHtml(context.rangeText)}.</li>
+            <li>Summarize the COE and COD criteria in CMO No. 26, Series of 2007.</li>
+          </ul>
         </div>
       </div>
-    </section>
 
-    <section class="wrap mcp-setup">
-      <h2 class="headline-lg">Client setup</h2>
-      <div class="setup-menu">
-        <button type="button" class="btn-outline" data-setup-toggle aria-expanded="false" aria-controls="setup-popover">
-          Client setup commands
-        </button>
-        <div id="setup-popover" class="setup-popover" data-setup-popover>
-          ${setupClients
-            .map(
-              (client, index) => `<div class="setup-item">
-                <h3 class="setup-title">${escapeHtml(client.title)}</h3>
-                <p class="muted-sm">${escapeHtml(client.note)}</p>
-                ${
-                  client.code
-                    ? `<pre class="code-snippet">${escapeHtml(client.code)}</pre>
-                       <button type="button" class="btn-outline btn-xs" data-copy-setup="${index}">
-                         ${icon('content_copy', 'btn-icon')}<span data-copy-label>Copy</span>
-                       </button>`
-                    : ''
-                }
-              </div>`,
-            )
-            .join('')}
+      <aside class="mcp-tools">
+        <h2 class="headline-lg">Tools</h2>
+        <div class="mcp-tools-list">
+          ${TOOLS.map(
+            (tool) => `<div class="mcp-tool-row">
+              <h3 class="tool-name">${escapeHtml(tool.name)}</h3>
+              <p class="tool-desc">${escapeHtml(tool.description(context))}</p>
+            </div>`,
+          ).join('')}
         </div>
-      </div>
-    </section>
-
-    <section class="wrap mcp-tools">
-      <h2 class="headline-lg">Tools</h2>
-      <div class="mcp-tools-list">
-        ${TOOLS.map(
-          (tool) => `<div class="mcp-tool-row">
-            <h3 class="tool-name">${escapeHtml(tool.name)}</h3>
-            <p class="tool-desc">${escapeHtml(tool.description(context))}</p>
-          </div>`,
-        ).join('')}
-      </div>
-
-      <div class="ask-block">
-        <h2 class="headline-lg">Example requests</h2>
-        <ul class="ask-lines">
-          <li>Compare undergraduate teacher education unit requirements in CMO No. 30, s. 2004 and CMO No. 74, s. 2017.</li>
-          <li>List all CHED Memorandum Orders on scholarships and student services from ${escapeHtml(context.rangeText)}.</li>
-          <li>Summarize the COE and COD criteria in CMO No. 26, Series of 2007.</li>
-        </ul>
-      </div>
+      </aside>
     </section>
   `;
 

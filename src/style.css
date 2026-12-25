@@ -2954,8 +2954,39 @@ mark {
   overflow-wrap: anywhere;
 }
 
+.mcp-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  padding-bottom: 4rem;
+}
+
+.mcp-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .mcp-setup {
-  padding-bottom: 3rem;
+  padding-bottom: 2rem;
+}
+
+.mcp-main .ask-block {
+  padding-top: 0;
+}
+
+@media (min-width: 64rem) {
+  .mcp-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .mcp-tools {
+    padding-top: 3rem;
+    position: sticky;
+    top: 2rem;
+  }
 }
 
 .setup-grid {
@@ -2997,7 +3028,7 @@ mark {
 }
 
 .mcp-tools {
-  padding-bottom: 4rem;
+  min-width: 0;
 }
 
 .tool-grid {
