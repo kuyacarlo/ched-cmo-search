@@ -5,8 +5,10 @@ covering memoranda from **2000 through 2026** (~969 records). Inspired by the
 juris.ph search experience: type a query, filter by year range and category,
 click a result to open the official PDF hosted on `legacy.ched.gov.ph`.
 
-No backend, no database — the entire index is a static JSON file fetched once
-and searched in the browser.
+The site is static (no backend required for the UI). An optional Node.js
+**public API** in `backend/` exposes the CMO corpus (FTS5 search + fulltext) and
+a validated wrapper around the **BetterGov Open Data Portal API** on the same
+origin under `/api/v1`; see [`backend/README.md`](backend/README.md).
 
 ## Stack
 
@@ -15,6 +17,8 @@ and searched in the browser.
   tested in Node without a DOM.
 - Data pipeline: `scripts/build-data.mjs` converts the vendored
   `data/cmo_index.jsonl` into `public/data/cmo.json` at predev/prebuild time.
+- Optional backend: Node.js 22 built-ins (`node:http` + `node:sqlite` FTS5,
+  zero extra npm dependencies), served from `backend/`.
 
 ## Develop
 
@@ -23,13 +27,43 @@ pnpm install
 pnpm dev        # builds data bundle, then vite dev server
 ```
 
+To run the API during frontend development (Vite proxies `/api` to `:8787`):
+
+```sh
+pnpm api:index  # build backend/data/cmo.sqlite from the corpus + Markdown
+pnpm api:dev    # http://127.0.0.1:8787
+```
+
 ## Build & test
 
 ```sh
-pnpm test       # node test/search.test.mjs — search/filter assertions on real data
+pnpm test       # frontend tests + backend API tests (fixtures, no network)
 pnpm build      # data bundle + vite production build -> dist/
 pnpm preview    # serve dist/ locally
 ```
+
+## Backend API
+
+Requires **Node.js >= 22.5** (for `node:sqlite`) and the Markdown corpus under
+`downloads/<year>/*.md` to build the full-text index.
+
+```sh
+pnpm api:index  # data/cmo_index.jsonl + downloads/*/*.md -> backend/data/cmo.sqlite
+pnpm api        # serve /api/v1, /api/v1/odp, and dist/ if built (PORT=8787)
+```
+
+- `GET /api/v1` — discovery document (datasets, limits, sources, notice).
+- `GET /api/v1/search?dataset=cmo&q=&year=&category=&limit=` — juris.ph-style
+  search over CMO titles/references/fulltext (1–10 results, 2–500 char query).
+- `GET /api/v1/documents` and `GET /api/v1/documents/{id}` — browse/metadata.
+- `GET /api/fulltext/cmo/{id}` — plain-text full document + `source_url`.
+- `GET /api/v1/odp/...` — cached wrapper for BetterGov ODP (`datasets`,
+  `resources`, `publishers`, `categories`, `stats`, `ping`), with parameter
+  validation derived from the vendored OpenAPI schema
+  (`backend/odp-openapi.json`).
+
+Full contract, cache/error behavior, and environment variables are in
+[`backend/README.md`](backend/README.md).
 
 ## Data provenance
 
@@ -81,11 +115,15 @@ computed from the newest record, so users can distinguish a missing CMO
 
 ```
 data/cmo_index.jsonl   vendored upstream index (969 rows)
+downloads/<year>/*.md  local OCR/Markdown corpus (not tracked; needed by backend index)
 scripts/build-data.mjs JSONL -> public/data/cmo.json
 scripts/refresh-data.mjs scrape CHED year pages -> new JSONL rows
 src/search.js          pure search/filter/scoring (unit-tested)
 src/main.js            DOM wiring, rendering, filters
 src/style.css          styles
 index.html             app shell
-test/search.test.mjs   node test suite
+vite.config.js         Vite dev proxy for /api -> backend
+backend/               Node API server + FTS5 indexer + ODP wrapper + OpenAPI schema
+test/search.test.mjs   frontend test suite
+test/api.test.mjs      backend API/integration tests (fixture corpus + fake ODP)
 ```

@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Fast client-side search over CHED Memorandum Orders (2000–2026)",
+  "description": "Fast search over CHED Memorandum Orders (2000–2026) with optional CMO + BetterGov ODP API",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "data": "node scripts/build-data.mjs",
     "predev": "node scripts/build-data.mjs",
@@ -11,7 +14,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/*.test.mjs"
+    "pretest": "node scripts/build-data.mjs",
+    "test": "node --test test/*.test.mjs",
+    "api:index": "node backend/build-index.mjs",
+    "api": "node backend/server.mjs",
+    "api:dev": "node --watch backend/server.mjs"
   },
   "devDependencies": {
     "vite": "^6.0.0"

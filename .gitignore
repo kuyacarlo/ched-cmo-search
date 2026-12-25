@@ -1,5 +1,6 @@
 node_modules/
 dist/
 public/data/cmo.json
+backend/data/
 *.log
 .DS_Store
