@@ -129,6 +129,6 @@ The metadata and OCR/Markdown compilation in this dataset are released under **C
 
 ## Related Links
 
-- Repository: https://forge.kuyacarlo.dev/kuyacarlo/ched-cmo-search
+- Repository: https://github.com/kuyacarlo/ched-cmo-search
 - Original metadata index: https://github.com/kuyacarlo/ched-cmo-data
 - BetterGov ODP dataset request: https://github.com/bettergovph/open-data-portal/issues/7
