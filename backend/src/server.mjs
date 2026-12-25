@@ -91,6 +91,14 @@ function serveStatic(req, res, pathname, staticDir) {
   try {
     stat = statSync(file);
   } catch {}
+  if (stat?.isDirectory()) {
+    file = resolve(file, 'index.html');
+    try {
+      stat = statSync(file);
+    } catch {
+      stat = null;
+    }
+  }
   if (!stat || !stat.isFile()) {
     if (extname(relative) === '') {
       const fallback = resolve(root, 'index.html');

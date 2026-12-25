@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "description": "Read-only JSON API for CHED Memorandum Orders (2000–2026), their OCR text, metadata, and mirrored PDFs. No API key required.",
     "contact": {
-      "name": "CHED by Karlo",
+      "name": "Kurso Index",
       "url": "https://kurso.kuyacarlo.dev"
     }
   },

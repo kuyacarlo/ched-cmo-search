@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kurso Index API — Reference</title>
+    <meta name="description" content="Fullscreen interactive reference for the CHED Memorandum Orders public JSON API." />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0f172a;
+      }
+
+      #app {
+        min-height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script src="/scalar-standalone.js"></script>
+    <script>
+      window.Scalar.createApiReference('#app', {
+        url: '/openapi.json',
+        darkMode: true,
+        theme: 'default',
+        layout: 'modern',
+        showSidebar: true,
+        hideDarkModeToggle: true,
+      });
+    </script>
+  </body>
+</html>

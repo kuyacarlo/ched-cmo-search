@@ -7,6 +7,7 @@ import {
   seriesYears,
 } from '../catalog.js';
 import { routeHref } from '../router.js';
+import { observeAutoload } from '../autoload.js';
 import { emptyBlock, errorBlock, errorMessage, escapeHtml, icon, loadingBlock } from '../ui.js';
 import {
   categoryChipHtml,
@@ -178,6 +179,11 @@ export function mountHome(root, ctx) {
   const yearSelect = root.querySelector('#home-year-select');
   const liveStatus = root.querySelector('[data-live-status]');
 
+  const autoload = observeAutoload(loadMoreBtn, {
+    canLoad: () => !state.destroyed && !state.loading && !state.error && state.total !== null && state.items.length < state.total,
+    onLoad: () => loadPage(),
+  });
+
   sortSelect.value = state.sort;
   if (state.year) yearSelect.value = state.year;
 
@@ -206,13 +212,12 @@ export function mountHome(root, ctx) {
   function cardHtml(doc) {
     const href = `/memorandum-orders?id=${encodeURIComponent(doc.id)}`;
     return `<article class="doc-card">
-      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
       <p class="doc-card-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
-        <span>${escapeHtml(categoryLabel(doc.category))}</span>
       </p>
+      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
       <div class="doc-card-foot">
-        <span class="mono-muted">OCR · PDF</span>
+        <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
         <a href="${href}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>
       </div>
     </article>`;
@@ -241,6 +246,7 @@ export function mountHome(root, ctx) {
     const hasMore = state.total !== null && state.items.length < state.total;
     loadMoreBtn.hidden = !hasMore;
     loadMoreBtn.disabled = state.loading;
+    autoload.recheck();
   }
 
   async function loadPage({ reset = false } = {}) {
@@ -411,5 +417,6 @@ export function mountHome(root, ctx) {
 
   return () => {
     state.destroyed = true;
+    autoload.stop();
   };
 }

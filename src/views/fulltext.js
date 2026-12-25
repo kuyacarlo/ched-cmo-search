@@ -130,14 +130,14 @@ export function mountFulltext(root, ctx) {
       ? `<p class="passage-snippet">“${highlightTerms(doc.snippet, query)}”</p>`
       : '';
     return `<article class="passage-card">
-      <h2 class="passage-title">${escapeHtml(doc.title)}</h2>
       <p class="passage-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
-        <span>${escapeHtml(categoryLabel(doc.category))}</span>
         ${score}
       </p>
+      <h2 class="passage-title">${escapeHtml(doc.title)}</h2>
       ${snippet}
       <div class="passage-foot">
+        <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
         <a href="${routeHref('orders', { id: doc.id })}" class="text-link-strong">Open in reader</a>
       </div>
     </article>`;

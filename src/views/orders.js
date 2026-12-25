@@ -1,19 +1,18 @@
 // Memorandum Orders master-detail browser and full-text reader.
 import {
   categoryLabel,
-  formatChars,
   formatNumber,
   seriesYears,
 } from '../catalog.js';
-import { renderMarkdown, renderPlainText } from '../markdown.js';
+import { renderMarkdown, renderPlainText, stripLeadingHeading } from '../markdown.js';
 import { routeHref } from '../router.js';
+import { observeAutoload } from '../autoload.js';
 import {
   copyWithFeedback,
   emptyBlock,
   errorBlock,
   errorMessage,
   escapeHtml,
-  hostLabel,
   icon,
   loadingBlock,
 } from '../ui.js';
@@ -39,7 +38,6 @@ function citationFor(doc) {
 function readerEmptyHtml() {
   return `<div class="reader-panel reader-placeholder">
     <h2 class="headline-sm">Select a memorandum order</h2>
-    <p class="muted-sm">Pick a record from the list to read its full OCR text, metadata, citation, and PDF link.</p>
   </div>`;
 }
 
@@ -66,66 +64,53 @@ function readerErrorHtml(err, id) {
 
 function readerHtml(doc, { bodyHtml, fulltextError }) {
   const pdfHref = doc.pdfHref;
-  const pdfCta = pdfHref
-    ? `<a href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm" data-pdf>
-         <span>Official PDF</span>${icon('north_east', 'btn-icon')}
-       </a>`
-    : '<span class="btn-outline btn-sm muted" aria-disabled="true">No PDF link</span>';
-  const sourceHref = doc.sourceUrl || pdfHref;
-  const sourceLabel = hostLabel(doc.sourceUrl) || 'source';
-  const chars = formatChars(doc.textLength);
   let body;
   if (bodyHtml) {
     body = `<div class="markdown">${bodyHtml}</div>`;
   } else if (fulltextError) {
     body = errorBlock(`Full text could not be loaded: ${fulltextError}`, { retry: false });
   } else {
-    body = emptyBlock('<p>No full text is available for this record. Open the official PDF from the button above.</p>');
+    body = emptyBlock('<p>No full text is available for this record. Open the official PDF tab.</p>');
   }
+  const defaultTab = pdfHref ? 'pdf' : 'fulltext';
+  const pdfPanel = pdfHref
+    ? `<div class="reader-pdf">
+        <div class="reader-pdf-bar">
+          <span class="muted-sm">${escapeHtml(doc.cmoReference || 'Official PDF')}</span>
+          <a href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener noreferrer" class="text-link-strong">Open PDF in new tab ↗</a>
+        </div>
+        <iframe
+          class="reader-pdf-frame"
+          src="${escapeHtml(pdfHref)}"
+          title="${escapeHtml(doc.title)} — official PDF"
+        ></iframe>
+      </div>`
+    : emptyBlock('<p>No official PDF link is available for this record.</p>');
 
   return `<div class="reader-panel">
     <div class="reader-head">
+      <p class="reader-kicker">
+        <span class="mono-muted tabular">${escapeHtml(doc.cmoReference || '—')}</span>
+        <button type="button" class="cat-chip cat-chip-button" data-filter-category="${escapeHtml(doc.category || '')}">${escapeHtml(categoryLabel(doc.category))}</button>
+      </p>
       <h2 class="reader-title">${escapeHtml(doc.title)}</h2>
-      <dl class="reader-meta">
-        <div class="reader-meta-cell">
-          <dt>Reference</dt>
-          <dd class="tabular">${escapeHtml(doc.cmoReference || '—')}</dd>
-        </div>
-        <div class="reader-meta-cell">
-          <dt>Category</dt>
-          <dd>${escapeHtml(categoryLabel(doc.category))}</dd>
-        </div>
-        <div class="reader-meta-cell">
-          <dt>Issuing body</dt>
-          <dd>Commission on Higher Education</dd>
-        </div>
-        <div class="reader-meta-cell">
-          <dt>Text length</dt>
-          <dd class="tabular">${escapeHtml(chars || '—')}</dd>
-        </div>
-        <div class="reader-meta-cell">
-          <dt>Source</dt>
-          <dd>${
-            sourceHref
-              ? `<a href="${escapeHtml(sourceHref)}" target="_blank" rel="noopener noreferrer" class="source-link">${escapeHtml(sourceLabel)}</a>`
-              : '—'
-          }</dd>
-        </div>
-      </dl>
       <div class="reader-actions">
         <button type="button" class="btn-outline btn-sm" data-cite>
           ${icon('content_copy', 'btn-icon')}<span data-copy-label>Cite CMO</span>
         </button>
-        ${pdfCta}
       </div>
     </div>
-    <div class="reader-body">
-      <p class="ocr-notice">
-        <span>Full-text OCR text may contain errors. Verify consequential claims against the source PDF.</span>
-        <span class="mono-strong">${escapeHtml(chars || 'OCR text')}</span>
-      </p>
-      ${body}
-      ${doc.notice ? `<p class="doc-notice">${escapeHtml(doc.notice)}</p>` : ''}
+    <div class="reader-tabs" role="tablist" aria-label="Document view">
+      <button type="button" class="reader-tab${defaultTab === 'pdf' ? ' active' : ''}" role="tab" id="reader-tab-pdf" aria-selected="${defaultTab === 'pdf'}" aria-controls="reader-panel-pdf" data-reader-tab="pdf"${pdfHref ? '' : ' disabled'}>Official PDF</button>
+      <button type="button" class="reader-tab${defaultTab === 'fulltext' ? ' active' : ''}" role="tab" id="reader-tab-fulltext" aria-selected="${defaultTab === 'fulltext'}" aria-controls="reader-panel-fulltext" data-reader-tab="fulltext">Full text</button>
+    </div>
+    <div class="reader-tab-panel" id="reader-panel-pdf" role="tabpanel" aria-labelledby="reader-tab-pdf" data-reader-panel="pdf"${defaultTab === 'pdf' ? '' : ' hidden'}>
+      ${pdfPanel}
+    </div>
+    <div class="reader-tab-panel" id="reader-panel-fulltext" role="tabpanel" aria-labelledby="reader-tab-fulltext" data-reader-panel="fulltext"${defaultTab === 'fulltext' ? '' : ' hidden'}>
+      <div class="reader-body">
+        ${body}
+      </div>
     </div>
   </div>`;
 }
@@ -238,6 +223,17 @@ export function mountOrders(root, ctx) {
   const catChipsEl = root.querySelector('[data-cat-chips]');
   const allYearBtn = root.querySelector('[data-year=""]');
 
+  const autoload = observeAutoload(loadMoreBtn, {
+    canLoad: () =>
+      !state.destroyed &&
+      !state.loading &&
+      !state.error &&
+      state.mode === 'browse' &&
+      state.total !== null &&
+      state.items.length < state.total,
+    onLoad: () => loadList(),
+  });
+
   // Canonicalize the /cmo/:id alias into /memorandum-orders?id=...
   if (ctx.params.id) {
     ctx.replaceUrl(routeHref('orders', {
@@ -281,20 +277,18 @@ export function mountOrders(root, ctx) {
 
   function listCardHtml(doc) {
     const active = doc.id === state.selectedId;
-    const badge = active
-      ? '<span class="badge-reading">Reading now</span>'
-      : '<span class="badge-muted mono-muted">OCR · PDF</span>';
+    const badge = active ? '<span class="badge-reading">Reading now</span>' : '';
     return `<article class="list-card${active ? ' active' : ''}">
       <button type="button" class="list-card-button" data-doc-id="${escapeHtml(doc.id)}" aria-pressed="${active}" aria-label="${escapeHtml(`${doc.cmoReference} — ${doc.title}`)}">
-        <span class="list-card-title">${escapeHtml(doc.title)}</span>
         <span class="list-card-top">
           <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
-        </span>
-        <span class="list-card-foot">
-          <span class="list-card-cat">${escapeHtml(categoryLabel(doc.category))}</span>
           ${badge}
         </span>
+        <span class="list-card-title">${escapeHtml(doc.title)}</span>
       </button>
+      <div class="list-card-foot">
+        <button type="button" class="cat-chip cat-chip-button" data-filter-category="${escapeHtml(doc.category || '')}">${escapeHtml(categoryLabel(doc.category))}</button>
+      </div>
     </article>`;
   }
 
@@ -339,6 +333,7 @@ export function mountOrders(root, ctx) {
     const hasMore = state.mode === 'browse' && state.total !== null && state.items.length < state.total;
     loadMoreBtn.hidden = !hasMore;
     loadMoreBtn.disabled = state.loading;
+    autoload.recheck();
   }
 
   async function loadList({ reset = false, autoSelect = false } = {}) {
@@ -405,6 +400,30 @@ export function mountOrders(root, ctx) {
     citeBtn?.addEventListener('click', () => {
       copyWithFeedback(citeBtn, citationFor(doc));
     });
+    const categoryBtn = readerEl.querySelector('[data-filter-category]');
+    categoryBtn?.addEventListener('click', () => {
+      filterByCategory(categoryBtn.dataset.filterCategory);
+    });
+
+    const tabs = [...readerEl.querySelectorAll('[data-reader-tab]')];
+    const panels = [...readerEl.querySelectorAll('[data-reader-panel]')];
+
+    function selectTab(name) {
+      for (const tab of tabs) {
+        const active = tab.dataset.readerTab === name;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.readerPanel !== name;
+      }
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        if (!tab.disabled) selectTab(tab.dataset.readerTab);
+      });
+    }
   }
 
   async function loadReader(id, { scroll = false } = {}) {
@@ -420,7 +439,8 @@ export function mountOrders(root, ctx) {
     try {
       const doc = await store.getDocument(id);
       if (seq !== state.readerSeq || state.destroyed) return;
-      let bodyHtml = doc.markdown.trim() ? renderMarkdown(doc.markdown) : '';
+      const markdown = stripLeadingHeading(doc.markdown);
+      let bodyHtml = markdown.trim() ? renderMarkdown(markdown) : '';
       let fulltextError = null;
       if (!bodyHtml) {
         try {
@@ -445,6 +465,16 @@ export function mountOrders(root, ctx) {
     syncYearChipStates();
     syncUrl();
     loadList({ reset: true });
+  }
+
+  function filterByCategory(slug) {
+    state.category = sanitizeCategory(slug, categories);
+    state.selectedId = '';
+    searchError.hidden = true;
+    readerEl.innerHTML = readerEmptyHtml();
+    updateReaderMode();
+    applyFilters();
+    if (compactViewport.matches) scrollToColumn(listColEl);
   }
 
   // Category counts (shared cache).
@@ -521,6 +551,11 @@ export function mountOrders(root, ctx) {
   });
 
   listEl.addEventListener('click', (event) => {
+    const categoryBtn = event.target.closest('[data-filter-category]');
+    if (categoryBtn) {
+      filterByCategory(categoryBtn.dataset.filterCategory);
+      return;
+    }
     const card = event.target.closest('[data-doc-id]');
     if (card) {
       loadReader(card.dataset.docId, { scroll: true });
@@ -540,5 +575,6 @@ export function mountOrders(root, ctx) {
 
   return () => {
     state.destroyed = true;
+    autoload.stop();
   };
 }

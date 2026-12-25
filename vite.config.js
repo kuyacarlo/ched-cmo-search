@@ -5,7 +5,11 @@ import { defineConfig } from 'vite';
 const apiTarget = process.env.API_PROXY_TARGET || 'http://127.0.0.1:8787';
 
 const proxy = {
-  '/api': {
+  '^/api/v1(?:/|$)': {
+    target: apiTarget,
+    changeOrigin: false,
+  },
+  '^/api/fulltext/': {
     target: apiTarget,
     changeOrigin: false,
   },
@@ -19,7 +23,28 @@ const proxy = {
   },
 };
 
+const docsMiddleware = (req, _res, next) => {
+  const [path, query] = (req.url || '').split('?');
+  if (path === '/api/docs' || path === '/api/docs/') {
+    req.url = `/api/docs/index.html${query ? `?${query}` : ''}`;
+  }
+  next();
+};
+
+function apiDocsRoute() {
+  return {
+    name: 'api-docs-route',
+    configureServer(server) {
+      server.middlewares.use(docsMiddleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(docsMiddleware);
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [apiDocsRoute()],
   server: { proxy },
   preview: { proxy },
 });

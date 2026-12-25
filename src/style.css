@@ -72,7 +72,7 @@ body {
   background: var(--surface);
   color: var(--on-surface);
   font-family: var(--font-body);
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -159,7 +159,7 @@ pre {
   color: var(--on-primary);
   padding: 0.5rem 1rem;
   border-radius: 0 0 var(--radius) 0;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
 }
@@ -202,7 +202,7 @@ pre {
 
 .display-sm {
   font-family: var(--font-display);
-  font-size: 2.25rem;
+  font-size: 1.875rem;
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -219,14 +219,14 @@ pre {
 }
 
 .headline-md {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.25;
   font-weight: 600;
   color: var(--on-surface);
 }
 
 .headline-sm {
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   line-height: 1.3;
   font-weight: 600;
   color: var(--on-surface);
@@ -234,7 +234,7 @@ pre {
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   text-transform: uppercase;
@@ -243,7 +243,7 @@ pre {
 }
 
 .lede {
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--on-surface-variant);
   max-width: 65ch;
@@ -251,7 +251,7 @@ pre {
 }
 
 .muted-sm {
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
 }
@@ -262,7 +262,7 @@ pre {
 
 .mono-muted {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -270,7 +270,7 @@ pre {
 
 .mono-strong {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface);
@@ -306,7 +306,7 @@ pre {
   border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   font-weight: 500;
 }
@@ -321,7 +321,7 @@ pre {
   border-radius: var(--radius-md);
   background: var(--surface-container);
   color: var(--on-surface);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   font-weight: 500;
 }
@@ -336,13 +336,13 @@ pre {
 
 .btn-sm {
   padding: 0.375rem 0.75rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
 }
 
 .btn-xs {
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
 }
 
 .btn-block {
@@ -357,7 +357,7 @@ pre {
   border-radius: var(--radius-full);
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 
@@ -366,7 +366,7 @@ pre {
 }
 
 .btn-icon {
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
 }
 
 .text-link {
@@ -377,14 +377,14 @@ pre {
   text-decoration: underline;
   text-decoration-color: var(--accent-blue);
   text-underline-offset: 0.125rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
 .text-link-strong {
   color: var(--on-surface);
   text-decoration: none;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   font-weight: 500;
   transition: color var(--dur-fast) var(--ease-fast);
 }
@@ -399,7 +399,7 @@ pre {
   gap: 0.25rem;
   color: var(--on-surface);
   text-decoration: none;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   font-weight: 500;
   transition: color var(--dur-fast) var(--ease-fast);
 }
@@ -422,7 +422,7 @@ pre {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -498,11 +498,11 @@ pre {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 1rem;
 }
 
 .brand-name {
-  font-size: 1.5rem;
+  font-size: 1rem;
   line-height: 1.35;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -510,7 +510,7 @@ pre {
 }
 
 .brand-sub {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -523,7 +523,7 @@ pre {
   background: var(--accent);
   color: var(--on-accent);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 600;
   text-transform: uppercase;
@@ -534,7 +534,7 @@ pre {
   display: none;
   align-items: center;
   gap: 1.25rem;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 
@@ -559,7 +559,7 @@ pre {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   flex-shrink: 0;
 }
@@ -572,7 +572,7 @@ pre {
   border-radius: var(--radius-full);
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   font-weight: 500;
   text-decoration: none;
   transition: background-color var(--dur-fast) var(--ease-fast);
@@ -593,7 +593,7 @@ pre {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   transition: color var(--dur-fast) var(--ease-fast);
 }
 
@@ -619,7 +619,7 @@ pre {
 
 .mobile-nav-link {
   padding: 0.75rem 0;
-  font-size: 1.5rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--on-surface-variant);
   text-decoration: none;
@@ -641,7 +641,7 @@ pre {
   border-radius: var(--radius-full);
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
 }
@@ -660,7 +660,7 @@ pre {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -674,7 +674,7 @@ pre {
 }
 
 .footer-brand {
-  font-size: 1.5rem;
+  font-size: 1rem;
   line-height: 1.35;
   font-weight: 700;
   color: var(--on-surface);
@@ -698,7 +698,7 @@ pre {
   border-radius: var(--radius-full);
   border: 0.0625rem solid var(--border);
   background: var(--surface-container);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -762,7 +762,7 @@ pre {
 
 .stat-label {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.6875rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -772,23 +772,23 @@ pre {
 }
 
 .stat-value {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.25;
   font-weight: 600;
   color: var(--on-surface);
 }
 
 .stat-value-sm {
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   line-height: 1.3;
 }
 
 .stat-value-md {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
 
 .stat-sub {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   color: var(--on-surface-variant);
 }
@@ -826,7 +826,7 @@ pre {
   justify-content: center;
   flex-shrink: 0;
   color: var(--accent-blue);
-  font-size: 1.5rem;
+  font-size: 1rem;
 }
 
 .search-panel-copy {
@@ -860,7 +860,7 @@ pre {
 
 .search-field .input-icon {
   color: var(--on-surface-variant);
-  font-size: 1.5rem;
+  font-size: 1rem;
   padding-left: 0.625rem;
   flex-shrink: 0;
 }
@@ -871,7 +871,7 @@ pre {
   border: 0;
   background: transparent;
   color: var(--on-surface);
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   padding: 0.375rem 0;
   outline: none;
@@ -886,7 +886,7 @@ pre {
 }
 
 .form-error {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--error);
@@ -919,7 +919,7 @@ pre {
 
 .select-card > .material-symbols-outlined {
   color: var(--on-surface-variant);
-  font-size: 1.5rem;
+  font-size: 1rem;
   flex-shrink: 0;
 }
 
@@ -932,7 +932,7 @@ pre {
 
 .select-label {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -948,7 +948,7 @@ pre {
   border: 0;
   background: transparent;
   color: var(--on-surface);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   font-weight: 500;
   padding: 0;
@@ -967,13 +967,13 @@ pre {
 
 .select-chevron {
   color: var(--on-surface-variant);
-  font-size: 1.5rem;
+  font-size: 1rem;
   pointer-events: none;
   flex-shrink: 0;
 }
 
 .helper {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   color: var(--on-surface-variant);
 }
@@ -996,7 +996,7 @@ pre {
 }
 
 .section-note {
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
   max-width: 30rem;
@@ -1027,7 +1027,7 @@ pre {
 .seg {
   padding: 0.375rem 1rem;
   border-radius: var(--radius-md);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--on-surface-variant);
   text-decoration: none;
@@ -1055,7 +1055,7 @@ pre {
   border-radius: var(--radius-lg);
   background: var(--surface-container);
   padding: 0.375rem 0.75rem;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--on-surface-variant);
 }
@@ -1088,7 +1088,7 @@ pre {
 
 .filter-label {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -1109,7 +1109,7 @@ pre {
   border: 0.0625rem solid var(--border);
   background: var(--surface);
   color: var(--on-surface-variant);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1153,7 +1153,7 @@ pre {
   gap: 1rem;
   padding-top: 1rem;
   padding-bottom: 1rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -1185,8 +1185,8 @@ pre {
   padding: 1rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
   transition: border-color var(--dur-fast) var(--ease-fast);
 }
 
@@ -1206,7 +1206,7 @@ pre {
   justify-content: space-between;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
@@ -1219,7 +1219,7 @@ pre {
   border: 0.0625rem solid var(--border);
   color: var(--on-surface);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   white-space: nowrap;
@@ -1236,7 +1236,7 @@ pre {
   background: var(--accent-blue);
   color: var(--on-accent-blue);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   white-space: nowrap;
@@ -1257,7 +1257,7 @@ pre {
   border: 0.0625rem solid var(--border);
   color: var(--on-surface-variant);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   flex-shrink: 0;
@@ -1269,7 +1269,7 @@ pre {
   border-radius: var(--radius-full);
   border: 0.0625rem solid var(--border);
   background: var(--surface);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -1277,7 +1277,7 @@ pre {
 
 .doc-card-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
   line-height: 1.35;
   font-weight: 600;
   color: var(--on-surface);
@@ -1294,13 +1294,14 @@ pre {
 }
 
 .doc-card-foot {
+  margin-top: auto;
   padding-top: 0.75rem;
   border-top: 0.0625rem solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
@@ -1319,7 +1320,7 @@ pre {
   padding: 2rem 1rem;
   color: var(--on-surface-variant);
   font-family: var(--font-body);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   font-weight: 500;
 }
@@ -1344,13 +1345,13 @@ pre {
   padding: 1rem;
   color: var(--on-surface);
   font-family: var(--font-body);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
 .error-icon {
   color: var(--error);
-  font-size: 1.5rem;
+  font-size: 1rem;
   flex-shrink: 0;
 }
 
@@ -1372,7 +1373,7 @@ pre {
   gap: 0.75rem;
   text-align: center;
   color: var(--on-surface-variant);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -1414,13 +1415,13 @@ pre {
 }
 
 .band-search-form .search-field input {
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   padding: 0.25rem 0;
 }
 
 .band-search-form .btn-primary {
   padding: 0.375rem 1rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
 }
 
 .filter-chips-row {
@@ -1474,7 +1475,7 @@ pre {
   justify-content: space-between;
   gap: 0.75rem;
   padding-bottom: 0.25rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -1510,7 +1511,7 @@ pre {
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
-  padding: 1rem;
+  padding: 1rem 1rem 0.75rem;
   border: 0;
   border-radius: inherit;
   background: none;
@@ -1519,20 +1520,24 @@ pre {
   text-align: left;
 }
 
+.list-card-foot {
+  padding: 0 1rem 1rem;
+}
+
 .list-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
 
 .list-card-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
   line-height: 1.35;
   font-weight: 600;
   color: var(--on-surface);
@@ -1543,7 +1548,7 @@ pre {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -1562,7 +1567,7 @@ pre {
   background: var(--accent-blue);
   color: var(--on-accent-blue);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   white-space: nowrap;
@@ -1621,7 +1626,7 @@ pre {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
@@ -1633,10 +1638,29 @@ pre {
   background: var(--surface);
   color: var(--on-surface-variant);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   white-space: nowrap;
+  text-decoration: none;
+}
+
+a.cat-chip:hover,
+.cat-chip-button:hover {
+  border-color: var(--on-surface);
+  color: var(--on-surface);
+}
+
+.cat-chip-button {
+  cursor: pointer;
+}
+
+.list-card-foot .cat-chip,
+.doc-card-foot .cat-chip,
+.spot-card-foot .cat-chip,
+.passage-foot .cat-chip {
+  white-space: normal;
+  min-width: 0;
 }
 
 .reader-actions {
@@ -1644,6 +1668,77 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.reader-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1.5rem;
+  border-bottom: 0.0625rem solid var(--border);
+  background: var(--surface-dim);
+}
+
+.reader-tab {
+  appearance: none;
+  border: 0;
+  border-bottom: 0.125rem solid transparent;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 0.625rem 0.75rem;
+  margin-bottom: -0.0625rem;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-fast), border-color var(--dur-fast) var(--ease-fast);
+}
+
+.reader-tab:hover {
+  color: var(--on-surface);
+}
+
+.reader-tab.active {
+  color: var(--on-surface);
+  border-bottom-color: var(--on-surface);
+}
+
+.reader-tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.reader-pdf {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-dim);
+}
+
+.reader-pdf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.reader-pdf-frame {
+  display: block;
+  width: 100%;
+  height: min(75vh, 58rem);
+  min-height: 32rem;
+  border: 0;
+  background: #ffffff;
+}
+
+.reader-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
 }
 
 .reader-title {
@@ -1662,7 +1757,7 @@ pre {
   gap: 1rem;
   padding-top: 0.5rem;
   border-top: 0.0625rem solid var(--border);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
@@ -1676,7 +1771,7 @@ pre {
 
 .reader-meta dt {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -1702,7 +1797,7 @@ pre {
   gap: 1.5rem;
   max-width: 68ch;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   line-height: 1.65;
   color: var(--on-surface);
 }
@@ -1717,7 +1812,7 @@ pre {
   border-top: 0.0625rem solid var(--border);
   padding-top: 1rem;
   font-family: var(--font-body);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
 }
@@ -1732,7 +1827,7 @@ pre {
   justify-content: space-between;
   gap: 1rem;
   font-family: var(--font-body);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
 }
@@ -1762,19 +1857,19 @@ pre {
 }
 
 .markdown h3 {
-  font-size: 1.5rem;
+  font-size: 1.125rem;
 }
 
 .markdown h4 {
-  font-size: 1.5rem;
+  font-size: 1rem;
 }
 
 .markdown h5 {
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
 }
 
 .markdown h6 {
-  font-size: 1.5rem;
+  font-size: 0.875rem;
 }
 
 .markdown p {
@@ -1791,8 +1886,18 @@ pre {
   border-left: 0.1875rem solid var(--accent-blue);
   background: var(--surface);
   border-radius: 0 var(--radius) var(--radius) 0;
-  font-size: 1.5rem;
+  font-size: 0.875rem;
   line-height: 1.6;
+}
+
+.markdown blockquote.letterhead {
+  padding: 0;
+  border-left: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--on-surface);
 }
 
 .markdown ul,
@@ -1809,7 +1914,7 @@ pre {
 
 .markdown code {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   background: var(--surface);
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-sm);
@@ -1868,7 +1973,7 @@ pre {
 
 .category-index {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.25;
   font-weight: 600;
   color: var(--on-surface-variant);
@@ -1890,7 +1995,7 @@ pre {
 
 .category-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.25;
   font-weight: 600;
   color: var(--on-surface);
@@ -1903,7 +2008,7 @@ pre {
   background: var(--surface-container);
   color: var(--on-surface);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   white-space: nowrap;
@@ -1916,7 +2021,7 @@ pre {
 }
 
 .category-desc {
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--on-surface-variant);
   max-width: 65ch;
@@ -1938,7 +2043,7 @@ pre {
   border: 0.0625rem solid var(--border);
   background: var(--surface-container);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -1961,8 +2066,19 @@ pre {
   padding: 0.5rem 1rem;
   border-radius: var(--radius-lg);
   background: var(--surface-container);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   text-decoration: none;
+}
+
+@media (min-width: 48rem) {
+  .category-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+  }
+
+  .category-action {
+    justify-content: flex-end;
+  }
 }
 
 /* ---- Year index ---- */
@@ -2023,7 +2139,7 @@ pre {
 
 .year-card-year {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   line-height: 1.3;
   font-weight: 600;
   color: var(--on-surface);
@@ -2035,13 +2151,13 @@ pre {
   background: var(--accent-blue);
   color: var(--on-accent-blue);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
 
 .year-card-count {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -2080,14 +2196,14 @@ pre {
   background: var(--accent-blue);
   color: var(--on-accent-blue);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
 
 .spotlight-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   line-height: 1.3;
   font-weight: 600;
   color: var(--on-surface);
@@ -2095,7 +2211,7 @@ pre {
 
 .spotlight-meta {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -2105,6 +2221,10 @@ pre {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
+}
+
+.autoload-sentinel {
+  height: 1px;
 }
 
 .spotlight-cards > .loading-block,
@@ -2129,7 +2249,7 @@ pre {
   justify-content: space-between;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
@@ -2145,26 +2265,27 @@ pre {
 
 .spot-card-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
   line-height: 1.35;
   font-weight: 600;
   color: var(--on-surface);
 }
 
 .spot-card-foot {
+  margin-top: auto;
   padding-top: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
 .spotlight-foot {
   display: flex;
   justify-content: flex-end;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
 }
 
 /* ---- Full-text search ---- */
@@ -2222,7 +2343,7 @@ pre {
 
 .filter-select-label {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -2234,7 +2355,7 @@ pre {
   min-width: 0;
   max-width: 100%;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
 }
 
 .fulltext-summary-row {
@@ -2243,7 +2364,7 @@ pre {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -2283,7 +2404,7 @@ pre {
   border: 0.0625rem solid var(--border);
   background: var(--surface);
   color: var(--on-surface-variant);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   transition:
@@ -2342,7 +2463,7 @@ pre {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
@@ -2354,21 +2475,21 @@ pre {
   background: var(--surface);
   color: var(--on-surface-variant);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
 
 .passage-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   line-height: 1.3;
   font-weight: 600;
   color: var(--on-surface);
 }
 
 .passage-snippet {
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--on-surface-variant);
   overflow-wrap: anywhere;
@@ -2381,7 +2502,7 @@ pre {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
@@ -2423,7 +2544,7 @@ mark {
 }
 
 .field-label {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface);
@@ -2441,7 +2562,7 @@ mark {
   border-radius: var(--radius-lg);
   background: var(--surface);
   padding: 0.5rem 0.75rem;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface);
   min-width: 0;
@@ -2474,7 +2595,7 @@ mark {
 
 .input-with-icon .input-icon {
   color: var(--on-surface-variant);
-  font-size: 1.5rem;
+  font-size: 1rem;
   flex-shrink: 0;
 }
 
@@ -2484,7 +2605,7 @@ mark {
   border: 0;
   background: transparent;
   color: var(--on-surface);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   padding: 0;
   outline: none;
@@ -2503,7 +2624,7 @@ mark {
   border: 0.0625rem solid var(--border);
   background: var(--surface);
   color: var(--on-surface-variant);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   transition:
@@ -2555,7 +2676,7 @@ mark {
   margin: 0;
   padding: 1.25rem;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.6;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -2597,7 +2718,7 @@ mark {
 
 .code-snippet {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.6;
   font-weight: 500;
   color: var(--on-surface);
@@ -2636,7 +2757,7 @@ mark {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -2646,7 +2767,7 @@ mark {
   background: var(--accent-blue);
   color: var(--on-accent-blue);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
 }
@@ -2664,14 +2785,14 @@ mark {
 }
 
 .reference-desc {
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
 }
 
 .reference code {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.9em;
   background: var(--surface);
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-sm);
@@ -2685,7 +2806,7 @@ mark {
   gap: 0.5rem;
   padding-top: 0.5rem;
   border-top: 0.0625rem solid var(--border);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -2695,7 +2816,7 @@ mark {
 
 .param-grid dt {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   color: var(--on-surface);
 }
 
@@ -2704,7 +2825,7 @@ mark {
 }
 
 .reference-note {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
 }
@@ -2725,7 +2846,7 @@ mark {
   border-radius: var(--radius-xl);
   background: var(--surface-container);
   padding: 1rem;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   margin-top: 0.25rem;
 }
@@ -2747,7 +2868,7 @@ mark {
 }
 
 .status-callout-icon {
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   line-height: 1;
   margin-top: 0.125rem;
   flex-shrink: 0;
@@ -2767,7 +2888,7 @@ mark {
 
 .status-callout code {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.9em;
   background: var(--surface);
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-sm);
@@ -2804,7 +2925,7 @@ mark {
   border: 0.0625rem solid var(--border);
   background: var(--surface);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;
   color: var(--on-surface-variant);
@@ -2823,7 +2944,7 @@ mark {
 
 .server-url-value {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface);
   overflow-wrap: anywhere;
@@ -2851,14 +2972,14 @@ mark {
 }
 
 .setup-title {
-  font-size: 1.5rem;
+  font-size: 1rem;
   line-height: 1.35;
   font-weight: 600;
   color: var(--on-surface);
 }
 
 .setup-steps {
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
   padding-left: 1.25rem;
@@ -2898,26 +3019,26 @@ mark {
 }
 
 .tool-icon {
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   color: var(--on-surface-variant);
 }
 
 .tool-name {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 1rem;
   line-height: 1.35;
   font-weight: 600;
   color: var(--on-surface);
 }
 
 .tool-desc {
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
 }
 
 .tool-endpoint {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
 }
 
 .ask-block {
@@ -2931,7 +3052,7 @@ mark {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--on-surface-variant);
 }
@@ -3112,7 +3233,7 @@ mark {
   }
 
   .category-main {
-    grid-column: span 8;
+    grid-column: span 9;
   }
 
   .category-action {
@@ -3176,7 +3297,7 @@ mark {
 
   .cta-pill {
     padding: 0.375rem 0.625rem;
-    font-size: 1.5rem;
+    font-size: 0.75rem;
   }
 
   .disclaimer-long,
@@ -3205,6 +3326,12 @@ mark {
   .reader-head,
   .reader-body {
     padding: 1.25rem;
+  }
+
+  .reader-tabs,
+  .reader-pdf-bar {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
   }
 
   .ocr-notice {
@@ -3263,11 +3390,11 @@ mark {
   }
 
   .stat-label {
-    font-size: 1.5rem;
+    font-size: 0.6875rem;
   }
 
   .stat-value-sm {
-    font-size: 1.5rem;
+    font-size: 0.9375rem;
   }
 }
 
@@ -3291,7 +3418,7 @@ html {
 }
 
 body {
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
@@ -3329,32 +3456,32 @@ dd {
 }
 
 .display {
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-size: clamp(2.125rem, 4.2vw, 3.25rem);
   line-height: 1.1;
 }
 
 .display-sm {
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: 1.875rem;
   line-height: 1.2;
 }
 
 .headline-lg {
-  font-size: clamp(1.875rem, 3vw, 2.5rem);
+  font-size: 1.875rem;
   line-height: 1.2;
 }
 
 .headline-md {
-  font-size: 1.875rem;
+  font-size: 1.375rem;
   line-height: 1.25;
 }
 
 .headline-sm {
-  font-size: 1.75rem;
+  font-size: 1.125rem;
   line-height: 1.3;
 }
 
 .lede {
-  font-size: 1.75rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
   max-width: 65ch;
 }
@@ -3376,7 +3503,7 @@ dd {
 .reader-meta dt,
 .filter-select-label {
   font-family: var(--font-body);
-  font-size: 1.5rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
@@ -3431,11 +3558,11 @@ dd {
   display: inline-flex;
   align-items: center;
   color: var(--on-surface);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
 }
 
 .brand-name {
-  font-size: 1.75rem;
+  font-size: 1rem;
 }
 
 .main-nav {
@@ -3514,7 +3641,7 @@ dd {
   gap: 0.4rem;
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.3;
   text-align: center;
 }
@@ -3544,7 +3671,7 @@ dd {
   align-items: center;
   gap: 0.35rem;
   min-height: 2.75rem;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -3566,7 +3693,7 @@ input,
 select,
 textarea {
   min-height: 2.75rem;
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
 }
 
 .home-controls {
@@ -3587,7 +3714,7 @@ textarea {
 }
 
 .field-label {
-  font-size: 1.5rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 600;
   color: var(--on-surface);
@@ -3672,7 +3799,7 @@ mark {
 }
 
 .doc-card-title {
-  font-size: 1.75rem;
+  font-size: 1.0625rem;
 }
 
 .doc-card-meta,
@@ -3685,7 +3812,7 @@ mark {
   gap: 0.25rem 0.75rem;
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--on-surface-variant);
   overflow-wrap: anywhere;
@@ -3702,7 +3829,7 @@ mark {
 }
 
 .reader-title {
-  font-size: clamp(2rem, 3vw, 2.5rem);
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
 }
 
 .reader-meta {
@@ -3727,7 +3854,7 @@ mark {
 .spotlight-title,
 .spot-card-title,
 .passage-title {
-  font-size: 1.75rem;
+  font-size: 1.125rem;
 }
 
 .spot-card {
@@ -3813,8 +3940,8 @@ mark {
 .api-json {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  overflow-x: hidden;
-  max-height: none;
+  overflow: auto;
+  max-height: 34rem;
 }
 
 .markdown pre {
@@ -3930,10 +4057,6 @@ mark {
   overflow-wrap: normal;
   word-break: normal;
   hyphens: none;
-}
-
-.param-grid {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .param-grid dt,
@@ -4061,15 +4184,140 @@ mark {
   display: none !important;
 }
 
-/* Scalar API reference mount */
-.api-reference-section {
-  padding-bottom: 3rem;
+/* Laptop-first density restored after the anti-slop type floor pass */
+@media (min-width: 64rem) {
+  .main-nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  .menu-btn {
+    display: none;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .band-search-form {
+    width: 28.75rem;
+  }
+
+  .header-inner {
+    min-height: 4rem;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }
 
-.api-reference-shell {
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--surface-container);
-  overflow: hidden;
-  min-height: 30rem;
+.header-inner {
+  min-height: 4rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.brand-icon {
+  font-size: 1.5rem;
+}
+
+.btn-primary,
+.btn-outline,
+.btn-pill,
+.btn-sm,
+.btn-xs {
+  min-height: 2.125rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.btn-xs {
+  padding: 0.2rem 0.5rem;
+}
+
+.chip,
+.ocr-chip,
+.api-example,
+.rep-chip,
+.seg,
+.sort-chip,
+.filter-select,
+.open-link,
+.text-link,
+.text-link-strong,
+.cta-pill,
+.mobile-nav-source {
+  min-height: 2.125rem;
+}
+
+.icon-btn {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+}
+
+input,
+select,
+textarea {
+  min-height: 2.25rem;
+}
+
+.status-callout {
+  min-height: 0;
+}
+
+@media (max-width: 40rem) {
+  .brand-sub {
+    display: none;
+  }
+
+  .header-actions {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+
+  .stat-card-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stat-card-2 {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .stat-card-3 > .stat-cell + .stat-cell {
+    border-left: 0.0625rem solid var(--border);
+    border-top: 0;
+  }
+
+  .stat-divider {
+    display: block;
+  }
+
+  .year-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-field .btn-primary {
+    flex-basis: auto;
+    width: auto;
+  }
+
+  .icon-btn,
+  .btn-primary,
+  .btn-outline,
+  .btn-pill,
+  .chip,
+  .ocr-chip,
+  .api-example,
+  .rep-chip,
+  .seg,
+  .sort-chip,
+  .filter-select,
+  .open-link,
+  .text-link,
+  .text-link-strong,
+  .cta-pill,
+  .mobile-nav-source,
+  input,
+  select,
+  textarea {
+    min-height: 2.75rem;
+  }
 }

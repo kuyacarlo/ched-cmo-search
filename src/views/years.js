@@ -6,12 +6,15 @@ import {
   seriesYears,
 } from '../catalog.js';
 import { routeHref } from '../router.js';
+import { observeAutoload } from '../autoload.js';
 import { emptyBlock, errorBlock, errorMessage, escapeHtml, loadingBlock } from '../ui.js';
 import { mapLimit } from '../store.js';
 import { sanitizeYear } from './shared.js';
 
+const SPOTLIGHT_PAGE_SIZE = 4;
+
 export function mountYears(root, ctx) {
-  const { store, discovery } = ctx;
+  const { api, store, discovery } = ctx;
   const years = discovery?.years || null;
 
   if (!years || !Number.isFinite(years.min) || !Number.isFinite(years.max)) {
@@ -32,6 +35,10 @@ export function mountYears(root, ctx) {
     peakCount: null,
     counts: new Map(),
     spotlightSeq: 0,
+    spotlightItems: [],
+    spotlightTotal: null,
+    spotlightLoading: false,
+    spotlightError: null,
     destroyed: false,
   };
 
@@ -89,6 +96,7 @@ export function mountYears(root, ctx) {
           <span class="spotlight-meta tabular" data-spotlight-meta></span>
         </div>
         <div class="spotlight-cards" data-spotlight-cards>${loadingBlock('Loading year index…')}</div>
+        <div class="autoload-sentinel" data-spotlight-sentinel aria-hidden="true"></div>
         <div class="spotlight-foot">
           <a href="#" class="text-link-strong" data-browse-year hidden>Browse year orders →</a>
         </div>
@@ -103,6 +111,19 @@ export function mountYears(root, ctx) {
   const browseYearEl = root.querySelector('[data-browse-year]');
   const peakYearEl = root.querySelector('[data-peak-year]');
   const peakCountEl = root.querySelector('[data-peak-count]');
+  const spotlightSentinelEl = root.querySelector('[data-spotlight-sentinel]');
+
+  const autoload = observeAutoload(spotlightSentinelEl, {
+    canLoad: () =>
+      !state.destroyed &&
+      !state.spotlightLoading &&
+      !state.spotlightError &&
+      state.selectedYear !== null &&
+      state.spotlightItems.length > 0 &&
+      state.spotlightTotal !== null &&
+      state.spotlightItems.length < state.spotlightTotal,
+    onLoad: () => loadSpotlightMore(),
+  });
 
   function updateCardStates() {
     for (const card of gridEl.querySelectorAll('[data-year-card]')) {
@@ -130,15 +151,89 @@ export function mountYears(root, ctx) {
       metaEl.textContent = '';
       return;
     }
-    const count = state.counts.get(state.selectedYear) ?? store.peekYearCount(state.selectedYear);
+    const count =
+      state.spotlightTotal ??
+      state.counts.get(state.selectedYear) ??
+      store.peekYearCount(state.selectedYear);
     const parts = [];
     if (count !== null && count !== undefined) parts.push(`${formatNumber(count)} records`);
     else parts.push('records count pending');
     metaEl.textContent = parts.join(' · ');
   }
 
+  function spotCardHtml(doc, year) {
+    const href = routeHref('orders', { id: doc.id, year });
+    return `<article class="spot-card">
+      <p class="spot-card-meta">
+        <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
+      </p>
+      <h4 class="spot-card-title">${escapeHtml(doc.title)}</h4>
+      <div class="spot-card-foot">
+        <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
+        <a href="${href}" class="text-link-strong">Open</a>
+      </div>
+    </article>`;
+  }
+
+  function renderSpotlightCards() {
+    const year = state.selectedYear;
+    let html = state.spotlightItems.map((doc) => spotCardHtml(doc, year)).join('');
+    if (state.spotlightError) {
+      html += errorBlock(errorMessage(state.spotlightError), { retry: true });
+    }
+    cardsEl.innerHTML = html;
+    if (state.spotlightError) {
+      cardsEl.querySelector('[data-retry]')?.addEventListener('click', () => {
+        state.spotlightError = null;
+        loadSpotlightMore();
+      });
+    }
+    autoload.recheck();
+  }
+
+  async function loadSpotlightMore() {
+    const year = state.selectedYear;
+    const seq = state.spotlightSeq;
+    if (
+      year === null ||
+      state.spotlightLoading ||
+      state.spotlightTotal === null ||
+      state.spotlightItems.length >= state.spotlightTotal
+    ) {
+      return;
+    }
+    state.spotlightLoading = true;
+    state.spotlightError = null;
+    try {
+      const res = await api.listDocuments({
+        year,
+        limit: SPOTLIGHT_PAGE_SIZE,
+        offset: state.spotlightItems.length,
+      });
+      if (seq !== state.spotlightSeq || state.destroyed || state.selectedYear !== year) return;
+      const seen = new Set(state.spotlightItems.map((doc) => doc.id));
+      state.spotlightItems = [
+        ...state.spotlightItems,
+        ...res.items.filter((doc) => !seen.has(doc.id)),
+      ];
+      state.spotlightTotal = res.meta.total;
+    } catch (err) {
+      if (seq !== state.spotlightSeq || state.destroyed || state.selectedYear !== year) return;
+      state.spotlightError = err;
+    } finally {
+      if (seq === state.spotlightSeq) state.spotlightLoading = false;
+    }
+    if (seq !== state.spotlightSeq || state.destroyed || state.selectedYear !== year) return;
+    updateSpotlightMeta();
+    renderSpotlightCards();
+  }
+
   async function loadSpotlight(year) {
     const seq = ++state.spotlightSeq;
+    state.spotlightItems = [];
+    state.spotlightTotal = null;
+    state.spotlightLoading = false;
+    state.spotlightError = null;
     titleEl.textContent = `Memorandum Orders, Series of ${year}`;
     browseYearEl.href = routeHref('orders', { year });
     browseYearEl.hidden = false;
@@ -146,28 +241,17 @@ export function mountYears(root, ctx) {
     cardsEl.innerHTML = loadingBlock(`Loading ${year} memorandum orders…`);
 
     try {
-      const docs = await store.loadYearDocs(year, 2);
+      const res = await api.listDocuments({ year, limit: SPOTLIGHT_PAGE_SIZE, offset: 0 });
       if (seq !== state.spotlightSeq || state.destroyed) return;
-      if (!docs.length) {
+      state.spotlightItems = res.items;
+      state.spotlightTotal = res.meta.total;
+      state.counts.set(year, res.meta.total);
+      updateSpotlightMeta();
+      if (!res.items.length) {
         cardsEl.innerHTML = emptyBlock(`<p>No memorandum orders were found for ${year}.</p>`);
         return;
       }
-      cardsEl.innerHTML = docs
-        .map((doc) => {
-          const href = routeHref('orders', { id: doc.id, year });
-          return `<article class="spot-card">
-            <h4 class="spot-card-title">${escapeHtml(doc.title)}</h4>
-            <p class="spot-card-meta">
-              <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
-              <span>${escapeHtml(categoryLabel(doc.category))}</span>
-            </p>
-            <div class="spot-card-foot">
-              <span class="mono-muted">OCR · PDF</span>
-              <a href="${href}" class="text-link-strong">Open</a>
-            </div>
-          </article>`;
-        })
-        .join('');
+      renderSpotlightCards();
     } catch (err) {
       if (seq !== state.spotlightSeq || state.destroyed) return;
       cardsEl.innerHTML = errorBlock(errorMessage(err), { retry: true });
@@ -241,5 +325,6 @@ export function mountYears(root, ctx) {
 
   return () => {
     state.destroyed = true;
+    autoload.stop();
   };
 }

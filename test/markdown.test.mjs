@@ -4,6 +4,7 @@ import {
   highlightTerms,
   renderMarkdown,
   renderPlainText,
+  stripLeadingHeading,
 } from '../src/markdown.js';
 
 assert.equal(escapeHtml(`<a href="x" onclick='y'>&`), '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;');
@@ -21,11 +22,25 @@ assert.equal(renderMarkdown('Run `npm test` now'), '<p>Run <code>npm test</code>
 assert.equal(renderMarkdown('snake_case_word stays'), '<p>snake_case_word stays</p>');
 assert.equal(renderMarkdown('line one\nline two'), '<p>line one line two</p>');
 
-// Blockquote, including empty quote lines.
+// Blockquote, including empty quote lines. Leading CHED letterhead is plain
+// letterhead, not a callout; later blockquotes keep the default blockquote.
 assert.equal(
   renderMarkdown('> **Republic of the Philippines**\n>\n> **CMO No. 1**'),
-  '<blockquote><p><strong>Republic of the Philippines</strong><br><strong>CMO No. 1</strong></p></blockquote>',
+  '<blockquote class="letterhead"><p><strong>Republic of the Philippines</strong><br><strong>CMO No. 1</strong></p></blockquote>',
 );
+assert.equal(
+  renderMarkdown('> note to reader'),
+  '<blockquote><p>note to reader</p></blockquote>',
+);
+assert.equal(
+  renderMarkdown('> note\n\n> another'),
+  '<blockquote><p>note</p></blockquote>\n<blockquote><p>another</p></blockquote>',
+);
+
+// Leading converter-added title is stripped so the reader does not repeat it.
+assert.equal(stripLeadingHeading('\n# CMO No. 02 — Title\n\n> Body\n'), '> Body\n');
+assert.equal(stripLeadingHeading('## Subheading\n\nBody'), '## Subheading\n\nBody');
+assert.equal(stripLeadingHeading('Body only'), 'Body only');
 
 // Lists: ordered with start, unordered, loose items, nesting.
 assert.equal(

@@ -25,14 +25,14 @@ const VIEWS = {
 };
 
 const TITLES = {
-  home: 'CHED — Memorandum Orders, Searchable & Free',
-  orders: 'CHED — Memorandum Orders & Reader',
-  categories: 'CHED — Policy Categories',
-  years: 'CHED — Year Index',
-  fulltext: 'CHED — Full-Text OCR Search',
-  api: 'CHED — Public JSON API',
-  mcp: 'CHED — MCP for AI Clients',
-  'not-found': 'CHED — Page not found',
+  home: 'Kurso Index — CHED Memorandum Orders, Searchable & Free',
+  orders: 'Kurso Index — CHED Memorandum Orders & Reader',
+  categories: 'Kurso Index — CHED Policy Categories',
+  years: 'Kurso Index — CHED Year Index',
+  fulltext: 'Kurso Index — CHED Full-Text OCR Search',
+  api: 'Kurso Index — Public JSON API',
+  mcp: 'Kurso Index — MCP for AI Clients',
+  'not-found': 'Kurso Index — Page not found',
 };
 
 const THEME_KEY = 'ched-cmo-theme';
@@ -62,10 +62,9 @@ function shellHtml() {
       <header class="site-header">
         <div class="wrap header-inner">
           <div class="header-left">
-            <a class="brand" href="/" aria-label="CHED by Karlo — home">
+            <a class="brand" href="/" aria-label="Kurso Index — home">
               <span class="brand-icon">${icon('account_balance')}</span>
-              <span class="brand-name">CHED</span>
-              <span class="brand-sub">by Karlo</span>
+              <span class="brand-name">Kurso Index</span>
             </a>
             <nav class="main-nav" aria-label="Primary">
               ${navLinks('nav-link')}
@@ -98,10 +97,10 @@ function shellHtml() {
       <footer class="site-footer">
         <div class="wrap footer-inner">
           <div class="footer-left">
-            <span class="footer-brand">CHED</span>
-            <span data-footer-line>by Karlo · independent higher education policy research</span>
+            <span class="footer-brand">Kurso Index</span>
+            <span data-footer-line>independent higher education policy research</span>
           </div>
-          <p class="footer-legal">CHED by Karlo is an independent higher education policy research service, not a government website. Sourced from <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a>. Released to the Public Domain.</p>
+          <p class="footer-legal">Kurso Index is an independent higher education policy research service, not a government website. Sourced from <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a>. Released to the Public Domain.</p>
         </div>
       </footer>
     </div>
@@ -189,11 +188,11 @@ function updateFooter() {
   const line = document.querySelector('[data-footer-line]');
   if (!line) return;
   if (!discovery) {
-    line.textContent = 'by Karlo · independent higher education policy research';
+    line.textContent = 'independent higher education policy research';
     return;
   }
   const range = formatYearRange(discovery.years);
-  line.textContent = `by Karlo · ${formatNumber(discovery.records)} Memorandum Orders${range ? ` (${range})` : ''} · ${discovery.categories.length} policy areas`;
+  line.textContent = `${formatNumber(discovery.records)} Memorandum Orders${range ? ` (${range})` : ''} · ${discovery.categories.length} policy areas`;
 }
 
 function updateNav(routeName) {

@@ -374,6 +374,39 @@ test('CMO and BetterGov ODP API', async (t) => {
   const address = await app.listen({ port: 0, host: '127.0.0.1' });
   const base = `http://127.0.0.1:${address.port}`;
 
+  await t.test('static /api/docs page is not intercepted by the API', async () => {
+    const staticDir = mkdtempSync(join(tmpdir(), 'cmo-static-test-'));
+    mkdirSync(join(staticDir, 'api', 'docs'), { recursive: true });
+    writeFileSync(join(staticDir, 'index.html'), '<!doctype html><title>app</title>');
+    writeFileSync(
+      join(staticDir, 'api', 'docs', 'index.html'),
+      '<!doctype html><title>API reference</title>',
+    );
+    const docsServer = createApiServer({
+      dbPath: join(fixtureRoot, 'backend', 'data', 'cmo.sqlite'),
+      staticDir,
+      odp: {
+        origin: 'https://odp.test',
+        fetchImpl: fake.fetchImpl,
+      },
+    });
+    try {
+      const address = await docsServer.listen({ port: 0, host: '127.0.0.1' });
+      const base = `http://127.0.0.1:${address.port}`;
+      for (const path of ['/api/docs', '/api/docs/']) {
+        const res = await fetch(`${base}${path}`);
+        assert.equal(res.status, 200, path);
+        assert.match(await res.text(), /<title>API reference<\/title>/, path);
+      }
+      const unknown = await fetch(`${base}/api/v1/nope`);
+      assert.equal(unknown.status, 404);
+      assert.match(unknown.headers.get('content-type'), /^application\/json/);
+    } finally {
+      await docsServer.close();
+      rmSync(staticDir, { recursive: true, force: true });
+    }
+  });
+
   await t.test('discovery document', async () => {
     const { res, body } = await getJson(base, '/api/v1');
     assert.equal(res.status, 200);

@@ -210,6 +210,13 @@ function isBlockStart(line) {
   return false;
 }
 
+// Remove the converter-added leading H1 (document title) so the reader does
+// not repeat the title already shown in the reader header.
+export function stripLeadingHeading(source) {
+  if (!source) return '';
+  return String(source).replace(/^\s{0,3}#\s+[^\n]*(?:\n+|$)/, '');
+}
+
 export function renderMarkdown(source) {
   if (!source) return '';
   const lines = String(source).replace(/\r\n?/g, '\n').split('\n');
@@ -268,7 +275,12 @@ export function renderMarkdown(source) {
         .map((ql) => renderInline(ql))
         .filter((rendered) => rendered !== '')
         .join('<br>');
-      out.push(`<blockquote><p>${inner}</p></blockquote>`);
+      const isLetterhead =
+        out.length === 0 &&
+        /Republic of the Philippines|Office of the President|Commission on Higher Education/i.test(
+          quoteLines.join('\n'),
+        );
+      out.push(`<blockquote${isLetterhead ? ' class="letterhead"' : ''}><p>${inner}</p></blockquote>`);
       continue;
     }
 

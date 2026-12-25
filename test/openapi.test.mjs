@@ -20,4 +20,9 @@ for (const name of ['dataset', 'q', 'year', 'category', 'limit']) {
 }
 assert.ok(spec.components.schemas.SearchResponse);
 assert.ok(spec.components.schemas.Document);
+
+const docsHtml = readFileSync(join(root, 'public', 'api', 'docs', 'index.html'), 'utf8');
+assert.match(docsHtml, /\/scalar-standalone\.js/, 'docs page must load the vendored Scalar bundle');
+assert.match(docsHtml, /url:\s*'\/openapi\.json'/, 'docs page must point Scalar at /openapi.json');
+assert.match(docsHtml, /createApiReference\('#app'/, 'docs page must mount Scalar fullscreen');
 console.log('openapi.test.mjs: all assertions passed');

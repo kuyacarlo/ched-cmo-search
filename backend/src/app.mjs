@@ -142,7 +142,10 @@ export function createApiApp({ corpus, odp, log = () => {} }) {
     }
 
     const pathname = normalizePath(url.pathname);
-    const isApi = pathname === '/api' || pathname.startsWith('/api/');
+    // /api/docs is the static fullscreen Scalar reference, not an API route;
+    // returning null lets the Node server and Worker serve static assets.
+    const isApiDocs = pathname === '/api/docs' || pathname.startsWith('/api/docs/');
+    const isApi = !isApiDocs && (pathname === '/api' || pathname.startsWith('/api/'));
     const isOdpPath = pathname === ODP_PREFIX || pathname.startsWith(`${ODP_PREFIX}/`);
     const method = request.method || 'GET';
 
