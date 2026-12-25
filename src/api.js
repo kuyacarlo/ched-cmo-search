@@ -88,6 +88,30 @@ export function normalizeDocument(raw, { origin = '' } = {}) {
   };
 }
 
+export function normalizeCatalogRecord(raw, { origin = '' } = {}) {
+  if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !raw.id) return null;
+  const pdfUrl = typeof raw.pdf === 'string' && raw.pdf ? raw.pdf : '';
+  const sourceUrl = typeof raw.url === 'string' && raw.url ? raw.url : '';
+  return {
+    id: raw.id,
+    cmoReference: raw.ref || '',
+    cmoNo: raw.no != null ? String(raw.no) : '',
+    year: toFiniteNumber(raw.y),
+    title: raw.title || '',
+    category: raw.cat || '',
+    sourceUrl,
+    pdfUrl,
+    pdfHref: pdfUrl || sourceUrl,
+    pdfAbsoluteUrl: absoluteUrl(pdfUrl || sourceUrl, origin),
+    apiUrl: documentUrl(raw.id),
+    fulltextUrl: fulltextUrl({ id: raw.id }),
+    snippet: '',
+    score: null,
+    textLength: null,
+    markdown: '',
+  };
+}
+
 export function normalizeDiscovery(raw) {
   const details = raw?.dataset_details?.cmo || {};
   const years = details.years || {};
@@ -205,6 +229,13 @@ export function createApi({ fetchImpl, origin = '' } = {}) {
   return {
     discovery({ signal } = {}) {
       return requestJson('/api/v1', { signal }).then(normalizeDiscovery);
+    },
+    async loadCatalog({ signal } = {}) {
+      const raw = await requestJson('/data/cmo.json', { signal });
+      if (!Array.isArray(raw)) {
+        throw new ApiError(502, 'invalid_response', 'The catalog payload is invalid.');
+      }
+      return raw.map((record) => normalizeCatalogRecord(record, options)).filter(Boolean);
     },
     async search(params, { signal } = {}) {
       const raw = await requestJson(searchUrl(params), { signal });

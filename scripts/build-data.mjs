@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cmoIdFor } from '../backend/src/ids.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'data', 'cmo_index.jsonl');
@@ -55,6 +56,7 @@ for (const line of raw.split('\n')) {
   const pdf = pdfPathFor(r.year, r.url);
   if (!pdf) problems.push(`line ${lineNo}: cannot derive mirror PDF path from ${r.url}`);
   records.push({
+    id: cmoIdFor(r.url),
     y: r.year,
     no: r.cmo_no,
     ref: r.cmo_reference,

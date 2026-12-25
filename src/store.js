@@ -1,5 +1,6 @@
 // Shared cache/state for the app. One small module owns discovery, per-category
 // and per-year counts, representative lists, document bodies, and the MCP probe.
+import { orderCategories } from './catalog.js';
 
 export function mapLimit(items, limit, fn) {
   if (items.length === 0) return Promise.resolve([]);
@@ -34,6 +35,8 @@ function memo(map, key, loader, onResolved) {
 export function createStore(api) {
   let discoveryValue = null;
   let discoveryPromise = null;
+  let catalogValue = null;
+  let catalogPromise = null;
 
   const categoryCounts = new Map();
   const categoryCountValues = new Map();
@@ -47,7 +50,69 @@ export function createStore(api) {
   let mcpValue = null;
   let mcpPromise = null;
 
+  function getCatalog() {
+    if (catalogValue) return Promise.resolve(catalogValue);
+    if (!catalogPromise) {
+      catalogPromise = api
+        .loadCatalog()
+        .then((records) => {
+          catalogValue = records;
+          for (const doc of records) {
+            if (doc.category) {
+              categoryCountValues.set(doc.category, (categoryCountValues.get(doc.category) || 0) + 1);
+            }
+            if (doc.year !== null && doc.year !== undefined) {
+              yearCountValues.set(doc.year, (yearCountValues.get(doc.year) || 0) + 1);
+            }
+          }
+          return records;
+        })
+        .catch((err) => {
+          catalogPromise = null;
+          throw err;
+        });
+    }
+    return catalogPromise;
+  }
+
+  function compareNewest(a, b) {
+    if (b.year !== a.year) return (b.year || 0) - (a.year || 0);
+    return String(a.id).localeCompare(String(b.id));
+  }
+
+  function filterCatalog(records, { year, category } = {}) {
+    const y = year === undefined || year === null || year === '' ? null : Number(year);
+    const cat = category || null;
+    return records.filter(
+      (doc) => (y === null || doc.year === y) && (cat === null || doc.category === cat),
+    );
+  }
+
+  function discoveryFromCatalog(records) {
+    const recordsYears = records
+      .map((doc) => doc.year)
+      .filter((year) => Number.isFinite(year));
+    const categories = orderCategories([...new Set(records.map((doc) => doc.category).filter(Boolean))]);
+    return {
+      name: 'CHED CMO Search Public API',
+      datasetName: 'CHED Memorandum Orders',
+      description: '',
+      records: records.length,
+      years: {
+        min: recordsYears.length ? Math.min(...recordsYears) : null,
+        max: recordsYears.length ? Math.max(...recordsYears) : null,
+      },
+      categories,
+      limits: { searchResults: 10, queryCharacters: 500, listResults: 100 },
+      endpoints: {},
+      datasets: ['cmo'],
+      notice: '',
+      updatedAt: null,
+    };
+  }
+
   function getDiscovery() {
+    if (!catalogPromise) void getCatalog().catch(() => {});
     if (discoveryValue) return Promise.resolve(discoveryValue);
     if (!discoveryPromise) {
       discoveryPromise = api
@@ -56,12 +121,39 @@ export function createStore(api) {
           discoveryValue = value;
           return value;
         })
-        .catch((err) => {
-          discoveryPromise = null;
-          throw err;
+        .catch(async (err) => {
+          try {
+            const value = discoveryFromCatalog(await getCatalog());
+            discoveryValue = value;
+            return value;
+          } catch {
+            discoveryPromise = null;
+            throw err;
+          }
         });
     }
     return discoveryPromise;
+  }
+
+  function listDocuments({ year = null, category = null, limit = 50, offset = 0 } = {}) {
+    const lim = Number.isFinite(Number(limit)) && Number(limit) > 0 ? Number(limit) : 50;
+    const off = Number.isFinite(Number(offset)) && Number(offset) > 0 ? Number(offset) : 0;
+    return getCatalog().then((records) => {
+      const filtered = filterCatalog(records, { year, category }).sort(compareNewest);
+      const items = filtered.slice(off, off + lim);
+      return {
+        items,
+        meta: {
+          year: year === null || year === '' ? null : Number(year),
+          category: category || null,
+          limit: lim,
+          offset: off,
+          count: items.length,
+          total: filtered.length,
+        },
+        notice: '',
+      };
+    });
   }
 
   function peekCategoryCount(slug) {
@@ -70,12 +162,7 @@ export function createStore(api) {
 
   function loadCategoryCount(slug) {
     if (categoryCountValues.has(slug)) return Promise.resolve(categoryCountValues.get(slug));
-    return memo(categoryCounts, slug, () =>
-      api.listDocuments({ category: slug, limit: 1 }).then((res) => res.meta.total),
-    ).then((total) => {
-      categoryCountValues.set(slug, total);
-      return total;
-    });
+    return getCatalog().then(() => categoryCountValues.get(slug) ?? 0);
   }
 
   function peekCategoryDocs(slug) {
@@ -84,9 +171,8 @@ export function createStore(api) {
 
   function loadCategoryDocs(slug, limit = 3) {
     if (categoryDocValues.has(slug)) return Promise.resolve(categoryDocValues.get(slug));
-    return memo(categoryDocs, slug, () =>
-      api.listDocuments({ category: slug, limit }).then((res) => res.items),
-    ).then((items) => {
+    return getCatalog().then((records) => {
+      const items = filterCatalog(records, { category: slug }).sort(compareNewest).slice(0, limit);
       categoryDocValues.set(slug, items);
       return items;
     });
@@ -98,20 +184,14 @@ export function createStore(api) {
 
   function loadYearCount(year) {
     if (yearCountValues.has(year)) return Promise.resolve(yearCountValues.get(year));
-    return memo(yearCounts, year, () =>
-      api.listDocuments({ year, limit: 1 }).then((res) => res.meta.total),
-    ).then((total) => {
-      yearCountValues.set(year, total);
-      return total;
-    });
+    return getCatalog().then(() => yearCountValues.get(year) ?? 0);
   }
 
   function loadYearDocs(year, limit = 4) {
     const key = `${year}:${limit}`;
     if (yearlyDocValues.has(key)) return Promise.resolve(yearlyDocValues.get(key));
-    return memo(yearDocs, key, () =>
-      api.listDocuments({ year, limit }).then((res) => res.items),
-    ).then((items) => {
+    return getCatalog().then((records) => {
+      const items = filterCatalog(records, { year }).sort(compareNewest).slice(0, limit);
       yearlyDocValues.set(key, items);
       return items;
     });
@@ -153,6 +233,8 @@ export function createStore(api) {
   return {
     getDiscovery,
     peekDiscovery: () => discoveryValue,
+    getCatalog,
+    listDocuments,
     peekCategoryCount,
     loadCategoryCount,
     peekCategoryDocs,

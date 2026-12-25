@@ -211,6 +211,12 @@ async function serveCmoPdf(request, env, url) {
   return new Response(object.body, { status: 200, headers });
 }
 
+function cmoCacheTtl(pathname) {
+  if (pathname === '/api/v1') return 3600;
+  if (pathname === '/api/v1/search' || pathname === '/api/v1/documents') return 300;
+  return 0;
+}
+
 export default {
   async fetch(request, env) {
     try {
@@ -220,6 +226,31 @@ export default {
       const pdfResponse = await serveCmoPdf(request, env, url);
       if (pdfResponse) return pdfResponse;
 
+      const method = request.method || 'GET';
+      const normalizedPath =
+        url.pathname.length > 1 && url.pathname.endsWith('/')
+          ? url.pathname.replace(/\/+$/, '')
+          : url.pathname;
+      const cmoTtl = method === 'GET' ? cmoCacheTtl(normalizedPath) : 0;
+      let cmoCacheKey = null;
+      let cmoCache = null;
+      if (cmoTtl > 0 && typeof caches !== 'undefined') {
+        try {
+          cmoCache = caches.default;
+          cmoCacheKey = new Request(url.toString(), { method: 'GET' });
+          const hit = await cmoCache.match(cmoCacheKey);
+          if (hit) {
+            const headers = new Headers(hit.headers);
+            headers.set('x-cache', 'HIT');
+            return new Response(hit.body, { status: hit.status, headers });
+          }
+        } catch (err) {
+          cmoCache = null;
+          cmoCacheKey = null;
+          console.error(`[worker] edge cache unavailable: ${err?.message || err}`);
+        }
+      }
+
       const info = await getInfo(env.DB);
       const corpus = createD1Corpus(env.DB, info);
       const app = createApiApp({
@@ -227,6 +258,28 @@ export default {
         odp: getOdpClient(env),
         log: (line) => console.error(line),
       });
+
+      if (cmoCacheKey && cmoCache) {
+        const response = await app(request);
+        if (response && response.status === 200) {
+          try {
+            const copy = response.clone();
+            const cacheHeaders = new Headers(copy.headers);
+            cacheHeaders.set('cache-control', `public, max-age=${cmoTtl}`);
+            await cmoCache.put(
+              cmoCacheKey,
+              new Response(copy.body, { status: copy.status, headers: cacheHeaders }),
+            );
+            const headers = new Headers(response.headers);
+            headers.set('cache-control', `public, max-age=${cmoTtl}`);
+            headers.set('x-cache', 'MISS');
+            return new Response(response.body, { status: response.status, headers });
+          } catch (err) {
+            console.error(`[worker] edge cache put failed: ${err?.message || err}`);
+          }
+        }
+        return response;
+      }
 
       // Edge response cache for ODP routes (per-colo Cache API), on top of the
       // per-isolate in-memory cache inside createOdpClient. /ping is BYPASS.

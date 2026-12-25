@@ -363,7 +363,7 @@ export function mountOrders(root, ctx) {
         state.total = res.items.length;
         state.searchMeta = res.meta;
       } else {
-        const res = await api.listDocuments({
+        const res = await store.listDocuments({
           ...filters,
           limit: PAGE_SIZE,
           offset: reset ? 0 : state.items.length,

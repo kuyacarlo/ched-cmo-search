@@ -14,7 +14,7 @@ import { sanitizeYear } from './shared.js';
 const SPOTLIGHT_PAGE_SIZE = 4;
 
 export function mountYears(root, ctx) {
-  const { api, store, discovery } = ctx;
+  const { store, discovery } = ctx;
   const years = discovery?.years || null;
 
   if (!years || !Number.isFinite(years.min) || !Number.isFinite(years.max)) {
@@ -205,7 +205,7 @@ export function mountYears(root, ctx) {
     state.spotlightLoading = true;
     state.spotlightError = null;
     try {
-      const res = await api.listDocuments({
+      const res = await store.listDocuments({
         year,
         limit: SPOTLIGHT_PAGE_SIZE,
         offset: state.spotlightItems.length,
@@ -241,7 +241,7 @@ export function mountYears(root, ctx) {
     cardsEl.innerHTML = loadingBlock(`Loading ${year} memorandum orders…`);
 
     try {
-      const res = await api.listDocuments({ year, limit: SPOTLIGHT_PAGE_SIZE, offset: 0 });
+      const res = await store.listDocuments({ year, limit: SPOTLIGHT_PAGE_SIZE, offset: 0 });
       if (seq !== state.spotlightSeq || state.destroyed) return;
       state.spotlightItems = res.items;
       state.spotlightTotal = res.meta.total;

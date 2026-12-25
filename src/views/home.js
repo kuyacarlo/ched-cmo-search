@@ -270,7 +270,7 @@ export function mountHome(root, ctx) {
       if (state.sort === 'oldest') {
         let total = state.total;
         if (total === null) {
-          const countRes = await api.listDocuments({ ...filters, limit: 1 });
+          const countRes = await store.listDocuments({ ...filters, limit: 1 });
           if (requestId !== state.requestId || state.destroyed) return;
           total = countRes.meta.total;
           state.total = total;
@@ -291,10 +291,10 @@ export function mountHome(root, ctx) {
         }
         const limit = Math.min(PAGE_SIZE, remaining);
         const offset = Math.max(0, total - loaded - PAGE_SIZE);
-        const res = await api.listDocuments({ ...filters, limit, offset });
+        const res = await store.listDocuments({ ...filters, limit, offset });
         page = { items: [...res.items].reverse(), total: res.meta.total };
       } else {
-        const res = await api.listDocuments({ ...filters, limit: PAGE_SIZE, offset: state.items.length });
+        const res = await store.listDocuments({ ...filters, limit: PAGE_SIZE, offset: state.items.length });
         page = { items: res.items, total: res.meta.total };
       }
 
