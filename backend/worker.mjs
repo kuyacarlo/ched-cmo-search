@@ -55,6 +55,20 @@ function safeInlineDisposition(filename) {
 function parsePdfRoute(pathname) {
   if (pathname !== '/cmo' && !pathname.startsWith('/cmo/')) return null;
   const parts = pathname.slice('/cmo/'.length).split('/');
+  if (parts.length === 1 && parts[0]) {
+    let id;
+    try {
+      id = decodeURIComponent(parts[0]);
+    } catch {
+      return { error: 400, message: 'Invalid CMO path.' };
+    }
+    if (!id || id === '.' || id === '..' || id.includes('/') || id.includes('\\') || id.includes('\0')) {
+      return { error: 400, message: 'Invalid CMO path.' };
+    }
+    if (!id.toLowerCase().endsWith('.pdf')) {
+      return { redirect: `/memorandum-orders?id=${encodeURIComponent(id)}` };
+    }
+  }
   if (parts.length !== 2) return { error: 404, message: 'PDF not found.' };
 
   let year;
@@ -87,9 +101,17 @@ function parsePdfRoute(pathname) {
 async function serveCmoPdf(request, env, url) {
   const route = parsePdfRoute(url.pathname);
   if (!route) return null;
-  if (route.error) return plainText(route.error, route.message);
-
   const method = request.method || 'GET';
+  if (route.redirect) {
+    if (method !== 'GET' && method !== 'HEAD') {
+      return plainText(405, 'Method not allowed.\n', {
+        allow: 'GET, HEAD, OPTIONS',
+        'access-control-allow-origin': '*',
+      });
+    }
+    return Response.redirect(new URL(route.redirect, url).toString(), 302);
+  }
+  if (route.error) return plainText(route.error, route.message);
   if (method === 'OPTIONS') {
     return new Response(null, {
       status: 204,

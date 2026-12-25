@@ -186,6 +186,14 @@ url = "${escapeHtml(serverUrl)}"</pre>
           <div class="status-callout-body">
             <p><strong>MCP endpoint responded.</strong> The server is reachable at <code>${escapeHtml(serverUrl)}</code> (HTTP ${escapeHtml(String(probe.status))}).</p>
           </div>`;
+      } else if (!probe.reachable) {
+        badgeEl.textContent = 'Status unknown';
+        badgeEl.classList.add('status-pill-warn');
+        statusEl.className = 'status-callout status-callout-warn';
+        statusEl.innerHTML = `<span class="status-callout-icon">${icon('info')}</span>
+          <div class="status-callout-body">
+            <p><strong>Could not reach the MCP endpoint.</strong> ${escapeHtml(probe.detail)} The JSON API is at <a href="/api/v1" target="_blank" rel="noopener noreferrer" class="text-link-strong">/api/v1</a> and documented on the <a href="/public-api" class="text-link-strong">API page</a>.</p>
+          </div>`;
       } else {
         badgeEl.textContent = 'Not yet enabled';
         badgeEl.classList.add('status-pill-warn');
