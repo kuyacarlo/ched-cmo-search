@@ -12,9 +12,9 @@ import {
   parseSearchParams,
 } from './cmo.mjs';
 import { ODP_PREFIX } from './odp.mjs';
+import { MCP_PATH, NOTICE_CMO, createMcpHandler, pdfPathFor } from './mcp.mjs';
 
-export const NOTICE_CMO =
-  'CHED Memorandum Orders are official CHED issuances. This independent search service is not affiliated with CHED; OCR/Markdown text and relevance scores may contain errors. Verify consequential claims against the source_url included with each result.';
+export { NOTICE_CMO, pdfPathFor };
 
 const textEncoder = new TextEncoder();
 
@@ -66,17 +66,6 @@ function errorBody(error, odp) {
   return odp ? { success: false, error: body.error } : body;
 }
 
-export function pdfPathFor(sourceUrl, year) {
-  try {
-    const segment = new URL(sourceUrl).pathname.split('/').pop() || '';
-    const filename = decodeURIComponent(segment);
-    if (!filename.toLowerCase().endsWith('.pdf')) return null;
-    return `/cmo/${year}/${encodeURIComponent(filename)}`;
-  } catch {
-    return null;
-  }
-}
-
 function documentSummary(row) {
   return {
     id: row.id,
@@ -106,6 +95,7 @@ function buildDiscovery(info, odp) {
       pdf: '/cmo/{year}/{filename}.pdf',
       fulltext: '/api/fulltext/cmo/{id}',
       bettergov: '/api/v1/odp',
+      mcp: MCP_PATH,
     },
     datasets: ['cmo'],
     dataset_details: {
@@ -138,6 +128,7 @@ function buildDiscovery(info, odp) {
 
 export function createApiApp({ corpus, odp, log = () => {} }) {
   if (!corpus || !odp) throw new TypeError('createApiApp requires corpus and odp clients.');
+  const handleMcp = createMcpHandler({ corpus, log });
 
   return async function handleRequest(request) {
     let url;
@@ -154,6 +145,8 @@ export function createApiApp({ corpus, odp, log = () => {} }) {
     const isApi = pathname === '/api' || pathname.startsWith('/api/');
     const isOdpPath = pathname === ODP_PREFIX || pathname.startsWith(`${ODP_PREFIX}/`);
     const method = request.method || 'GET';
+
+    if (pathname === MCP_PATH) return handleMcp(request);
 
     if (method === 'OPTIONS') {
       const headers = baseHeaders();
