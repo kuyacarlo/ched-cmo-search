@@ -1,4 +1,5 @@
 node_modules/
+downloads/
 dist/
 public/data/cmo.json
 backend/data/

@@ -20,7 +20,7 @@ export function mountCategories(root, ctx) {
       <div class="hero-grid hero-grid-end">
         <div class="hero-copy">
           <h1 class="display">CHED policy categories</h1>
-          <p class="lede">Every CHED Memorandum Order${range ? ` from ${escapeHtml(String(discovery.years.min))} to ${escapeHtml(String(discovery.years.max))}` : ''} is classified into ${escapeHtml(String(categories.length))} policy areas. Open any category to see matching orders, OCR text, and PDFs.</p>
+          <p class="lede">CHED issuances${range ? ` from ${escapeHtml(String(discovery.years.min))} to ${escapeHtml(String(discovery.years.max))}` : ''} are classified into ${escapeHtml(String(categories.length))} policy areas. Open any category to see matching orders, OCR text, and PDFs.</p>
         </div>
         <div class="hero-stats">
           <div class="stat-card stat-card-2">

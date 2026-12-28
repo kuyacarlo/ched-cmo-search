@@ -28,6 +28,8 @@ Usage
     python3 scripts/ocr-corpus.py --limit 5       # smoke test on 5 PDFs
     python3 scripts/ocr-corpus.py --year 2005 --max-pages 0 --force \\
         --files-from redo.txt --jobs 4            # bounded full re-OCR of 2005
+    python3 scripts/ocr-corpus.py --source-manifest data/corpus-source-manifest.json \\
+        --year 1994 --max-pages 0 --jobs 4        # ingest new records on a worker node
 
 Flags that keep a run bounded: --year, --files-from, --limit, --jobs. --force
 re-OCRs PDFs whose .txt already exists (default behaviour skips them). The
@@ -38,6 +40,7 @@ facts already recorded for other PDFs.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -75,6 +78,35 @@ def load_fetch_report(include_skipped: bool = False, path: Path | None = None):
     with open(report_path, encoding="utf-8") as f:
         entries = [json.loads(line) for line in f if line.strip()]
     return [e for e in entries if e.get("status") in wanted]
+
+
+def load_source_manifest(path: Path) -> list[dict]:
+    """Convert downloaded manifest entries to the OCR worker's input shape."""
+    entries = json.loads(path.read_text(encoding="utf-8"))
+    out = []
+    for source in entries:
+        if source.get("status") != "downloaded":
+            continue
+        local_path = Path(source.get("file_path") or "")
+        if not local_path.is_absolute():
+            local_path = REPO_ROOT / local_path
+        source_type = source.get("source_type")
+        number = source.get("cmo_no") if source_type == "national_cmo" else source.get("order_no")
+        label = "CMO" if source_type == "national_cmo" else "CO"
+        ref_number = str(number).upper() if number else ""
+        if re.fullmatch(r"\d[A-Z]", ref_number):
+            ref_number = f"0{ref_number}"
+        elif ref_number.isdigit():
+            ref_number = ref_number.zfill(2)
+        reference = f"{label} No. {ref_number}, Series of {source['series_year']}" if ref_number else ""
+        out.append({
+            "year": int(source["series_year"]),
+            "filename": local_path.name,
+            "url": source.get("final_url") or source.get("source_url"),
+            "cmo_reference": reference,
+            "status": "ok",
+        })
+    return out
 
 
 def pdf_page_count(pdf_path: Path) -> int:
@@ -284,6 +316,10 @@ def main() -> int:
         help="fetch report to read entries from (default: _fetch-report.jsonl)",
     )
     ap.add_argument(
+        "--source-manifest", type=Path, default=None,
+        help="manifest of newly downloaded PDFs; entries with status=downloaded are OCR'd",
+    )
+    ap.add_argument(
         "--include-skipped", action="store_true",
         help="also process fetch entries with status 'skipped' (PDF already on disk)",
     )
@@ -292,7 +328,11 @@ def main() -> int:
     if not Path(TESSERACT_CMD).exists() and not shutil.which(TESSERACT_CMD):
         sys.exit(f"tesseract not found at {TESSERACT_CMD}")
 
-    entries = load_fetch_report(args.include_skipped, args.fetch_report)
+    entries = (
+        load_source_manifest(args.source_manifest)
+        if args.source_manifest
+        else load_fetch_report(args.include_skipped, args.fetch_report)
+    )
     if args.year:
         years = set(args.year)
         entries = [e for e in entries if e.get("year") in years]

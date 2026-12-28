@@ -299,6 +299,10 @@ def load_index() -> dict[tuple[str, str], dict]:
                 base = base[:-4]
             if base:
                 index[(str(row.get("year") or ""), base)] = row
+            local_pdf = str(row.get("local_pdf") or "")
+            local_base = Path(local_pdf).stem if local_pdf else ""
+            if local_base:
+                index[(str(row.get("year") or ""), local_base)] = row
     return index
 
 
@@ -324,6 +328,10 @@ def load_text_layer_map() -> dict[str, str]:
 
 def clean_ref(meta: dict, stem: str, year: str) -> str:
     ref = (meta.get("cmo_reference") or "").replace("“", "").replace("”", "").strip()
+    co = re.match(r"^CO\s*(?:No\.?)?\s*([0-9]{1,3}[A-Za-z]?)", ref, re.I)
+    if co:
+        number = re.sub(r"^(\d)([A-Z])$", r"0\1\2", co.group(1).upper())
+        return f"CO No. {number.zfill(2) if number.isdigit() else number}, Series of {year}"
     m = re.search(r"\bCMO\b[^0-9]{0,10}(\d{1,3}|[A-Z])\b", ref, re.I)
     num = m.group(1) if m else None
     if not num:
@@ -341,7 +349,7 @@ def derive_subject(meta: dict, ocr_subject: str) -> str:
     ref = (meta.get("cmo_reference") or "").strip()
     if title:
         t = re.sub(
-            r"^CMO\s*(?:No\.?)?\s*[0-9A-Za-z]+\s*,?\s*(?:s\.?|series\s+of)\s*\d{4}\s*[,:;\-–—]*\s*",
+            r"^(?:CMO|CO)\s*(?:No\.?)?\s*[0-9A-Za-z]+\s*,?\s*(?:s\.?|series\s+of)\s*\d{4}\s*[,:;\-–—]*\s*",
             "",
             title,
             flags=re.I,

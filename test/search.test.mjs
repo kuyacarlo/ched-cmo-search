@@ -25,7 +25,7 @@ const records = raw
 // --- sanity ---
 assert.ok(records.length > 900, `expected ~969 records, got ${records.length}`);
 const [lo, hi] = yearRange(records);
-assert.equal(lo, 2000);
+assert.equal(lo, 1994);
 assert.equal(hi, 2026);
 for (const r of records) {
   assert.ok(r.title && r.url, `record missing title/url: ${JSON.stringify(r)}`);
@@ -233,7 +233,7 @@ assert.deepEqual(facets(records, { cats: null }).cats, facets(records, {}).cats)
 
 // --- search() edge filters ---
 assert.equal(search(records, { minYear: 2027 }).length, 0);
-assert.equal(search(records, { maxYear: 1999 }).length, 0);
+assert.equal(search(records, { maxYear: 1993 }).length, 0);
 assert.equal(search(records, { minYear: 2020, maxYear: 2010 }).length, 0, 'inverted range → empty');
 assert.equal(search(records, { cats: new Set(['nonexistent_cat']) }).length, 0);
 assert.equal(search(records, { q: 'scholarship', cats: new Set() }).length, search(records, { q: 'scholarship' }).length);

@@ -30,7 +30,7 @@ assert.match(buildOut, /cmo\.json: \d+ records, years \d+–\d+/);
 // --- integrity of the committed cmo.json (what the browser fetches) ---
 const records = JSON.parse(readFileSync(outPath, 'utf8'));
 assert.ok(Array.isArray(records), 'cmo.json must be a JSON array');
-assert.ok(records.length >= 900, `expected ~969 records, got ${records.length}`);
+assert.ok(records.length >= 1200, `expected at least 1,200 records, got ${records.length}`);
 
 const REQUIRED = ['y', 'no', 'ref', 'title', 'cat', 'url', 'pdf', 'hay'];
 for (const r of records) {
@@ -38,7 +38,7 @@ for (const r of records) {
     assert.ok(r[k] !== undefined && r[k] !== null && r[k] !== '', `record missing ${k}: ${JSON.stringify(r).slice(0, 120)}`);
   }
   assert.ok(Number.isInteger(r.y), `year not int: ${r.y}`);
-  assert.ok(r.y >= 2000 && r.y <= 2026, `year out of range: ${r.y}`);
+  assert.ok(r.y >= 1994 && r.y <= 2026, `year out of range: ${r.y}`);
   assert.ok(/^https?:\/\//.test(r.url), `bad url scheme: ${r.url}`);
   assert.ok(r.pdf.startsWith(`/cmo/${r.y}/`), `bad mirror pdf path: ${r.pdf}`);
   assert.ok(r.pdf.endsWith('.pdf'), `mirror pdf path must end .pdf: ${r.pdf}`);
@@ -46,7 +46,7 @@ for (const r of records) {
   assert.ok(r.hay.includes(String(r.y)), 'hay must contain year');
 }
 const [lo, hi] = yearRange(records.map((r) => ({ y: r.y })));
-assert.equal(lo, 2000);
+assert.equal(lo, 1994);
 assert.equal(hi, 2026);
 
 // --- browser-equivalent smoke test: same calls src/main.js makes ---

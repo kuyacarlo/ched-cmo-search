@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-Kurso Index is a free, independent, public-domain archive and search interface for Philippine CHED Memorandum Orders (2000–2026) and extracted PSG program curricula. Users can locate issuances by CMO number, title, topic, category, or series year; search inside full OCR-extracted text; read Markdown or mirrored PDF copies side by side; copy citations; inspect course tables by term; and submit password-gated shared corrections against source documents.
+Kurso Index is a free, independent, public-domain archive and search interface for Philippine CHED Memorandum Orders and Commission Orders (1994–2026), plus extracted PSG program curricula. Users can locate issuances by order number, title, topic, category, or series year; search inside full OCR-extracted text; read Markdown or mirrored PDF copies side by side; copy citations; inspect course tables by term; and submit password-gated shared corrections against source documents.
 
 ## Positioning
 
@@ -29,7 +29,7 @@ A legal-reference-style civic policy archive (inspired by JURIS.ph ergonomics) b
 
 - **Stack:** Vanilla JS + Vite frontend (`src/`), Node.js 22 (`node:http` + `node:sqlite` FTS5) locally, Cloudflare Workers + D1 + R2 + Static Assets in production (`https://kurso.kuyacarlo.dev`).
 - **Same-origin API & media:** `/api/v1/*`, `/api/fulltext/cmo/{id}`, `/cmo/<year>/<filename>.pdf` (R2 mirror with official `source_url` fallback), `/mcp`, and `/api/docs` (static Scalar API Reference over `/openapi.json`).
-- **Indexed CMO corpus:** 969 records spanning series years 2000–2026 across 6 policy categories (`administrative_governance`, `curriculum_program`, `curriculum_college`, `scholarship_student_services`, `faculty_development`, `research_journals`). Earlier 1994–1999 Commission Order PDFs in local `downloads/` are not part of the indexed catalog.
+- **Metadata catalog:** 1,247 records spanning series years 1994–2026, including 40 Commission Orders, across 6 policy categories (`administrative_governance`, `curriculum_program`, `curriculum_college`, `scholarship_student_services`, `faculty_development`, `research_journals`). The 278 added records still need OCR Markdown and a rebuilt SQLite/D1 search index before the expanded catalog is live.
 - **Unresolved source gap:** CMO No. 25, Series of 2026 has no confirmed source link in checked CHED/CPU indexes; do not fabricate or imply it exists.
 - **Program curricula:** 10 extracted Kolehiyo programs, 579 course rows, and one tracked placeholder covering 2015–2026 sources (not a complete historical catalog).
 - **Shared corrections:** Password-gated D1 overlays separate from extracted source files and source PDFs; exported as JSON for review.
@@ -44,7 +44,7 @@ A legal-reference-style civic policy archive (inspired by JURIS.ph ergonomics) b
 
 ## Evidence on Hand
 
-- `data/cmo_index.jsonl`, `data/cmo_index.csv`, `data/manifest.json` — vendored 969-record CMO metadata index.
+- `data/cmo_index.jsonl`, `data/cmo_index.csv`, `data/manifest.json`, `data/corpus-source-manifest.json` — vendored 1,247-record metadata index and missing-source provenance manifest.
 - `public/curricula/index.json` and `public/curricula/programs/*.json` — Kolehiyo reviewed curriculum snapshot.
 - `public/exports/kolehiyo-all-data.xlsx` and `public/exports/kolehiyo-audit.html` — downloadable editable workbook and standalone audit workbook.
 - `mockups/stitch/` — reference HTML mockups and `design-system.json` visual specification.
