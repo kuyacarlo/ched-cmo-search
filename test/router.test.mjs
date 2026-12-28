@@ -51,7 +51,7 @@ assert.equal(navItemFor('home').label, 'Memorandum Orders');
 assert.equal(navItemFor('orders').label, 'Memorandum Orders');
 assert.equal(navItemFor('years').href, '/year-index');
 assert.equal(navItemFor('not-found'), null);
-assert.equal(NAV_ITEMS.length, 6);
-assert.deepEqual(Object.keys(ROUTES), ['home', 'orders', 'categories', 'years', 'fulltext', 'api', 'mcp']);
+assert.equal(NAV_ITEMS.length, 7);
+assert.deepEqual(Object.keys(ROUTES), ['home', 'orders', 'categories', 'years', 'fulltext', 'curricula', 'api', 'mcp']);
 
 console.log('router.test.mjs: all assertions passed');

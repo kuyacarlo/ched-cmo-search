@@ -153,18 +153,25 @@ export function createApiApp({ corpus, odp, curriculumEdits = {}, log = () => {}
 
     if (pathname === MCP_PATH) return handleMcp(request);
 
+    const isCurriculumEditsPath =
+      pathname === '/api/v1/curricula/edits' || pathname.startsWith('/api/v1/curricula/edits/');
+
     if (method === 'OPTIONS') {
       const headers = baseHeaders();
-      headers.set('access-control-allow-methods', 'GET, HEAD, POST, DELETE, OPTIONS');
-      headers.set('access-control-allow-headers', 'Content-Type, Authorization');
+      headers.set(
+        'access-control-allow-methods',
+        isCurriculumEditsPath ? 'GET, HEAD, POST, DELETE, OPTIONS' : 'GET, HEAD, OPTIONS',
+      );
+      headers.set(
+        'access-control-allow-headers',
+        isCurriculumEditsPath ? 'Content-Type, Authorization' : 'Content-Type',
+      );
       headers.set('access-control-max-age', '86400');
       headers.set('cache-control', 'no-store');
       headers.set('content-length', '0');
       return new Response(null, { status: 204, headers });
     }
 
-    const isCurriculumEditsPath =
-      pathname === '/api/v1/curricula/edits' || pathname.startsWith('/api/v1/curricula/edits/');
     if (isCurriculumEditsPath) {
       try {
         const result = await handleCurriculumEdits(request, pathname);
