@@ -1,6 +1,6 @@
 // Shared view helpers: category/year sanitizing and chip rendering.
 import { CATEGORY_META, categoryLabel, formatNumber, orderCategories } from '../catalog.js';
-import { escapeHtml } from '../ui.js';
+import { escapeHtml, icon } from '../ui.js';
 
 export function resolveCategories(discovery) {
   const slugs = discovery?.categories?.length
@@ -41,17 +41,14 @@ export function featuredYears(years, count = 7) {
   return list;
 }
 
-export function categoryChipHtml(slug, { active = false, pill = false, showCount = true, count = null } = {}) {
+export function categoryChipHtml(slug, { active = false, showCount = true, count = null } = {}) {
   const countText = count !== null && count !== undefined ? ` (${formatNumber(count)})` : showCount ? ' (…)' : '';
-  const cls = pill
-    ? `chip chip-pill${active ? ' active' : ''}`
-    : `chip chip-rounded${active ? ' active' : ''}`;
-  return `<button type="button" class="${cls}" data-category="${escapeHtml(slug)}" aria-pressed="${active}">${escapeHtml(categoryLabel(slug))}<span class="chip-count">${countText}</span></button>`;
+  return `<button type="button" class="chip chip-pill${active ? ' active' : ''}" data-category="${escapeHtml(slug)}" aria-pressed="${active}">${escapeHtml(categoryLabel(slug))}<span class="chip-count">${countText}</span></button>`;
 }
 
 export function yearChipHtml(year, { active = false, count = null } = {}) {
   const countText = count !== null && count !== undefined ? ` (${formatNumber(count)})` : '';
-  return `<button type="button" class="chip chip-rounded year-chip${active ? ' active' : ''}" data-year="${escapeHtml(year)}" aria-pressed="${active}">${escapeHtml(year)}${countText}</button>`;
+  return `<button type="button" class="chip chip-pill year-chip${active ? ' active' : ''}" data-year="${escapeHtml(year)}" aria-pressed="${active}">${escapeHtml(year)}${countText}</button>`;
 }
 
 export function syncChipStates(container, attr, activeValue) {
@@ -60,4 +57,90 @@ export function syncChipStates(container, attr, activeValue) {
     chip.classList.toggle('active', isActive);
     chip.setAttribute('aria-pressed', String(isActive));
   }
+}
+
+// Custom dropdown replacing native <select>: a two-line pill button
+// (field label + current value) opening a positioned option list.
+export function menuSelectHtml({ id, label, options, value = '', ariaLabel }) {
+  const current = options.find((o) => o.value === value) || options[0];
+  return `<div class="menu-select" data-menu-select="${escapeHtml(id)}">
+    <button type="button" class="menu-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${escapeHtml(ariaLabel || `${label}: ${current.label}`)}">
+      <span class="menu-select-label">${escapeHtml(label)}</span>
+      <span class="menu-select-value">${escapeHtml(current.label)}</span>
+      ${icon('expand_more', 'menu-select-chevron')}
+    </button>
+    <div class="menu-select-panel" role="listbox" aria-label="${escapeHtml(label)}" hidden>
+      ${options
+        .map(
+          (o) =>
+            `<button type="button" role="option" class="menu-select-option" data-value="${escapeHtml(o.value)}" aria-selected="${o.value === current.value}">${escapeHtml(o.label)}</button>`,
+        )
+        .join('')}
+    </div>
+  </div>`;
+}
+
+export function mountMenuSelect(wrap, { onPick } = {}) {
+  const btn = wrap.querySelector('.menu-select-btn');
+  const panel = wrap.querySelector('.menu-select-panel');
+  const valueEl = wrap.querySelector('.menu-select-value');
+  const fieldLabel = btn.querySelector('.menu-select-label').textContent;
+  const options = [...panel.querySelectorAll('[role="option"]')];
+
+  let open = false;
+  const onDocClick = (event) => {
+    if (open && !wrap.contains(event.target)) setOpen(false);
+  };
+  const onDocKey = (event) => {
+    if (event.key === 'Escape' && open) {
+      setOpen(false);
+      btn.focus();
+    }
+  };
+
+  function setOpen(next) {
+    open = next;
+    panel.hidden = !next;
+    btn.setAttribute('aria-expanded', String(next));
+    btn.classList.toggle('is-open', next);
+    if (next) {
+      const selected = panel.querySelector('[aria-selected="true"]') || options[0];
+      selected?.focus();
+    }
+  }
+
+  function setValue(value) {
+    const opt = options.find((o) => o.dataset.value === value);
+    if (!opt) return;
+    valueEl.textContent = opt.textContent;
+    btn.setAttribute('aria-label', `${fieldLabel}: ${opt.textContent}`);
+    for (const o of options) o.setAttribute('aria-selected', String(o === opt));
+  }
+
+  btn.addEventListener('click', () => setOpen(!open));
+  panel.addEventListener('click', (event) => {
+    const opt = event.target.closest('[role="option"]');
+    if (!opt) return;
+    setValue(opt.dataset.value);
+    setOpen(false);
+    btn.focus();
+    onPick?.(opt.dataset.value);
+  });
+  panel.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const idx = options.indexOf(document.activeElement);
+    const delta = event.key === 'ArrowDown' ? 1 : -1;
+    options[(idx + delta + options.length) % options.length]?.focus();
+  });
+  document.addEventListener('click', onDocClick);
+  document.addEventListener('keydown', onDocKey);
+
+  return {
+    setValue,
+    destroy() {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onDocKey);
+    },
+  };
 }

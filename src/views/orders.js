@@ -355,7 +355,7 @@ export function mountOrders(root, ctx) {
         </div>
         <div class="filter-chips-row">
           <span class="filter-label">Year</span>
-          <button type="button" class="chip chip-rounded${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
+          <button type="button" class="chip chip-pill${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
           <div class="chips" data-year-chips>
             ${yearButtons.map((y) => yearChipHtml(y, { active: String(y) === state.year })).join('')}
           </div>
@@ -365,7 +365,6 @@ export function mountOrders(root, ctx) {
             ${categories
               .map((slug) =>
                 categoryChipHtml(slug, {
-                  pill: true,
                   active: slug === state.category,
                   count: store.peekCategoryCount(slug),
                 }),

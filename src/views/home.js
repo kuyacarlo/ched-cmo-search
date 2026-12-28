@@ -12,6 +12,8 @@ import { emptyBlock, errorBlock, errorMessage, escapeHtml, icon, loadingBlock } 
 import {
   categoryChipHtml,
   featuredYears,
+  menuSelectHtml,
+  mountMenuSelect,
   resolveCategories,
   sanitizeCategory,
   sanitizeYear,
@@ -90,22 +92,28 @@ export function mountHome(root, ctx) {
           </div>
           <p class="form-error" data-search-error role="alert" hidden></p>
           <div class="home-controls">
-            <label class="field">
-              <span class="field-label">Browse</span>
-              <select id="home-browse-select" class="input-control">
-                <option value="orders">Memorandum Orders</option>
-                <option value="curricula">Program Curriculums</option>
-                <option value="categories">Categories</option>
-                <option value="years">Year Index</option>
-              </select>
-            </label>
-            <label class="field">
-              <span class="field-label">Year</span>
-              <select id="home-year-select" class="input-control">
-                <option value="">Any year</option>
-                ${allYears.map((y) => `<option value="${y}">${y}</option>`).join('')}
-              </select>
-            </label>
+            ${menuSelectHtml({
+              id: 'browse',
+              label: 'Browse',
+              ariaLabel: 'Browse resource type',
+              value: 'orders',
+              options: [
+                { value: 'orders', label: 'Memorandum Orders' },
+                { value: 'curricula', label: 'Program Curriculums' },
+                { value: 'categories', label: 'Categories' },
+                { value: 'years', label: 'Year Index' },
+              ],
+            })}
+            ${menuSelectHtml({
+              id: 'year',
+              label: 'Year',
+              ariaLabel: 'Filter by year',
+              value: state.year,
+              options: [
+                { value: '', label: 'Any year' },
+                ...allYears.map((y) => ({ value: String(y), label: String(y) })),
+              ],
+            })}
           </div>
           <p class="helper">Try “teacher education”, “scholarship”, “Curriculum program”, or “CMO No. 46, Series of 2012”.</p>
         </form>
@@ -125,14 +133,15 @@ export function mountHome(root, ctx) {
           <a href="/memorandum-orders" class="seg active" aria-current="page">Memorandum Orders</a>
           <a href="/curricula" class="seg">Program Curriculums</a>
         </div>
-        <label class="sort-chip">
-          <span>Sort:</span>
-          <select id="home-sort">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-          </select>
-          ${icon('expand_more', 'select-chevron')}
-        </label>
+        ${menuSelectHtml({
+          id: 'sort',
+          label: 'Sort',
+          value: state.sort,
+          options: [
+            { value: 'newest', label: 'Newest first' },
+            { value: 'oldest', label: 'Oldest first' },
+          ],
+        })}
       </div>
 
       <div class="filter-panel">
@@ -145,7 +154,7 @@ export function mountHome(root, ctx) {
         <div class="filter-row filter-row-divider">
           <span class="filter-label">Category</span>
           <div class="chips" data-cat-chips>
-            ${categories.map((slug) => categoryChipHtml(slug, { pill: true, active: slug === state.category, count: store.peekCategoryCount(slug) })).join('')}
+            ${categories.map((slug) => categoryChipHtml(slug, { active: slug === state.category, count: store.peekCategoryCount(slug) })).join('')}
           </div>
         </div>
       </div>
@@ -172,21 +181,38 @@ export function mountHome(root, ctx) {
   const loadMoreBtn = root.querySelector('[data-load-more]');
   const yearChipsEl = root.querySelector('[data-year-chips]');
   const catChipsEl = root.querySelector('[data-cat-chips]');
-  const sortSelect = root.querySelector('#home-sort');
   const searchForm = root.querySelector('.home-search-form');
   const searchInput = root.querySelector('#home-search-input');
   const searchError = root.querySelector('[data-search-error]');
-  const browseSelect = root.querySelector('#home-browse-select');
-  const yearSelect = root.querySelector('#home-year-select');
   const liveStatus = root.querySelector('[data-live-status]');
+
+  const browseMenu = mountMenuSelect(root.querySelector('[data-menu-select="browse"]'), {
+    onPick: (target) => {
+      if (target === 'curricula') ctx.navigate(routeHref('curricula'));
+      else if (target === 'categories') ctx.navigate(routeHref('categories'));
+      else if (target === 'years') ctx.navigate(routeHref('years'));
+      else ctx.navigate(routeHref('orders'));
+    },
+  });
+  const yearMenu = mountMenuSelect(root.querySelector('[data-menu-select="year"]'), {
+    onPick: (value) => {
+      state.year = value;
+      applyFilterChange();
+    },
+  });
+  const sortMenu = mountMenuSelect(root.querySelector('[data-menu-select="sort"]'), {
+    onPick: (value) => {
+      state.sort = value === 'oldest' ? 'oldest' : 'newest';
+      syncUrl();
+      loadPage({ reset: true });
+    },
+  });
+  const menus = [browseMenu, yearMenu, sortMenu];
 
   const autoload = observeAutoload(loadMoreBtn, {
     canLoad: () => !state.destroyed && !state.loading && !state.error && state.total !== null && state.items.length < state.total,
     onLoad: () => loadPage(),
   });
-
-  sortSelect.value = state.sort;
-  if (state.year) yearSelect.value = state.year;
 
   function syncUrl() {
     const href = routeHref('home', {
@@ -344,7 +370,7 @@ export function mountHome(root, ctx) {
     if (!chip) return;
     const value = chip.dataset.year;
     state.year = state.year === value ? '' : value;
-    yearSelect.value = state.year || '';
+    yearMenu.setValue(state.year);
     applyFilterChange();
   });
 
@@ -359,14 +385,8 @@ export function mountHome(root, ctx) {
   clearBtn.addEventListener('click', () => {
     state.year = '';
     state.category = '';
-    yearSelect.value = '';
+    yearMenu.setValue('');
     applyFilterChange();
-  });
-
-  sortSelect.addEventListener('change', () => {
-    state.sort = sortSelect.value === 'oldest' ? 'oldest' : 'newest';
-    syncUrl();
-    loadPage({ reset: true });
   });
 
   loadMoreBtn.addEventListener('click', () => {
@@ -381,7 +401,7 @@ export function mountHome(root, ctx) {
     if (event.target.closest('[data-clear-empty]')) {
       state.year = '';
       state.category = '';
-      yearSelect.value = '';
+      yearMenu.setValue('');
       applyFilterChange();
       return;
     }
@@ -393,7 +413,7 @@ export function mountHome(root, ctx) {
   searchForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const q = searchInput.value.trim();
-    const year = yearSelect.value;
+    const year = state.year;
     searchError.hidden = true;
     if (q) {
       if (q.length < 2) {
@@ -408,14 +428,6 @@ export function mountHome(root, ctx) {
     }
   });
 
-  browseSelect.addEventListener('change', () => {
-    const target = browseSelect.value;
-    if (target === 'curricula') ctx.navigate(routeHref('curricula'));
-    else if (target === 'categories') ctx.navigate(routeHref('categories'));
-    else if (target === 'years') ctx.navigate(routeHref('years'));
-    else ctx.navigate(routeHref('orders'));
-  });
-
   updateToolbar();
   if (state.year || state.category) clearBtn.hidden = false;
   syncUrl();
@@ -424,5 +436,6 @@ export function mountHome(root, ctx) {
   return () => {
     state.destroyed = true;
     autoload.stop();
+    for (const menu of menus) menu.destroy();
   };
 }
