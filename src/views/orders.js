@@ -49,17 +49,29 @@ function formatDiffValue(value, maxLen = 120) {
   return `${text.slice(0, maxLen - 1)}…`;
 }
 
+function formatCharCount(value) {
+  const len = normalizeNewlines(value ?? '').length;
+  return `${formatNumber(len)} ${len === 1 ? 'char' : 'chars'}`;
+}
+
 function buildEditDiffHtml(canonicalDoc, savedEdit) {
   if (!savedEdit) return '';
   const changes = savedEdit.changes || {};
   const rows = [];
   for (const field of EDITABLE_FIELDS) {
     if (!Object.prototype.hasOwnProperty.call(changes, field.key)) continue;
-    rows.push({
-      label: field.label,
-      oldText: formatDiffValue(canonicalDoc?.[field.prop]),
-      newText: formatDiffValue(changes[field.key]),
-    });
+    if (field.key === 'markdown') {
+      rows.push({
+        label: field.label,
+        summary: `Markdown — ${formatCharCount(canonicalDoc?.[field.prop])} → ${formatCharCount(changes[field.key])}`,
+      });
+    } else {
+      rows.push({
+        label: field.label,
+        oldText: formatDiffValue(canonicalDoc?.[field.prop]),
+        newText: formatDiffValue(changes[field.key]),
+      });
+    }
   }
   const summaryLabel = rows.length
     ? `What changed (${rows.length} ${rows.length === 1 ? 'field' : 'fields'})`
@@ -73,8 +85,13 @@ function buildEditDiffHtml(canonicalDoc, savedEdit) {
     : '';
   const bodyHtml = rows.length
     ? `<dl class="document-edit-diff-list">${rows
-        .map(
-          (row) => `<div class="document-edit-diff-row">
+        .map((row) =>
+          row.summary
+            ? `<div class="document-edit-diff-row">
+            <dt>${escapeHtml(row.label)}</dt>
+            <dd><span class="diff-new">${escapeHtml(row.summary)}</span></dd>
+          </div>`
+            : `<div class="document-edit-diff-row">
             <dt>${escapeHtml(row.label)}</dt>
             <dd><span class="diff-old">${escapeHtml(row.oldText)}</span><span class="diff-arrow" aria-hidden="true">→</span><span class="diff-new">${escapeHtml(row.newText)}</span></dd>
           </div>`,
@@ -615,16 +632,27 @@ export function mountOrders(root, ctx) {
     const editor = readerEl.querySelector('[data-document-editor]');
     const editForm = readerEl.querySelector('[data-document-edit-form]');
     const submitBtn = editor?.querySelector('[data-submit-document-edit]');
+    const deleteBtn = readerEl.querySelector('[data-delete-document-edit]');
     const messageEl = editor?.querySelector('[data-document-edit-message]');
     const openEditor = readerEl.querySelector('[data-open-document-editor]');
     let baselineDoc = doc;
     let hydrateSeq = 0;
+    let hydrateState = 'idle'; // 'idle' | 'loading' | 'blocked'
 
-    function setFormMessage(text, tone = 'error') {
+    function setFormMessage(text, tone = 'error', { retry = null } = {}) {
       if (!messageEl) return;
       messageEl.textContent = text;
       if (text) messageEl.dataset.tone = tone;
       else delete messageEl.dataset.tone;
+      if (retry && text) {
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-outline btn-xs';
+        retryBtn.dataset.retryDocumentEdit = '';
+        retryBtn.textContent = 'Retry';
+        retryBtn.addEventListener('click', retry);
+        messageEl.append(' ', retryBtn);
+      }
     }
 
     function prefillEditor(targetDoc, reason = '') {
@@ -638,42 +666,68 @@ export function mountOrders(root, ctx) {
       editForm.elements.reason.value = reason;
     }
 
+    async function hydrateEditor() {
+      const req = ++hydrateSeq;
+      if (!state.documentEdits.has(doc.id)) {
+        hydrateState = 'idle';
+        baselineDoc = canonicalDoc;
+        prefillEditor(baselineDoc, '');
+        if (submitBtn) submitBtn.disabled = false;
+        setFormMessage('');
+        return;
+      }
+      hydrateState = 'loading';
+      prefillEditor(baselineDoc, state.documentEdits.get(doc.id)?.reason || '');
+      if (submitBtn) submitBtn.disabled = true;
+      setFormMessage('Loading saved correction…', 'info');
+      const result = await fetchFullDocumentEdit(doc.id);
+      if (req !== hydrateSeq || state.destroyed || state.selectedId !== doc.id || !editor.isConnected) return;
+      if (result.ok) {
+        state.documentEdits.set(doc.id, result.data);
+        state.hydratedDocumentEdits.add(doc.id);
+        hydrateState = 'idle';
+        baselineDoc = applyDocumentEdit(canonicalDoc);
+        prefillEditor(baselineDoc, result.data.reason || '');
+        if (submitBtn) submitBtn.disabled = false;
+        setFormMessage('');
+      } else if (result.status === 404) {
+        state.documentEdits.delete(doc.id);
+        state.hydratedDocumentEdits.delete(doc.id);
+        hydrateState = 'idle';
+        baselineDoc = canonicalDoc;
+        prefillEditor(canonicalDoc, '');
+        if (submitBtn) submitBtn.disabled = false;
+        readerEl.querySelector('[data-delete-document-edit]')?.remove();
+        readerEl.querySelector('.document-edit-badge')?.remove();
+        readerEl.querySelector('.document-edit-diff')?.remove();
+        renderList();
+        setFormMessage('Saved correction was not found on the server; showing the original record.', 'info');
+      } else {
+        hydrateState = 'blocked';
+        if (submitBtn) submitBtn.disabled = true;
+        setFormMessage(
+          `Could not load the saved correction (${result.message}). Saving is disabled to protect existing changes.`,
+          'error',
+          { retry: () => { void hydrateEditor(); } },
+        );
+      }
+    }
+
     openEditor?.addEventListener('click', async () => {
       if (!editor) return;
       editor.hidden = false;
       editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const req = ++hydrateSeq;
-      if (state.documentEdits.has(doc.id)) {
-        prefillEditor(baselineDoc, state.documentEdits.get(doc.id)?.reason || '');
-        if (submitBtn) submitBtn.disabled = true;
-        setFormMessage('Loading saved correction…', 'info');
-        const result = await fetchFullDocumentEdit(doc.id);
-        if (req !== hydrateSeq || state.destroyed || !editor.isConnected) return;
-        if (submitBtn) submitBtn.disabled = false;
-        if (result.ok) {
-          state.documentEdits.set(doc.id, result.data);
-          state.hydratedDocumentEdits.add(doc.id);
-          baselineDoc = applyDocumentEdit(canonicalDoc);
-          prefillEditor(baselineDoc, result.data.reason || '');
-          setFormMessage('');
-        } else if (result.status === 404) {
-          setFormMessage('Saved correction was not found on the server; showing current record values.', 'info');
-        } else {
-          setFormMessage('Could not load full saved correction; showing cached record values.', 'info');
-        }
-      } else {
-        baselineDoc = doc;
-        prefillEditor(baselineDoc, '');
-        setFormMessage('');
-      }
+      await hydrateEditor();
     });
     readerEl.querySelector('[data-close-document-editor]')?.addEventListener('click', () => {
       hydrateSeq += 1;
+      hydrateState = 'idle';
       if (submitBtn) submitBtn.disabled = false;
       if (editor) editor.hidden = true;
     });
     editForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (hydrateState !== 'idle' || submitBtn?.disabled) return;
       const displayedDiff = computeDocumentEditDiff(event.currentTarget, baselineDoc);
       if (displayedDiff.error) {
         setFormMessage(displayedDiff.error);
@@ -715,29 +769,47 @@ export function mountOrders(root, ctx) {
         if (!response.ok) throw new Error(payload.error?.message || `Save failed (${response.status}).`);
         state.documentEdits.set(doc.id, payload.data);
         state.hydratedDocumentEdits.add(doc.id);
-        await loadReader(doc.id);
+        if (state.destroyed) return;
+        if (state.selectedId === doc.id) {
+          await loadReader(doc.id);
+        } else {
+          renderList();
+        }
       } catch (error) {
+        if (state.destroyed || !editor?.isConnected) return;
         if (submitBtn) submitBtn.disabled = false;
         setFormMessage(error.message);
       }
     });
-    readerEl.querySelector('[data-delete-document-edit]')?.addEventListener('click', async () => {
+    deleteBtn?.addEventListener('click', async () => {
       const password = editForm?.elements.password?.value || '';
       if (!password) {
         setFormMessage('Enter the editor password to remove this correction.');
         return;
       }
+      deleteBtn.disabled = true;
+      setFormMessage('Removing correction…', 'info');
       try {
         const response = await fetch(`/api/v1/document-edits/${encodeURIComponent(doc.id)}`, {
           method: 'DELETE',
           headers: { authorization: `Bearer ${password}` },
         });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.error?.message || `Remove failed (${response.status}).`);
+        if (!response.ok && response.status !== 404) {
+          throw new Error(payload.error?.message || `Remove failed (${response.status}).`);
+        }
+        hydrateSeq += 1;
         state.documentEdits.delete(doc.id);
         state.hydratedDocumentEdits.delete(doc.id);
-        await loadReader(doc.id);
+        if (state.destroyed) return;
+        if (state.selectedId === doc.id) {
+          await loadReader(doc.id);
+        } else {
+          renderList();
+        }
       } catch (error) {
+        if (state.destroyed || !editor?.isConnected) return;
+        deleteBtn.disabled = false;
         setFormMessage(error.message);
       }
     });
@@ -764,14 +836,21 @@ export function mountOrders(root, ctx) {
         if (hydrated.ok) {
           state.documentEdits.set(id, hydrated.data);
           state.hydratedDocumentEdits.add(id);
+        } else if (hydrated.status === 404) {
+          state.documentEdits.delete(id);
+          state.hydratedDocumentEdits.delete(id);
+          renderList();
         }
       }
       const savedEdit = state.documentEdits.get(id) || null;
+      const hasMarkdownOverride = Boolean(
+        savedEdit?.changes && Object.prototype.hasOwnProperty.call(savedEdit.changes, 'markdown'),
+      );
       const currentDoc = applyDocumentEdit(canonicalDoc);
       const markdown = stripLeadingHeading(currentDoc.markdown);
       let bodyHtml = markdown.trim() ? renderMarkdown(markdown) : '';
       let fulltextError = null;
-      if (!bodyHtml) {
+      if (!bodyHtml && !hasMarkdownOverride) {
         try {
           const fulltext = await api.getFulltext(currentDoc);
           if (seq !== state.readerSeq || state.destroyed) return;
