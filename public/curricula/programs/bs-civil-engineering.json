@@ -1,0 +1,878 @@
+{
+  "slug": "bs-civil-engineering",
+  "name": "Bachelor of Science in Civil Engineering",
+  "abbreviation": "BSCE",
+  "discipline": "Engineering",
+  "aliases": [
+    "BSCE",
+    "BS Civil Engineering",
+    "Civil Engineering"
+  ],
+  "bulsu": {
+    "college": "College of Engineering",
+    "college_code": "COE",
+    "program_code": "BSCE",
+    "campus": "main"
+  },
+  "status": "extracted",
+  "note": null,
+  "columns": [
+    {
+      "key": "title",
+      "label": "Course"
+    },
+    {
+      "key": "lec",
+      "label": "Lec"
+    },
+    {
+      "key": "lab_hours",
+      "label": "Lab/Field/Drafting hours"
+    },
+    {
+      "key": "units",
+      "label": "Units"
+    },
+    {
+      "key": "prerequisite",
+      "label": "Prerequisite / Co-requisite"
+    }
+  ],
+  "latest_version_id": "cmo-92-s-2017",
+  "course_count": 60,
+  "term_count": 9,
+  "review_count": 0,
+  "versions": [
+    {
+      "id": "cmo-92-s-2017",
+      "is_latest": true,
+      "cmo": {
+        "reference": "CMO No. 92, Series of 2017",
+        "number": 92,
+        "series": 2017,
+        "title": "Policies, Standards and Guidelines for the Bachelor of Science in Civil Engineering (BSCE) Program Effective Academic Year (AY) 2018-2019",
+        "source_url": "https://legacy.ched.gov.ph/wp-content/uploads/2018/04/CMO-92-s.-2017-BS-Civil-Engineering.pdf",
+        "kurso_url": "https://kurso.kuyacarlo.dev/memorandum-orders?q=CMO%20No.%2092%2C%20Series%20of%202017",
+        "page_count": 186
+      },
+      "effective_ay": "AY 2018-2019",
+      "effective_ay_note": null,
+      "source": {
+        "corpus_file": "downloads/2017/CMO-92-s.-2017-BS-Civil-Engineering.txt",
+        "method": "existing-ocr-text",
+        "pages": "13-16"
+      },
+      "source_notes": [
+        "Curated from the existing Kurso OCR .txt of CMO 92 s. 2017 (program of study pp. 13-16), cross-checked against the BSCE minimum curriculum and summary tables in the same CMO.",
+        "OCR lost/garbled rows resolved from printed term totals and minimum curriculum: Computer Fundamentals and Programming (0 6 2), CE Project 1 (1 3 2), CE Project 2 (1 3 2), Quantity Surveying (1 3 2), Geotechnical Engineering 1 title, Principles of Reinforced/Prestressed Concrete title.",
+        "Printed Grand Total is OCR '177'; the per-term printed totals and the minimum curriculum summary both sum to 171.",
+        "PE/NSTP print units only in the program-of-study rows (contact hours blank and excluded from printed term Lec totals); stored with lec=0, lab_hours=0 so every term's Lec, Lab, and Units columns reconcile with the printed totals."
+      ],
+      "columns": [
+        {
+          "key": "title",
+          "label": "Course"
+        },
+        {
+          "key": "lec",
+          "label": "Lec"
+        },
+        {
+          "key": "lab_hours",
+          "label": "Lab/Field/Drafting hours"
+        },
+        {
+          "key": "units",
+          "label": "Units"
+        },
+        {
+          "key": "prerequisite",
+          "label": "Prerequisite / Co-requisite"
+        }
+      ],
+      "stats": {
+        "term_count": 9,
+        "course_count": 60,
+        "total_units": 171,
+        "review_count": 0
+      },
+      "terms": [
+        {
+          "year": 1,
+          "semester": 1,
+          "year_label": "First Year",
+          "term_label": "First Semester",
+          "page": 13,
+          "reported_total": {
+            "raw": "TOTAL 17 3 23",
+            "numbers": [
+              17,
+              3,
+              23
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Science, Technology and Society",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mathematics in the Modern World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Calculus 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Chemistry for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Civil Engineering Orientation",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Readings in Philippine History",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "PE 1",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours blank in Program of Study (excluded from term Lec total)"
+              ]
+            },
+            {
+              "code": null,
+              "title": "NSTP 1",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours blank in Program of Study (excluded from term Lec total)"
+              ]
+            }
+          ],
+          "total_units": 23
+        },
+        {
+          "year": 1,
+          "semester": 2,
+          "year_label": "First Year",
+          "term_label": "Second Semester",
+          "page": 13,
+          "reported_total": {
+            "raw": "TOTAL 15 12 24",
+            "numbers": [
+              15,
+              12,
+              24
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Contemporary World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Understanding the Self",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Calculus 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physics for Engineers (Calculus Based)",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Calculus 1 / Co-requisite of Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Drawing and Plans",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Fundamentals and Programming",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Life and Works of Rizal",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "PE 2",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours blank in Program of Study (excluded from term Lec total)"
+              ]
+            },
+            {
+              "code": null,
+              "title": "NSTP 2",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours blank in Program of Study (excluded from term Lec total)"
+              ]
+            }
+          ],
+          "total_units": 24
+        },
+        {
+          "year": 2,
+          "semester": 1,
+          "year_label": "Second Year",
+          "term_label": "First Semester",
+          "page": 14,
+          "reported_total": {
+            "raw": "TOTAL 20 6 24",
+            "numbers": [
+              20,
+              6,
+              24
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Differential Equations",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer-Aided Drafting",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Statics of Rigid Bodies",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 2; Physics for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Fundamentals of Surveying",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Engineering Drawing and Plans",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Economics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "2nd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Management",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Purposive Communication",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GEC Free Elective 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "PE 3",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours blank in Program of Study (excluded from term Lec total)"
+              ]
+            }
+          ],
+          "total_units": 24
+        },
+        {
+          "year": 2,
+          "semester": 2,
+          "year_label": "Second Year",
+          "term_label": "Second Semester",
+          "page": 14,
+          "reported_total": {
+            "raw": "TOTAL 19 3 22",
+            "numbers": [
+              19,
+              3,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Engineering Data Analysis",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Geology for Civil Engineers",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Chemistry for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Dynamics of Rigid Bodies",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Statics of Rigid Bodies",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mechanics of Deformable Bodies",
+              "lec": 4,
+              "lab_hours": 0,
+              "units": 4,
+              "prerequisite": "Statics of Rigid Bodies",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Construction Materials and Testing",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Mechanics of Deformable Bodies (Co-requisite)",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Art Appreciation",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GEC Free Elective 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "PE 4",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours blank in Program of Study (excluded from term Lec total)"
+              ]
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 3,
+          "semester": 1,
+          "year_label": "Third Year",
+          "term_label": "First Semester",
+          "page": 15,
+          "reported_total": {
+            "raw": "TOTAL 20 6 22",
+            "numbers": [
+              20,
+              6,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Structural Theory",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Mechanics of Deformable Bodies",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Highway and Railroad Engineering",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Fundamentals of Surveying",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Utilities 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Physics for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Utilities 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Physics for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Numerical Solutions to CE Problems",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Differential Equations",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Ethics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GEC Free Elective 3",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 3,
+          "semester": 2,
+          "year_label": "Third Year",
+          "term_label": "Second Semester",
+          "page": 15,
+          "reported_total": {
+            "raw": "TOTAL 18 12 22",
+            "numbers": [
+              18,
+              12,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Technopreneurship 101",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "3rd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Building Systems Design",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Engineering Drawing and Plans",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Principles of Steel Design",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Structural Theory",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Principles of Reinforced/Prestressed Concrete",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Structural Theory",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Hydrology",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "3rd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Hydraulics",
+              "lec": 4,
+              "lab_hours": 3,
+              "units": 5,
+              "prerequisite": "3rd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "CE Law, Ethics and Contracts",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "3rd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 3,
+          "semester": "summer",
+          "year_label": "Third Year",
+          "term_label": "Summer / Mid-Year",
+          "page": 15,
+          "reported_total": {
+            "raw": "TOTAL 2 3 3",
+            "numbers": [
+              2,
+              3,
+              3
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "On-the-Job Training (240 Hours)",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 3
+        },
+        {
+          "year": 4,
+          "semester": 1,
+          "year_label": "Fourth Year",
+          "term_label": "First Semester",
+          "page": 16,
+          "reported_total": {
+            "raw": "TOTAL 13 6 15",
+            "numbers": [
+              13,
+              6,
+              15
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Geotechnical Engineering 1 (Soil Mechanics)",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Geology for Civil Engineers; Mechanics of Deformable Bodies",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Principles of Transportation Engineering",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Highway and Railroad Engineering",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "CE Project 1",
+              "lec": 1,
+              "lab_hours": 3,
+              "units": 2,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Professional Course - Specialized 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Professional Course - Specialized 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 15
+        },
+        {
+          "year": 4,
+          "semester": 2,
+          "year_label": "Fourth Year",
+          "term_label": "Second Semester",
+          "page": 16,
+          "reported_total": {
+            "raw": "TOTAL 14 6 16",
+            "numbers": [
+              14,
+              6,
+              16
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "CE Project 2",
+              "lec": 1,
+              "lab_hours": 3,
+              "units": 2,
+              "prerequisite": "CE Project 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Quantity Surveying",
+              "lec": 1,
+              "lab_hours": 3,
+              "units": 2,
+              "prerequisite": "Building Systems Design",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Professional Course - Specialized 3",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Professional Course - Specialized 4",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Professional Course - Specialized 5",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Construction Methods and Project Management",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 16
+        }
+      ],
+      "review_items": []
+    }
+  ]
+}

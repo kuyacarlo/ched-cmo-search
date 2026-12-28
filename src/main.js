@@ -6,6 +6,7 @@ import { createStore } from './store.js';
 import { icon, loadingBlock } from './ui.js';
 import { mountApi } from './views/api.js';
 import { mountCategories } from './views/categories.js';
+import { mountCurricula } from './views/curricula.js';
 import { mountFulltext } from './views/fulltext.js';
 import { mountHome } from './views/home.js';
 import { mountMcp } from './views/mcp.js';
@@ -19,6 +20,7 @@ const VIEWS = {
   categories: mountCategories,
   years: mountYears,
   fulltext: mountFulltext,
+  curricula: mountCurricula,
   api: mountApi,
   mcp: mountMcp,
   'not-found': mountNotFound,
@@ -30,6 +32,7 @@ const TITLES = {
   categories: 'Kurso Index — CHED Policy Categories',
   years: 'Kurso Index — CHED Year Index',
   fulltext: 'Kurso Index — CHED Full-Text OCR Search',
+  curricula: 'Kurso Index — CHED Curricula & Course Requirements',
   api: 'Kurso Index — Public JSON API',
   mcp: 'Kurso Index — MCP for AI Clients',
   'not-found': 'Kurso Index — Page not found',

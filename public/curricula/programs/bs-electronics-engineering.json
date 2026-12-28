@@ -1,0 +1,812 @@
+{
+  "slug": "bs-electronics-engineering",
+  "name": "Bachelor of Science in Electronics Engineering",
+  "abbreviation": "BSECE",
+  "discipline": "Engineering",
+  "aliases": [
+    "BSECE",
+    "BS Electronics Engineering",
+    "Electronics Engineering",
+    "ECE"
+  ],
+  "bulsu": {
+    "college": "College of Engineering",
+    "college_code": "COE",
+    "program_code": "BSECE",
+    "campus": "main"
+  },
+  "status": "extracted",
+  "note": null,
+  "columns": [
+    {
+      "key": "title",
+      "label": "Course"
+    },
+    {
+      "key": "lec",
+      "label": "Lec"
+    },
+    {
+      "key": "lab_hours",
+      "label": "Lab/Field/Drafting hours"
+    },
+    {
+      "key": "units",
+      "label": "Units"
+    },
+    {
+      "key": "prerequisite",
+      "label": "Prerequisite / Co-requisite"
+    }
+  ],
+  "latest_version_id": "cmo-101-s-2017",
+  "course_count": 55,
+  "term_count": 9,
+  "review_count": 0,
+  "versions": [
+    {
+      "id": "cmo-101-s-2017",
+      "is_latest": true,
+      "cmo": {
+        "reference": "CMO No. 101, Series of 2017",
+        "number": 101,
+        "series": 2017,
+        "title": "Policies, Standards and Guidelines for the Bachelor of Science in Electronics Engineering (BSECE) Program Effective Academic Year (AY) 2018-2019",
+        "source_url": "https://legacy.ched.gov.ph/wp-content/uploads/2018/08/CMO-101-s.-2017-BS-Electronics-Engineering.pdf",
+        "kurso_url": "https://kurso.kuyacarlo.dev/memorandum-orders?q=CMO%20No.%20101%2C%20Series%20of%202017",
+        "page_count": 99
+      },
+      "effective_ay": "AY 2018-2019",
+      "effective_ay_note": null,
+      "source": {
+        "corpus_file": "downloads/2017/CMO-101-s.-2017-BS-Electronics-Engineering.txt",
+        "method": "existing-ocr-text",
+        "pages": "16-19"
+      },
+      "source_notes": [
+        "Curated from the existing Kurso OCR .txt of CMO 101 s. 2017 (program of study pp. 16-19), cross-checked against the BSECE minimum curriculum, summary, and course specifications in the same CMO.",
+        "OCR corrections: First Year First Semester total lab 11 (OCR 14); Third Year First Semester total lab 12 (OCR 9) and Digital Electronics 1 lab 3 from minimum curriculum; duplicate garbled 'h 3 3 4' line after First Year Second Semester ignored.",
+        "ECE Elective** 0 0 0 placeholder row omitted (footnote permits HEIs to add more electives; no units).",
+        "PE/NSTP are stored as printed (0 lec / 2 or 3 lab hours / 2 or 3 units); contact hours are not lec+lab/3."
+      ],
+      "columns": [
+        {
+          "key": "title",
+          "label": "Course"
+        },
+        {
+          "key": "lec",
+          "label": "Lec"
+        },
+        {
+          "key": "lab_hours",
+          "label": "Lab/Field/Drafting hours"
+        },
+        {
+          "key": "units",
+          "label": "Units"
+        },
+        {
+          "key": "prerequisite",
+          "label": "Prerequisite / Co-requisite"
+        }
+      ],
+      "stats": {
+        "term_count": 9,
+        "course_count": 55,
+        "total_units": 171,
+        "review_count": 0
+      },
+      "terms": [
+        {
+          "year": 1,
+          "semester": 1,
+          "year_label": "First Year",
+          "term_label": "First Semester",
+          "page": 16,
+          "reported_total": {
+            "raw": "Total 15 11 22",
+            "numbers": [
+              15,
+              11,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Calculus 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Data Analysis",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Chemistry for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mathematics in the Modern World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer-Aided Drafting",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Understanding the Self",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "P.E. 1",
+              "lec": 0,
+              "lab_hours": 2,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "NSTP 1",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 1,
+          "semester": 2,
+          "year_label": "First Year",
+          "term_label": "Second Semester",
+          "page": 16,
+          "reported_total": {
+            "raw": "Total 15 17 24",
+            "numbers": [
+              15,
+              17,
+              24
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Calculus 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physics for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Materials Science and Engineering",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Chemistry for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Programming",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Science, Technology and Society",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physics 2",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Physics for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "P.E. 2",
+              "lec": 0,
+              "lab_hours": 2,
+              "units": 2,
+              "prerequisite": "P.E. 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "NSTP 2",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "NSTP 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 24
+        },
+        {
+          "year": 2,
+          "semester": 1,
+          "year_label": "Second Year",
+          "term_label": "First Semester",
+          "page": 17,
+          "reported_total": {
+            "raw": "Total 18 8 22",
+            "numbers": [
+              18,
+              8,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Differential Equations",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Circuits 1",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Physics 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Electronics 1: Electronic Devices and Circuits",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Co-requisite: Circuits 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "ECE Laws, Contracts, Ethics, Standards & Safety",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Purposive Communication",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Economics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "P.E. 3",
+              "lec": 0,
+              "lab_hours": 2,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 2,
+          "semester": 2,
+          "year_label": "Second Year",
+          "term_label": "Second Semester",
+          "page": 17,
+          "reported_total": {
+            "raw": "Total 18 14 24",
+            "numbers": [
+              18,
+              14,
+              24
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Advanced Engineering Mathematics for ECE",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Differential Equations",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Circuits 2",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Circuits 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Electronics 2: Electronic Circuit Analysis and Design",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Electronics 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Communications 1: Principles of Communication Systems",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Co-requisite: Electronics 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Electromagnetics",
+              "lec": 4,
+              "lab_hours": 0,
+              "units": 4,
+              "prerequisite": "Differential Equations",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Management",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "P.E. 4",
+              "lec": 0,
+              "lab_hours": 2,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 24
+        },
+        {
+          "year": 3,
+          "semester": 1,
+          "year_label": "Third Year",
+          "term_label": "First Semester",
+          "page": 18,
+          "reported_total": {
+            "raw": "Total 18 12 22",
+            "numbers": [
+              18,
+              12,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Ethics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Digital Electronics 1: Logic Circuits and Switching Theory",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Electronics 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Electronics 3: Electronic Systems and Design",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Electronics 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Signals, Spectra, Signal Processing",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Advanced Engineering Mathematics for ECE",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Communications 2: Modulation and Coding Techniques",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Communications 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GEC Elective 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 3,
+          "semester": 2,
+          "year_label": "Third Year",
+          "term_label": "Second Semester",
+          "page": 18,
+          "reported_total": {
+            "raw": "Total 18 12 22",
+            "numbers": [
+              18,
+              12,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Technopreneurship 101",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GEC Elective 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Communications 3: Transmission Media and Antenna System & Design",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Communications 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Communications 4: Data Communications",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Communications 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Digital Electronics 2: Microprocessor, Microcontroller Systems & Design",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Digital Electronics 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Feedback and Control Systems",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Advanced Engineering Mathematics for ECE",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 3,
+          "semester": "summer",
+          "year_label": "Third Year",
+          "term_label": "Summer / Mid-Year",
+          "page": 18,
+          "reported_total": null,
+          "courses": [
+            {
+              "code": null,
+              "title": "On-the-Job Training (240 hours)",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "Program of Study prints '3 units' only; 3 lec / 0 lab / 3 units and 240 hours are from Minimum Curriculum summary"
+              ]
+            }
+          ],
+          "total_units": 3
+        },
+        {
+          "year": 4,
+          "semester": 1,
+          "year_label": "Fourth Year",
+          "term_label": "First Semester",
+          "page": 19,
+          "reported_total": {
+            "raw": "Total 15 6 17",
+            "numbers": [
+              15,
+              6,
+              17
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Methods of Research",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Design 1 / Capstone Project 1",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "ECE Elective 1",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Environmental Science and Engineering",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Art Appreciation",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Life and Works of Rizal",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 17
+        },
+        {
+          "year": 4,
+          "semester": 2,
+          "year_label": "Fourth Year",
+          "term_label": "Second Semester",
+          "page": 19,
+          "reported_total": {
+            "raw": "Total 12 9 15",
+            "numbers": [
+              12,
+              9,
+              15
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Seminars/Colloquium",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Design 2 / Capstone Project 2",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Design 1 / Capstone Project 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "The Contemporary World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Readings in Philippine History",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GEC Elective 3",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "ECE Elective 2",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 15
+        }
+      ],
+      "review_items": []
+    }
+  ]
+}

@@ -116,6 +116,10 @@ tar -xzf markdown.tar.gz
 - Some source PDFs are damaged or have odd page metadata; verify against the official PDF when precision matters.
 - PDF binaries are not included.
 
+## Coverage Note (2026)
+
+Coverage reflects a **snapshot of the CHED legacy archive** (`legacy.ched.gov.ph`, index generated 2026-07-23). That published snapshot contains only CMO Nos. 1 and 2 for 2026. A later local reconciliation pass (2026-12-28) downloaded 278 candidate PDFs across historical years and left the national CMO No. 25 of 2026 unresolved; those files are still outside this dataset export and the searchable index. The checked CHED/CPU indexes provide no source link for that number, so treat it as an unresolved numbering gap until an official national issuance is located. Regional orders remain separate from national CMOs. Do not treat the 2026 rows in this export as the complete series.
+
 ## Data Source and Provenance
 
 - **Original documents:** Commission on Higher Education (CHED), Republic of the Philippines, via the official legacy archive at `https://legacy.ched.gov.ph/{year}-ched-memorandum-orders/`.

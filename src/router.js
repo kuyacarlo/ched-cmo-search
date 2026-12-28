@@ -6,6 +6,7 @@ export const ROUTES = Object.freeze({
   categories: '/categories',
   years: '/year-index',
   fulltext: '/full-text',
+  curricula: '/curricula',
   api: '/public-api',
   mcp: '/mcp-server',
 });
@@ -15,6 +16,7 @@ export const NAV_ITEMS = Object.freeze([
   { name: 'categories', label: 'Categories', href: '/categories', matches: ['categories'] },
   { name: 'years', label: 'Year Index', href: '/year-index', matches: ['years'] },
   { name: 'fulltext', label: 'Full Text', href: '/full-text', matches: ['fulltext'] },
+  { name: 'curricula', label: 'Curricula', href: '/curricula', matches: ['curricula'] },
   { name: 'api', label: 'API', href: '/public-api', matches: ['api'] },
   { name: 'mcp', label: 'MCP', href: '/mcp-server', matches: ['mcp'] },
 ]);
@@ -26,6 +28,7 @@ const STATIC_PATHS = new Map(
     '/categories': 'categories',
     '/year-index': 'years',
     '/full-text': 'fulltext',
+    '/curricula': 'curricula',
     '/public-api': 'api',
     '/mcp-server': 'mcp',
   }),

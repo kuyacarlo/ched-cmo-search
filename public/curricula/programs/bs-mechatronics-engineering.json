@@ -1,0 +1,25 @@
+{
+  "slug": "bs-mechatronics-engineering",
+  "name": "Bachelor of Science in Mechatronics Engineering",
+  "abbreviation": "BSMEE",
+  "discipline": "Engineering",
+  "aliases": [
+    "BSMEE",
+    "BS Mechatronics Engineering",
+    "Mechatronics Engineering"
+  ],
+  "bulsu": {
+    "college": "College of Engineering",
+    "college_code": "COE",
+    "program_code": "BSMEE",
+    "campus": "main"
+  },
+  "status": "no-psg-in-corpus",
+  "note": "Offered by BulSU's College of Engineering, but no CHED PSG / CMO for BS Mechatronics Engineering was found in the Kurso CMO corpus (2000-2026).",
+  "columns": [],
+  "latest_version_id": null,
+  "course_count": 0,
+  "term_count": 0,
+  "review_count": 0,
+  "versions": []
+}

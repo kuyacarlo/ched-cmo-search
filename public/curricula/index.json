@@ -1,0 +1,297 @@
+{
+  "generated_at": "2026-12-27T19:37:25.333500+00:00",
+  "corpus": {
+    "name": "Kolehiyo Pilot",
+    "scope": "2015-2026 pilot",
+    "source": "kurso-cached"
+  },
+  "stats": {
+    "program_count": 11,
+    "extracted_program_count": 10,
+    "placeholder_program_count": 1,
+    "version_count": 10,
+    "term_count": 86,
+    "course_count": 579,
+    "review_count": 2,
+    "disciplines": {
+      "Health Sciences": 2,
+      "Business and Management": 1,
+      "Engineering": 8
+    }
+  },
+  "programs": [
+    {
+      "slug": "bs-nursing",
+      "name": "Bachelor of Science in Nursing",
+      "abbreviation": "BSN",
+      "discipline": "Health Sciences",
+      "aliases": [
+        "BSN",
+        "BS Nursing",
+        "Nursing"
+      ],
+      "bulsu": null,
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-15-s-2017",
+      "effective_ay": "AY 2018-2019",
+      "cmo_reference": "CMO No. 15, Series of 2017",
+      "version_count": 1,
+      "term_count": 8,
+      "course_count": 45,
+      "review_count": 0
+    },
+    {
+      "slug": "bs-pharmacy",
+      "name": "Bachelor of Science in Pharmacy",
+      "abbreviation": "BS Pharmacy",
+      "discipline": "Health Sciences",
+      "aliases": [
+        "BS Pharmacy",
+        "Pharmacy",
+        "BSPharm"
+      ],
+      "bulsu": null,
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-25-s-2021",
+      "effective_ay": "AY 2021-2022",
+      "cmo_reference": "CMO No. 25 series of 2021",
+      "version_count": 1,
+      "term_count": 8,
+      "course_count": 59,
+      "review_count": 0
+    },
+    {
+      "slug": "bs-customs-administration",
+      "name": "Bachelor of Science in Customs Administration",
+      "abbreviation": "BSCA",
+      "discipline": "Business and Management",
+      "aliases": [
+        "BS Customs Administration",
+        "Customs Administration",
+        "BSCA"
+      ],
+      "bulsu": null,
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-30-s-2021",
+      "effective_ay": "AY 2022-2023",
+      "cmo_reference": "CMO No. 30 series of 2021",
+      "version_count": 1,
+      "term_count": 9,
+      "course_count": 44,
+      "review_count": 0
+    },
+    {
+      "slug": "bs-civil-engineering",
+      "name": "Bachelor of Science in Civil Engineering",
+      "abbreviation": "BSCE",
+      "discipline": "Engineering",
+      "aliases": [
+        "BSCE",
+        "BS Civil Engineering",
+        "Civil Engineering"
+      ],
+      "bulsu": {
+        "college": "College of Engineering",
+        "college_code": "COE",
+        "program_code": "BSCE",
+        "campus": "main"
+      },
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-92-s-2017",
+      "effective_ay": "AY 2018-2019",
+      "cmo_reference": "CMO No. 92, Series of 2017",
+      "version_count": 1,
+      "term_count": 9,
+      "course_count": 60,
+      "review_count": 0
+    },
+    {
+      "slug": "bs-computer-engineering",
+      "name": "Bachelor of Science in Computer Engineering",
+      "abbreviation": "BSCpE",
+      "discipline": "Engineering",
+      "aliases": [
+        "BSCpE",
+        "BS Computer Engineering",
+        "Computer Engineering"
+      ],
+      "bulsu": {
+        "college": "College of Engineering",
+        "college_code": "COE",
+        "program_code": "BSCpE",
+        "campus": "main"
+      },
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-87-s-2017",
+      "effective_ay": "AY 2018-2019",
+      "cmo_reference": "CMO No. 87, Series of 2017",
+      "version_count": 1,
+      "term_count": 8,
+      "course_count": 59,
+      "review_count": 1
+    },
+    {
+      "slug": "bs-electrical-engineering",
+      "name": "Bachelor of Science in Electrical Engineering",
+      "abbreviation": "BSEE",
+      "discipline": "Engineering",
+      "aliases": [
+        "BSEE",
+        "BS Electrical Engineering",
+        "Electrical Engineering"
+      ],
+      "bulsu": {
+        "college": "College of Engineering",
+        "college_code": "COE",
+        "program_code": "BSEE",
+        "campus": "main"
+      },
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-88-s-2017",
+      "effective_ay": "AY 2018-2019",
+      "cmo_reference": "CMO No. 88, Series of 2017",
+      "version_count": 1,
+      "term_count": 9,
+      "course_count": 63,
+      "review_count": 0
+    },
+    {
+      "slug": "bs-electronics-engineering",
+      "name": "Bachelor of Science in Electronics Engineering",
+      "abbreviation": "BSECE",
+      "discipline": "Engineering",
+      "aliases": [
+        "BSECE",
+        "BS Electronics Engineering",
+        "Electronics Engineering",
+        "ECE"
+      ],
+      "bulsu": {
+        "college": "College of Engineering",
+        "college_code": "COE",
+        "program_code": "BSECE",
+        "campus": "main"
+      },
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-101-s-2017",
+      "effective_ay": "AY 2018-2019",
+      "cmo_reference": "CMO No. 101, Series of 2017",
+      "version_count": 1,
+      "term_count": 9,
+      "course_count": 55,
+      "review_count": 0
+    },
+    {
+      "slug": "bs-industrial-engineering",
+      "name": "Bachelor of Science in Industrial Engineering",
+      "abbreviation": "BSIE",
+      "discipline": "Engineering",
+      "aliases": [
+        "BSIE",
+        "BS Industrial Engineering",
+        "Industrial Engineering"
+      ],
+      "bulsu": {
+        "college": "College of Engineering",
+        "college_code": "COE",
+        "program_code": "BSIE",
+        "campus": "main"
+      },
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-96-s-2017",
+      "effective_ay": "AY 2018-2019",
+      "cmo_reference": "CMO No. 96, Series of 2017",
+      "version_count": 1,
+      "term_count": 9,
+      "course_count": 56,
+      "review_count": 0
+    },
+    {
+      "slug": "bs-mechanical-engineering",
+      "name": "Bachelor of Science in Mechanical Engineering",
+      "abbreviation": "BSME",
+      "discipline": "Engineering",
+      "aliases": [
+        "BSME",
+        "BS Mechanical Engineering",
+        "Mechanical Engineering"
+      ],
+      "bulsu": {
+        "college": "College of Engineering",
+        "college_code": "COE",
+        "program_code": "BSME",
+        "campus": "main"
+      },
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-97-s-2017",
+      "effective_ay": "AY 2018-2019",
+      "cmo_reference": "CMO No. 97, Series of 2017",
+      "version_count": 1,
+      "term_count": 8,
+      "course_count": 69,
+      "review_count": 0
+    },
+    {
+      "slug": "bs-manufacturing-engineering",
+      "name": "Bachelor of Science in Manufacturing Engineering",
+      "abbreviation": "BSMfgE",
+      "discipline": "Engineering",
+      "aliases": [
+        "BSMfgE",
+        "BSMfE",
+        "BS Manufacturing Engineering",
+        "Manufacturing Engineering"
+      ],
+      "bulsu": {
+        "college": "College of Engineering",
+        "college_code": "COE",
+        "program_code": "BSMfE",
+        "campus": "main"
+      },
+      "status": "extracted",
+      "note": null,
+      "latest_version_id": "cmo-16-s-2025",
+      "effective_ay": "AY 2026-2027",
+      "cmo_reference": "CMO No. 16, series of 2025",
+      "version_count": 1,
+      "term_count": 9,
+      "course_count": 69,
+      "review_count": 1
+    },
+    {
+      "slug": "bs-mechatronics-engineering",
+      "name": "Bachelor of Science in Mechatronics Engineering",
+      "abbreviation": "BSMEE",
+      "discipline": "Engineering",
+      "aliases": [
+        "BSMEE",
+        "BS Mechatronics Engineering",
+        "Mechatronics Engineering"
+      ],
+      "bulsu": {
+        "college": "College of Engineering",
+        "college_code": "COE",
+        "program_code": "BSMEE",
+        "campus": "main"
+      },
+      "status": "no-psg-in-corpus",
+      "note": "Offered by BulSU's College of Engineering, but no CHED PSG / CMO for BS Mechatronics Engineering was found in the Kurso CMO corpus (2000-2026).",
+      "latest_version_id": null,
+      "effective_ay": null,
+      "cmo_reference": null,
+      "version_count": 0,
+      "term_count": 0,
+      "course_count": 0,
+      "review_count": 0
+    }
+  ]
+}

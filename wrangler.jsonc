@@ -28,7 +28,8 @@
     {
       "binding": "DB",
       "database_name": "ched-cmo-search",
-      "database_id": "38107c8b-5f2f-476d-a2a7-0c67c4107dc3"
+      "database_id": "38107c8b-5f2f-476d-a2a7-0c67c4107dc3",
+      "migrations_dir": "backend/migrations"
     }
   ],
   "observability": {

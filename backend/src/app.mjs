@@ -13,6 +13,7 @@ import {
 } from './cmo.mjs';
 import { ODP_PREFIX } from './odp.mjs';
 import { MCP_PATH, NOTICE_CMO, createMcpHandler, pdfPathFor } from './mcp.mjs';
+import { createCurriculumEditsHandler } from './curriculum-edits.mjs';
 
 export { NOTICE_CMO, pdfPathFor };
 
@@ -126,9 +127,10 @@ function buildDiscovery(info, odp) {
   };
 }
 
-export function createApiApp({ corpus, odp, log = () => {} }) {
+export function createApiApp({ corpus, odp, curriculumEdits = {}, log = () => {} }) {
   if (!corpus || !odp) throw new TypeError('createApiApp requires corpus and odp clients.');
   const handleMcp = createMcpHandler({ corpus, log });
+  const handleCurriculumEdits = createCurriculumEditsHandler(curriculumEdits);
 
   return async function handleRequest(request) {
     let url;
@@ -151,14 +153,40 @@ export function createApiApp({ corpus, odp, log = () => {} }) {
 
     if (pathname === MCP_PATH) return handleMcp(request);
 
+    const isCurriculumEditsPath =
+      pathname === '/api/v1/curricula/edits' || pathname.startsWith('/api/v1/curricula/edits/');
+
     if (method === 'OPTIONS') {
       const headers = baseHeaders();
-      headers.set('access-control-allow-methods', 'GET, HEAD, OPTIONS');
-      headers.set('access-control-allow-headers', 'Content-Type');
+      headers.set(
+        'access-control-allow-methods',
+        isCurriculumEditsPath ? 'GET, HEAD, POST, DELETE, OPTIONS' : 'GET, HEAD, OPTIONS',
+      );
+      headers.set(
+        'access-control-allow-headers',
+        isCurriculumEditsPath ? 'Content-Type, Authorization' : 'Content-Type',
+      );
       headers.set('access-control-max-age', '86400');
       headers.set('cache-control', 'no-store');
       headers.set('content-length', '0');
       return new Response(null, { status: 204, headers });
+    }
+
+    if (isCurriculumEditsPath) {
+      try {
+        const result = await handleCurriculumEdits(request, pathname);
+        if (result) return result;
+        return jsonResponse(
+          { error: { code: 'method_not_allowed', message: 'Use GET or POST for correction notes and DELETE for a specific note.' } },
+          { status: 405, headers: { allow: 'GET, POST, DELETE, OPTIONS' } },
+        );
+      } catch (err) {
+        log(`[api] curriculum edits request failed: ${err?.message || err}`);
+        return jsonResponse(
+          { error: { code: 'internal_error', message: 'Shared curriculum edits are temporarily unavailable.' } },
+          { status: 500 },
+        );
+      }
     }
 
     if (method !== 'GET' && method !== 'HEAD') {

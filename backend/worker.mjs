@@ -6,6 +6,7 @@ import odpSchema from './odp-openapi.json' with { type: 'json' };
 import { createApiApp } from './src/app.mjs';
 import { createD1Corpus, loadD1CorpusInfo } from './src/d1-corpus.mjs';
 import { createOdpClient } from './src/odp.mjs';
+import { createCurriculumEditsStore } from './src/curriculum-edits.mjs';
 
 let infoPromise = null;
 let odpClient = null;
@@ -256,6 +257,10 @@ export default {
       const app = createApiApp({
         corpus,
         odp: getOdpClient(env),
+        curriculumEdits: {
+          store: createCurriculumEditsStore(env.DB),
+          password: env.CURRICULUM_EDIT_PASSWORD || '',
+        },
         log: (line) => console.error(line),
       });
 
