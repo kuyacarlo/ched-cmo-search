@@ -1734,8 +1734,8 @@ pre {
 }
 
 .cat-chip {
-  padding: 0.25rem 0.625rem;
-  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
   border: 0.0625rem solid var(--border);
   background: var(--surface);
   color: var(--on-surface-variant);
@@ -1745,6 +1745,14 @@ pre {
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
+}
+
+.doc-card-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--on-surface-variant);
 }
 
 a.cat-chip:hover,
@@ -3954,6 +3962,10 @@ textarea {
   .home-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .home-controls.home-controls-single {
+    grid-template-columns: minmax(0, 20rem);
+  }
 }
 
 .field {
@@ -4506,6 +4518,10 @@ textarea {
 }
 
 @media (max-width: 40rem) {
+  .header-actions .cta-pill {
+    display: none;
+  }
+
   .brand {
     min-height: 2.75rem;
     display: inline-flex;
@@ -4582,6 +4598,53 @@ textarea {
   }
 }
 /* Curriculum library and password-gated correction editor. */
+.curricula-library {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 2.25rem;
+  padding-bottom: 4rem;
+}
+
+.curricula-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.curricula-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 65ch;
+}
+
+.curricula-actions-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.curriculum-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+@media (max-width: 40rem) {
+  .curricula-library {
+    padding-top: 1.5rem;
+  }
+
+  .curriculum-actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .curriculum-scope { color: var(--on-surface-variant); font-size: 0.9375rem; margin-top: 1rem; }
 .curriculum-tools { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; }
 .curriculum-tools.inline-tools { flex-direction: row; flex-wrap: wrap; align-items: center; }

@@ -92,13 +92,13 @@ export function mountHome(root, ctx) {
           <div class="search-field search-field-lg">
             ${icon('search', 'input-icon')}
             <label class="sr-only" for="home-search-input">${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</label>
-            <input id="home-search-input" type="search" autocomplete="off" placeholder='${mode === 'curricula' ? 'BS Civil Engineering, "business", or "allied health"' : 'Search CMO 46 s.2012, "teacher education", or "scholarship"'}' />
+            <input id="home-search-input" type="search" autocomplete="off" placeholder='${mode === 'curricula' ? 'Search BS Civil Engineering, nursing, or business' : 'Search CMO 46, "teacher education", or topic'}' />
             <button type="submit" class="btn-primary">
               <span>Search</span>${icon('arrow_forward', 'btn-icon')}
             </button>
           </div>
           <p class="form-error" data-search-error role="alert" hidden></p>
-          <div class="home-controls">
+          <div class="home-controls${mode === 'curricula' ? ' home-controls-single' : ''}">
             ${menuSelectHtml({
               id: 'browse',
               label: 'Browse',
@@ -134,7 +134,7 @@ export function mountHome(root, ctx) {
         <div class="section-head-copy">
           <h2 class="headline-lg">Browse CHED resources</h2>
         </div>
-        <p class="section-note">Open any result for its full OCR text, PDF, citation details, and JSON API links.</p>
+        <p class="section-note">${mode === 'curricula' ? 'Open any program for term-by-term course tables, CHED source PDFs, and shared corrections.' : 'Open any result for its full OCR text, PDF, citation details, and JSON API links.'}</p>
       </div>
 
       <div class="toolbar">
@@ -161,12 +161,14 @@ export function mountHome(root, ctx) {
         <div class="filter-row">
           <span class="filter-label">Year</span>
           <div class="chips" data-year-chips>
+            <button type="button" class="chip chip-pill${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
             ${notableYears.map((y) => yearChipHtml(y, { active: String(y) === String(state.year) })).join('')}
           </div>
         </div>
         <div class="filter-row filter-row-divider">
           <span class="filter-label">Category</span>
           <div class="chips" data-cat-chips>
+            <button type="button" class="chip chip-pill${state.category ? '' : ' active'}" data-category="" aria-pressed="${state.category ? 'false' : 'true'}">All</button>
             ${categories.map((slug) => categoryChipHtml(slug, { active: slug === state.category, count: store.peekCategoryCount(slug) })).join('')}
           </div>
         </div>`
@@ -475,7 +477,7 @@ export function mountHome(root, ctx) {
       const chip = event.target.closest('[data-year]');
       if (!chip) return;
       const value = chip.dataset.year;
-      state.year = state.year === value ? '' : value;
+      state.year = !value || state.year === value ? '' : value;
       yearMenu.setValue(state.year);
       applyFilterChange();
     });
@@ -484,7 +486,7 @@ export function mountHome(root, ctx) {
       const chip = event.target.closest('[data-category]');
       if (!chip) return;
       const value = chip.dataset.category;
-      state.category = state.category === value ? '' : value;
+      state.category = !value || state.category === value ? '' : value;
       applyFilterChange();
     });
   } else {

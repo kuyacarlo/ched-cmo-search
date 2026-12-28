@@ -353,23 +353,27 @@ export function mountOrders(root, ctx) {
             <p class="form-error" data-search-error role="alert" hidden></p>
           </form>
         </div>
-        <div class="filter-chips-row">
-          <span class="filter-label">Year</span>
-          <button type="button" class="chip chip-pill${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
-          <div class="chips" data-year-chips>
-            ${yearButtons.map((y) => yearChipHtml(y, { active: String(y) === state.year })).join('')}
+        <div class="filter-panel">
+          <div class="filter-row">
+            <span class="filter-label">Year</span>
+            <div class="chips" data-year-chips>
+              <button type="button" class="chip chip-pill${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
+              ${yearButtons.map((y) => yearChipHtml(y, { active: String(y) === state.year })).join('')}
+            </div>
           </div>
-          <span class="filter-divider" aria-hidden="true"></span>
-          <span class="filter-label">Category</span>
-          <div class="chips" data-cat-chips>
-            ${categories
-              .map((slug) =>
-                categoryChipHtml(slug, {
-                  active: slug === state.category,
-                  count: store.peekCategoryCount(slug),
-                }),
-              )
-              .join('')}
+          <div class="filter-row filter-row-divider">
+            <span class="filter-label">Category</span>
+            <div class="chips" data-cat-chips>
+              <button type="button" class="chip chip-pill${state.category ? '' : ' active'}" data-category="" aria-pressed="${state.category ? 'false' : 'true'}">All</button>
+              ${categories
+                .map((slug) =>
+                  categoryChipHtml(slug, {
+                    active: slug === state.category,
+                    count: store.peekCategoryCount(slug),
+                  }),
+                )
+                .join('')}
+            </div>
           </div>
         </div>
       </div>
@@ -411,7 +415,6 @@ export function mountOrders(root, ctx) {
   const searchError = root.querySelector('[data-search-error]');
   const yearChipsEl = root.querySelector('[data-year-chips]');
   const catChipsEl = root.querySelector('[data-cat-chips]');
-  const allYearBtn = root.querySelector('[data-year=""]');
 
   const autoload = observeAutoload(loadMoreBtn, {
     canLoad: () =>
@@ -459,8 +462,6 @@ export function mountOrders(root, ctx) {
   }
 
   function syncYearChipStates() {
-    allYearBtn.classList.toggle('active', !state.year);
-    allYearBtn.setAttribute('aria-pressed', String(!state.year));
     syncChipStates(yearChipsEl, 'data-year', state.year);
     syncChipStates(catChipsEl, 'data-category', state.category);
   }
@@ -905,12 +906,7 @@ export function mountOrders(root, ctx) {
     const chip = event.target.closest('[data-year]');
     if (!chip) return;
     const value = chip.dataset.year;
-    state.year = state.year === value ? '' : value;
-    applyFilters();
-  });
-
-  allYearBtn.addEventListener('click', () => {
-    state.year = '';
+    state.year = !value || state.year === value ? '' : value;
     applyFilters();
   });
 
@@ -918,7 +914,7 @@ export function mountOrders(root, ctx) {
     const chip = event.target.closest('[data-category]');
     if (!chip) return;
     const value = chip.dataset.category;
-    state.category = state.category === value ? '' : value;
+    state.category = !value || state.category === value ? '' : value;
     applyFilters();
   });
 
