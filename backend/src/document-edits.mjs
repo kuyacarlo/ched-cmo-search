@@ -49,7 +49,14 @@ function validateEdit(edit) {
       return `${field} must be text within the allowed length.`;
     }
     if (['title', 'cmo_reference', 'category'].includes(field) && !String(value).trim()) return `${field} cannot be blank.`;
-    if (field === 'source_url' && value && !/^https:\/\//i.test(value)) return 'Source URL must start with https://.';
+    if (field === 'source_url' && value) {
+      if (!/^https:\/\//i.test(value)) return 'Source URL must start with https://.';
+      try {
+        if (!new URL(value).hostname) return 'Source URL must include a valid hostname.';
+      } catch {
+        return 'Source URL must include a valid hostname.';
+      }
+    }
   }
   return null;
 }
@@ -85,7 +92,7 @@ export function createDocumentEditsStore(db) {
 export function createDocumentEditsHandler({ store, password }) {
   const basePath = '/api/v1/document-edits';
   return async function handleDocumentEdits(request, pathname) {
-    if (pathname === basePath && request.method === 'GET') {
+    if (pathname === basePath && (request.method === 'GET' || request.method === 'HEAD')) {
       if (!store) return error('document_edits_unavailable', 'Shared document editing storage is unavailable.', 503);
       const edits = await store.list();
       return json({ data: edits.map(({ changes, ...edit }) => {
@@ -97,6 +104,8 @@ export function createDocumentEditsHandler({ store, password }) {
       if (!password) return error('document_editing_not_configured', 'Shared document editing is not configured.', 503);
       if (!(await matchesPassword(request, password))) return error('unauthorized', 'The editor password is incorrect.', 401);
       if (!store) return error('document_edits_unavailable', 'Shared document editing storage is unavailable.', 503);
+      const declaredLength = Number(request.headers.get('content-length') || 0);
+      if (declaredLength > MAX_BODY_BYTES) return error('payload_too_large', 'Edit is larger than the allowed limit.', 413);
       let edit;
       try {
         const raw = await request.text();
@@ -110,11 +119,11 @@ export function createDocumentEditsHandler({ store, password }) {
       return json({ data: await store.put(edit) }, 201);
     }
     const match = /^\/api\/v1\/document-edits\/([^/]+)$/.exec(pathname);
-    if (match && request.method === 'GET') {
+    if (match && (request.method === 'GET' || request.method === 'HEAD')) {
       if (!store) return error('document_edits_unavailable', 'Shared document editing storage is unavailable.', 503);
       let id;
       try { id = decodeURIComponent(match[1]); } catch { return error('invalid_document_id', 'Document ID is invalid.', 400); }
-      if (!DOCUMENT_ID_RE.test(id)) return error('invalid_document_id', 'Document ID is invalid.', 400);
+      if (!DOCUMENT_ID_RE.test(id) || /^\.+$/.test(id)) return error('invalid_document_id', 'Document ID is invalid.', 400);
       const edit = await store.get(id);
       return edit ? json({ data: edit }) : error('document_edit_not_found', 'Document edit not found.', 404);
     }
@@ -124,9 +133,11 @@ export function createDocumentEditsHandler({ store, password }) {
       if (!store) return error('document_edits_unavailable', 'Shared document editing storage is unavailable.', 503);
       let id;
       try { id = decodeURIComponent(match[1]); } catch { return error('invalid_document_id', 'Document ID is invalid.', 400); }
-      if (!DOCUMENT_ID_RE.test(id)) return error('invalid_document_id', 'Document ID is invalid.', 400);
+      if (!DOCUMENT_ID_RE.test(id) || /^\.+$/.test(id)) return error('invalid_document_id', 'Document ID is invalid.', 400);
       const deleted = await store.delete(id);
-      return json({ data: { id, deleted } }, deleted ? 200 : 404);
+      return deleted
+        ? json({ data: { id, deleted: true } })
+        : error('document_edit_not_found', 'Document edit not found.', 404);
     }
     return null;
   };

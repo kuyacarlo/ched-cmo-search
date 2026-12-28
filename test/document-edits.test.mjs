@@ -24,10 +24,11 @@ function createApp(store = createMemoryStore(), password = 'secret') {
   });
 }
 
-async function request(app, path, { method = 'GET', body, token } = {}) {
+async function request(app, path, { method = 'GET', body, token, headers: extraHeaders = {} } = {}) {
   const headers = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (token) headers.authorization = `Bearer ${token}`;
+  Object.assign(headers, extraHeaders);
   return app(new Request(`http://localhost${path}`, {
     method,
     headers,
@@ -54,6 +55,11 @@ test('GET document edits strips markdown and retains other change fields', async
   }]);
 });
 
+test('HEAD document edits list returns 200', async () => {
+  const response = await request(createApp(), '/api/v1/document-edits', { method: 'HEAD' });
+  assert.equal(response.status, 200);
+});
+
 test('GET one document edit returns the full stored payload', async () => {
   const app = createApp(createMemoryStore([savedEdit]));
   const response = await request(app, `/api/v1/document-edits/${savedEdit.id}`);
@@ -70,6 +76,18 @@ test('GET one missing document edit returns the standard error shape', async () 
   });
 });
 
+test('GET and DELETE reject dot-only document IDs', async () => {
+  const app = createApp();
+  for (const method of ['GET', 'DELETE']) {
+    const response = await request(app, '/api/v1/document-edits/%2E%2E%2E', {
+      method,
+      token: method === 'DELETE' ? 'secret' : undefined,
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error.code, 'invalid_document_id');
+  }
+});
+
 test('POST document edit rejects missing or incorrect authorization', async () => {
   const response = await request(createApp(), '/api/v1/document-edits', {
     method: 'POST',
@@ -84,6 +102,26 @@ test('POST document edit rejects invalid edits', async () => {
     method: 'POST',
     token: 'secret',
     body: { id: 'cmo-1', changes: { unknown: 'value' }, reason: 'Correction' },
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error.code, 'invalid_edit');
+});
+
+test('POST document edit rejects oversized declared content length', async () => {
+  const response = await request(createApp(), '/api/v1/document-edits', {
+    method: 'POST',
+    token: 'secret',
+    headers: { 'content-length': '1100001' },
+  });
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).error.code, 'payload_too_large');
+});
+
+test('POST document edit rejects invalid source URLs', async () => {
+  const response = await request(createApp(), '/api/v1/document-edits', {
+    method: 'POST',
+    token: 'secret',
+    body: { id: 'cmo-1', changes: { source_url: 'https://' }, reason: 'Correction' },
   });
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error.code, 'invalid_edit');
@@ -107,4 +145,16 @@ test('DELETE document edit rejects missing or incorrect authorization', async ()
   });
   assert.equal(response.status, 401);
   assert.equal((await response.json()).error.code, 'unauthorized');
+});
+
+test('DELETE missing document edit returns the standard error shape', async () => {
+  const response = await request(createApp(), '/api/v1/document-edits/missing', {
+    method: 'DELETE',
+    token: 'secret',
+  });
+  assert.equal(response.status, 404);
+  assert.deepEqual((await response.json()).error, {
+    code: 'document_edit_not_found',
+    message: 'Document edit not found.',
+  });
 });
