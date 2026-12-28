@@ -11,7 +11,7 @@ import {
   icon,
   loadingBlock,
 } from '../ui.js';
-import { resolveCategories, sanitizeCategory, sanitizeYear } from './shared.js';
+import { menuSelectHtml, mountMenuSelect, resolveCategories, sanitizeCategory, sanitizeYear } from './shared.js';
 
 const EXAMPLES = [
   { label: 'teacher education', q: 'teacher education' },
@@ -52,31 +52,31 @@ export function mountFulltext(root, ctx) {
             </button>
           </div>
           <div class="fulltext-filters">
-            <label class="filter-select">
-              <span class="filter-select-label">Year</span>
-              <select data-year-select>
-                <option value="">Any year</option>
-                ${yearList.map((y) => `<option value="${y}"${String(y) === String(state.year) ? ' selected' : ''}>${y}</option>`).join('')}
-              </select>
-            </label>
-            <label class="filter-select">
-              <span class="filter-select-label">Category</span>
-              <select data-category-select>
-                <option value="">All categories</option>
-                ${categories
-                  .map(
-                    (slug) =>
-                      `<option value="${escapeHtml(slug)}"${slug === state.category ? ' selected' : ''}>${escapeHtml(categoryLabel(slug))}</option>`,
-                  )
-                  .join('')}
-              </select>
-            </label>
+            ${menuSelectHtml({
+              id: 'year',
+              label: 'Year',
+              ariaLabel: 'Filter by year',
+              value: state.year,
+              options: [
+                { value: '', label: 'Any year' },
+                ...yearList.map((y) => ({ value: String(y), label: String(y) })),
+              ],
+            })}
+            ${menuSelectHtml({
+              id: 'category',
+              label: 'Category',
+              ariaLabel: 'Filter by category',
+              value: state.category,
+              options: [
+                { value: '', label: 'All categories' },
+                ...categories.map((slug) => ({ value: slug, label: categoryLabel(slug) })),
+              ],
+            })}
           </div>
         </form>
         <div class="fulltext-summary-row">
           <div class="fulltext-summary-left">
             <span data-summary class="tabular">…</span>
-            <span class="summary-dot" aria-hidden="true">·</span>
             <div class="example-chips" data-example-chips>
               ${EXAMPLES.map(
                 (example) =>
@@ -98,13 +98,24 @@ export function mountFulltext(root, ctx) {
 
   const form = root.querySelector('.fulltext-form');
   const input = root.querySelector('#ocr-search-input');
-  const yearSelect = root.querySelector('[data-year-select]');
-  const categorySelect = root.querySelector('[data-category-select]');
   const summaryEl = root.querySelector('[data-summary]');
   const latencyEl = root.querySelector('[data-latency]');
   const chipsEl = root.querySelector('[data-example-chips]');
   const resultsEl = root.querySelector('[data-results]');
   const liveStatus = root.querySelector('[data-live-status]');
+
+  const yearMenu = mountMenuSelect(root.querySelector('[data-menu-select="year"]'), {
+    onPick: (value) => {
+      state.year = value;
+      runSearch({ push: true });
+    },
+  });
+  const categoryMenu = mountMenuSelect(root.querySelector('[data-menu-select="category"]'), {
+    onPick: (value) => {
+      state.category = value;
+      runSearch({ push: true });
+    },
+  });
 
   function syncUrl({ push = false } = {}) {
     const href = routeHref('fulltext', {
@@ -131,11 +142,11 @@ export function mountFulltext(root, ctx) {
       : '';
     const href = routeHref('orders', { id: doc.id });
     return `<article class="passage-card" data-href="${escapeHtml(href)}">
+      <h2 class="passage-title">${escapeHtml(doc.title)}</h2>
       <p class="passage-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
         ${score}
       </p>
-      <h2 class="passage-title">${escapeHtml(doc.title)}</h2>
       ${snippet}
       <div class="passage-foot">
         <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
@@ -149,8 +160,6 @@ export function mountFulltext(root, ctx) {
     const seq = ++state.seq;
     if (!fromUrl) {
       state.q = input.value.trim();
-      state.year = yearSelect.value;
-      state.category = categorySelect.value;
       syncUrl({ push });
     }
     updateChips();
@@ -216,9 +225,6 @@ export function mountFulltext(root, ctx) {
     runSearch({ push: true });
   });
 
-  yearSelect.addEventListener('change', () => runSearch({ push: true }));
-  categorySelect.addEventListener('change', () => runSearch({ push: true }));
-
   chipsEl.addEventListener('click', (event) => {
     const chip = event.target.closest('[data-example-q]');
     if (!chip) return;
@@ -232,8 +238,10 @@ export function mountFulltext(root, ctx) {
       return;
     }
     if (event.target.closest('[data-clear-filters]')) {
-      yearSelect.value = '';
-      categorySelect.value = '';
+      state.year = '';
+      state.category = '';
+      yearMenu.setValue('');
+      categoryMenu.setValue('');
       runSearch({ push: true });
       return;
     }
@@ -250,6 +258,8 @@ export function mountFulltext(root, ctx) {
 
   return () => {
     state.destroyed = true;
+    yearMenu.destroy();
+    categoryMenu.destroy();
     if (state.controller) state.controller.abort();
   };
 }

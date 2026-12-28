@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   NAV_ITEMS,
   ROUTES,
+  SECONDARY_NAV_ITEMS,
   buildQueryString,
   matchRoute,
   navItemFor,
@@ -50,8 +51,18 @@ assert.equal(routeHref('orders', { id: 'abc', year: 2020 }), '/memorandum-orders
 assert.equal(navItemFor('home').label, 'Memorandum Orders');
 assert.equal(navItemFor('orders').label, 'Memorandum Orders');
 assert.equal(navItemFor('years').href, '/year-index');
+assert.equal(navItemFor('api'), null);
+assert.equal(navItemFor('mcp'), null);
 assert.equal(navItemFor('not-found'), null);
-assert.equal(NAV_ITEMS.length, 7);
+assert.equal(NAV_ITEMS.length, 5);
+assert.deepEqual(
+  NAV_ITEMS.map((item) => item.name),
+  ['orders', 'curricula', 'categories', 'years', 'fulltext'],
+);
+assert.deepEqual(
+  SECONDARY_NAV_ITEMS.map((item) => item.name),
+  ['api', 'apidocs', 'mcp'],
+);
 assert.deepEqual(Object.keys(ROUTES), ['home', 'orders', 'categories', 'years', 'fulltext', 'curricula', 'api', 'mcp']);
 
 console.log('router.test.mjs: all assertions passed');

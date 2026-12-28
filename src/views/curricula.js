@@ -1,5 +1,6 @@
 import { routeHref } from '../router.js';
-import { escapeHtml, errorBlock, loadingBlock } from '../ui.js';
+import { emptyBlock, escapeHtml, errorBlock, icon, loadingBlock } from '../ui.js';
+import { programCardHtml } from './shared.js';
 
 const EDITABLE_FIELDS = new Set([
   'code', 'title', 'lec', 'lab', 'lab_hours', 'rle_sl', 'rle_c', 'unit_hours',
@@ -31,7 +32,8 @@ export function mountCurricula(root, ctx) {
   let program = null;
   let corrections = [];
   let correctionService = 'Shared correction notes are loading.';
-  let query = (ctx.query.q || '').trim().toLowerCase();
+  let query = (ctx.query.q || '').trim();
+  let discipline = (ctx.query.discipline || '').trim();
 
   root.innerHTML = `<section class="wrap section-pad">${loadingBlock('Loading curriculum index…')}</section>`;
 
@@ -72,44 +74,149 @@ export function mountCurricula(root, ctx) {
     else renderIndex();
   };
 
+  const disciplines = () =>
+    [...new Set((index?.programs || []).map((item) => item.discipline || 'Unclassified'))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+
   const renderIndex = () => {
-    const items = (index.programs || []).filter((item) => {
-      const haystack = [item.name, item.abbreviation, item.discipline, ...(item.aliases || [])].join(' ').toLowerCase();
-      return !query || haystack.includes(query);
-    });
+    const list = disciplines();
+    if (discipline && !list.includes(discipline)) discipline = '';
+    const stats = index.stats || {};
     root.innerHTML = `
-      <section class="hero wrap hero-border curriculum-hero">
-        <div class="hero-copy">
-          <p class="eyebrow">Kurso · curriculum library</p>
-          <h1 class="display">Program curricula</h1>
-          <p class="lede">Course requirements extracted from CHED Policies, Standards and Guidelines (PSGs). Choose a program to check its semester tables against the source order.</p>
-          <p class="curriculum-scope">Current reviewed snapshot: ${escapeHtml(index.stats?.extracted_program_count ?? 0)} extracted programs, ${escapeHtml(index.stats?.course_count ?? 0)} course rows · source set labeled ${escapeHtml(index.corpus?.scope || 'pilot')}.</p>
+      <section class="wrap home-library">
+        <div class="section-head">
+          <div class="section-head-copy">
+            <h1 class="headline-lg">Program curricula</h1>
+            <p class="section-note">Course requirements extracted from CHED Policies, Standards and Guidelines. ${escapeHtml(stats.extracted_program_count ?? 0)} extracted programs · ${escapeHtml(stats.course_count ?? 0)} course rows · corrections are shared across Kurso.</p>
+          </div>
+          <div class="curriculum-tools inline-tools">
+            <a class="btn-outline" href="/exports/kolehiyo-all-data.xlsx" download>Download editable Excel workbook</a>
+            <a class="text-link-strong" href="/exports/kolehiyo-audit.html" target="_blank" rel="noopener noreferrer">Open audit workbook →</a>
+            <button class="btn-quiet" type="button" data-export-corrections>Download my correction notes (${corrections.length})</button>
+            <p class="muted-sm">${escapeHtml(correctionService)} Enter the editor password to save a change.</p>
+          </div>
         </div>
-        <div class="curriculum-tools">
-          <a class="btn-outline" href="/exports/kolehiyo-all-data.xlsx" download>Download editable Excel workbook</a>
-          <a class="text-link-strong" href="/exports/kolehiyo-audit.html" target="_blank" rel="noopener noreferrer">Open audit workbook →</a>
-          <button class="btn-quiet" type="button" data-export-corrections>Download my correction notes (${corrections.length})</button>
-          <p class="muted-sm">${escapeHtml(correctionService)} Enter the editor password to save a change.</p>
+
+        <div class="toolbar">
+          <div class="segmented" role="group" aria-label="Browse mode">
+            <a href="/memorandum-orders" class="seg">Memorandum Orders</a>
+            <a href="/curricula" class="seg active" aria-current="page">Program Curriculums</a>
+          </div>
         </div>
-      </section>
-      <section class="wrap curriculum-list-section">
-        <div class="section-row"><h2 class="headline-md">Programs</h2><span class="muted-sm">${items.length} shown</span></div>
-        <label class="curriculum-search"><span>Find a program</span><input type="search" value="${escapeHtml(ctx.query.q || '')}" placeholder="Name, abbreviation, discipline…" data-program-search></label>
-        <div class="curriculum-grid" data-program-grid>
-          ${items.map((item) => `<a class="curriculum-card" href="${routeHref('curricula', { program: item.slug })}">
-            <span class="curriculum-discipline">${escapeHtml(item.discipline || 'Unclassified')} · ${item.status === 'extracted' ? 'PSG extracted' : 'No PSG data yet'}</span>
-            <strong>${escapeHtml(item.name)}</strong>
-            <span class="curriculum-card-meta">${escapeHtml(item.abbreviation || '')}${item.cmo_reference ? ` · ${escapeHtml(item.cmo_reference)}` : ''}</span>
-            <span class="curriculum-card-meta">${escapeHtml(item.course_count ?? 0)} courses · ${escapeHtml(item.term_count ?? 0)} terms</span>
-          </a>`).join('') || '<p class="empty-block">No programs match that search.</p>'}
+
+        <div class="filter-panel">
+          <div class="search-field">
+            ${icon('search', 'input-icon')}
+            <label class="sr-only" for="program-search-input">Find a program</label>
+            <input id="program-search-input" type="search" autocomplete="off" value="${escapeHtml(ctx.query.q || '')}" placeholder="Name, abbreviation, discipline, or alias…" />
+          </div>
+          <div class="filter-row filter-row-divider">
+            <span class="filter-label">Discipline</span>
+            <div class="chips" data-discipline-chips>
+              <button type="button" class="chip chip-pill${discipline ? '' : ' active'}" data-discipline="" aria-pressed="${discipline ? 'false' : 'true'}">All</button>
+              ${list
+                .map(
+                  (d) =>
+                    `<button type="button" class="chip chip-pill${d === discipline ? ' active' : ''}" data-discipline="${escapeHtml(d)}" aria-pressed="${d === discipline}">${escapeHtml(d)}</button>`,
+                )
+                .join('')}
+            </div>
+          </div>
         </div>
+
+        <div class="results-row">
+          <div class="results-row-left">
+            <span class="tabular" data-results-count></span>
+            <button type="button" class="text-link" data-clear-filters hidden>Clear filters</button>
+          </div>
+        </div>
+
+        <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
+        <h2 class="sr-only">Programs</h2>
+        <div class="card-grid" data-cards></div>
       </section>`;
-    root.querySelector('[data-program-search]')?.addEventListener('input', (event) => {
-      query = event.currentTarget.value.trim().toLowerCase();
-      const params = { q: event.currentTarget.value.trim() };
-      ctx.navigate(routeHref('curricula', params), { replace: true });
+
+    const cardsEl = root.querySelector('[data-cards]');
+    const resultsCountEl = root.querySelector('[data-results-count]');
+    const clearBtn = root.querySelector('[data-clear-filters]');
+    const searchInput = root.querySelector('#program-search-input');
+    const chipsEl = root.querySelector('[data-discipline-chips]');
+    const liveStatus = root.querySelector('[data-live-status]');
+
+    const filteredItems = () =>
+      (index.programs || []).filter((item) => {
+        const haystack = [item.name, item.abbreviation, item.discipline, ...(item.aliases || [])]
+          .join(' ')
+          .toLowerCase();
+        const disc = item.discipline || 'Unclassified';
+        return (!query || haystack.includes(query.toLowerCase())) && (!discipline || disc === discipline);
+      });
+
+    const syncUrl = () => {
+      ctx.replaceUrl(
+        routeHref('curricula', {
+          q: query.trim() || undefined,
+          discipline: discipline || undefined,
+        }),
+      );
+    };
+
+    const renderItems = () => {
+      const items = filteredItems();
+      const filtered = Boolean(query.trim() || discipline);
+      clearBtn.hidden = !filtered;
+      resultsCountEl.textContent = `${items.length} ${items.length === 1 ? 'program' : 'programs'}${filtered ? ' matching' : ''}`;
+      if (items.length === 0) {
+        cardsEl.innerHTML = emptyBlock(
+          `<p>No programs match those filters.</p>
+           <button type="button" class="btn-outline btn-xs" data-clear-empty>Clear filters</button>`,
+        );
+      } else {
+        cardsEl.innerHTML = items.map(programCardHtml).join('');
+      }
+      liveStatus.textContent = `${items.length} programs shown.`;
+      syncUrl();
+    };
+
+    searchInput.addEventListener('input', (event) => {
+      query = event.currentTarget.value;
+      renderItems();
+    });
+    chipsEl.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-discipline]');
+      if (!chip) return;
+      discipline = chip.dataset.discipline || '';
+      for (const el of chipsEl.querySelectorAll('[data-discipline]')) {
+        const active = el === chip;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-pressed', String(active));
+      }
+      renderItems();
+    });
+    const clearFilters = () => {
+      query = '';
+      discipline = '';
+      searchInput.value = '';
+      for (const el of chipsEl.querySelectorAll('[data-discipline]')) {
+        const active = el.dataset.discipline === '';
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-pressed', String(active));
+      }
+      renderItems();
+    };
+    clearBtn.addEventListener('click', clearFilters);
+    cardsEl.addEventListener('click', (event) => {
+      if (event.target.closest('[data-clear-empty]')) {
+        clearFilters();
+        return;
+      }
+      if (event.target.closest('a, button, input, select')) return;
+      const card = event.target.closest('[data-href]');
+      if (card) ctx.navigate(card.dataset.href);
     });
     root.querySelector('[data-export-corrections]')?.addEventListener('click', () => downloadCorrections());
+    renderItems();
   };
 
   const renderProgram = () => {
@@ -131,15 +238,14 @@ export function mountCurricula(root, ctx) {
         </tr>`;
       }).join('');
       return `<section class="curriculum-term">
-        <h3>${escapeHtml(term.year_label || `Year ${term.year}`)} · ${escapeHtml(term.term_label || `Semester ${term.semester}`)} <span>${(term.courses || []).length} courses${term.page ? ` · source page ${escapeHtml(term.page)}` : ''}</span></h3>
+        <h2 class="curriculum-term-title">${escapeHtml(term.year_label || `Year ${term.year}`)} · ${escapeHtml(term.term_label || `Semester ${term.semester}`)} <span>${(term.courses || []).length} courses${term.page ? ` · source page ${escapeHtml(term.page)}` : ''}</span></h2>
         <div class="table-wrap"><table class="curriculum-table"><thead><tr>${cols.map((column) => `<th>${escapeHtml(column.label)}</th>`).join('')}<th>Review</th></tr></thead><tbody>${rows}</tbody></table></div>
       </section>`;
     }).join('');
     root.innerHTML = `
       <section class="wrap section-pad curriculum-detail">
-        <a class="text-link-strong" href="${routeHref('curricula')}">← All programs</a>
+        <a class="text-link-strong back-link" href="${routeHref('curricula')}">← All programs</a>
         <header class="curriculum-detail-head">
-          <p class="eyebrow">${escapeHtml(program.discipline || 'CHED program')}</p>
           <h1 class="display">${escapeHtml(program.name)}</h1>
           <p class="lede">${escapeHtml(cmo.reference || 'No CMO reference in the current extraction')}</p>
           ${program.status === 'extracted' ? `<p class="curriculum-scope">${escapeHtml(version?.effective_ay || version?.effective_ay_note || 'Effective year not stated')} · ${escapeHtml(version?.stats?.course_count ?? program.course_count ?? 0)} course rows · extracted from pages ${escapeHtml(version?.source?.pages || 'not recorded')}</p>` : `<p class="curriculum-scope">${escapeHtml(program.note || 'No PSG curriculum has been extracted for this program.')}</p>`}

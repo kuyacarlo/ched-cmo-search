@@ -12,6 +12,9 @@ import { emptyBlock, errorBlock, errorMessage, escapeHtml, icon, loadingBlock } 
 import {
   categoryChipHtml,
   featuredYears,
+  menuSelectHtml,
+  mountMenuSelect,
+  programCardHtml,
   resolveCategories,
   sanitizeCategory,
   sanitizeYear,
@@ -27,10 +30,16 @@ export function mountHome(root, ctx) {
   const years = discovery?.years || null;
   const yearList = years ? seriesYears(years) : [];
 
+  const mode = ctx.query.dataset === 'curricula' ? 'curricula' : 'orders';
+
   const state = {
     year: sanitizeYear(ctx.query.year, years),
     category: sanitizeCategory(ctx.query.category, categories),
     sort: ctx.query.sort === 'oldest' ? 'oldest' : 'newest',
+    discipline: (ctx.query.discipline || '').trim(),
+    programQuery: (ctx.query.pq || '').trim(),
+    programs: null,
+    programsError: null,
     items: [],
     total: null,
     loading: false,
@@ -75,39 +84,47 @@ export function mountHome(root, ctx) {
       <div class="search-panel">
         <div class="search-panel-intro">
           <div class="search-panel-copy">
-            <h2 class="headline-sm">Search memorandum orders</h2>
-            <p class="muted-sm">Use a CMO number, policy topic, or program name.</p>
+            <h2 class="headline-sm">${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</h2>
+            <p class="muted-sm">${mode === 'curricula' ? 'Filter programs by name, abbreviation, discipline, or alias.' : 'Use a CMO number, policy topic, or program name.'}</p>
           </div>
         </div>
         <form class="home-search-form" role="search" novalidate>
           <div class="search-field search-field-lg">
             ${icon('search', 'input-icon')}
-            <label class="sr-only" for="home-search-input">Search memorandum orders</label>
-            <input id="home-search-input" type="search" autocomplete="off" placeholder='Search CMO 46 s.2012, "teacher education", or "scholarship"' />
+            <label class="sr-only" for="home-search-input">${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</label>
+            <input id="home-search-input" type="search" autocomplete="off" placeholder='${mode === 'curricula' ? 'BS Civil Engineering, "business", or "allied health"' : 'Search CMO 46 s.2012, "teacher education", or "scholarship"'}' />
             <button type="submit" class="btn-primary">
               <span>Search</span>${icon('arrow_forward', 'btn-icon')}
             </button>
           </div>
           <p class="form-error" data-search-error role="alert" hidden></p>
           <div class="home-controls">
-            <label class="field">
-              <span class="field-label">Browse</span>
-              <select id="home-browse-select" class="input-control">
-                <option value="orders">Memorandum Orders</option>
-                <option value="curricula">Program Curriculums</option>
-                <option value="categories">Categories</option>
-                <option value="years">Year Index</option>
-              </select>
-            </label>
-            <label class="field">
-              <span class="field-label">Year</span>
-              <select id="home-year-select" class="input-control">
-                <option value="">Any year</option>
-                ${allYears.map((y) => `<option value="${y}">${y}</option>`).join('')}
-              </select>
-            </label>
+            ${menuSelectHtml({
+              id: 'browse',
+              label: 'Browse',
+              ariaLabel: 'Browse resource type',
+              value: mode === 'curricula' ? 'curricula' : 'orders',
+              options: [
+                { value: 'orders', label: 'Memorandum Orders' },
+                { value: 'curricula', label: 'Program Curriculums' },
+                { value: 'categories', label: 'Categories' },
+                { value: 'years', label: 'Year Index' },
+              ],
+            })}
+            ${mode === 'orders'
+              ? menuSelectHtml({
+                  id: 'year',
+                  label: 'Year',
+                  ariaLabel: 'Filter by year',
+                  value: state.year,
+                  options: [
+                    { value: '', label: 'Any year' },
+                    ...allYears.map((y) => ({ value: String(y), label: String(y) })),
+                  ],
+                })
+              : ''}
           </div>
-          <p class="helper">Try “teacher education”, “scholarship”, “Curriculum program”, or “CMO No. 46, Series of 2012”.</p>
+          <p class="helper">${mode === 'curricula' ? 'Try a program name, abbreviation, or discipline.' : 'Try “teacher education”, “scholarship”, “Curriculum program”, or “CMO No. 46, Series of 2012”.'}</p>
         </form>
       </div>
     </section>
@@ -122,20 +139,25 @@ export function mountHome(root, ctx) {
 
       <div class="toolbar">
         <div class="segmented" role="group" aria-label="Browse mode">
-          <a href="/memorandum-orders" class="seg active" aria-current="page">Memorandum Orders</a>
-          <a href="/curricula" class="seg">Program Curriculums</a>
+          <a href="/" class="seg${mode === 'orders' ? ' active' : ''}"${mode === 'orders' ? ' aria-current="page"' : ''}>Memorandum Orders</a>
+          <a href="/?dataset=curricula" class="seg${mode === 'curricula' ? ' active' : ''}"${mode === 'curricula' ? ' aria-current="page"' : ''}>Program Curriculums</a>
         </div>
-        <label class="sort-chip">
-          <span>Sort:</span>
-          <select id="home-sort">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-          </select>
-          ${icon('expand_more', 'select-chevron')}
-        </label>
+        ${mode === 'orders'
+          ? menuSelectHtml({
+              id: 'sort',
+              label: 'Sort',
+              value: state.sort,
+              options: [
+                { value: 'newest', label: 'Newest first' },
+                { value: 'oldest', label: 'Oldest first' },
+              ],
+            })
+          : ''}
       </div>
 
       <div class="filter-panel">
+        ${mode === 'orders'
+          ? `
         <div class="filter-row">
           <span class="filter-label">Year</span>
           <div class="chips" data-year-chips>
@@ -145,9 +167,14 @@ export function mountHome(root, ctx) {
         <div class="filter-row filter-row-divider">
           <span class="filter-label">Category</span>
           <div class="chips" data-cat-chips>
-            ${categories.map((slug) => categoryChipHtml(slug, { pill: true, active: slug === state.category, count: store.peekCategoryCount(slug) })).join('')}
+            ${categories.map((slug) => categoryChipHtml(slug, { active: slug === state.category, count: store.peekCategoryCount(slug) })).join('')}
           </div>
-        </div>
+        </div>`
+          : `
+        <div class="filter-row">
+          <span class="filter-label">Discipline</span>
+          <div class="chips" data-discipline-chips><span class="muted-sm">Loading…</span></div>
+        </div>`}
       </div>
 
       <div class="results-row">
@@ -155,14 +182,12 @@ export function mountHome(root, ctx) {
           <span class="tabular" data-results-count>Loading…</span>
           <button type="button" class="text-link" data-clear-filters hidden>Clear filters</button>
         </div>
-        <a href="/memorandum-orders" class="text-link-strong">Browse all records</a>
+        <a href="${mode === 'curricula' ? '/curricula' : '/memorandum-orders'}" class="text-link-strong">${mode === 'curricula' ? 'Open curriculum library' : 'Browse all records'}</a>
       </div>
 
       <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
       <div class="card-grid" data-cards></div>
-      <div class="load-more-wrap">
-        <button type="button" class="btn-pill" data-load-more hidden>Load more</button>
-      </div>
+      ${mode === 'orders' ? `<div class="load-more-wrap"><button type="button" class="btn-pill" data-load-more hidden>Load more</button></div>` : ''}
     </section>
   `;
 
@@ -172,28 +197,60 @@ export function mountHome(root, ctx) {
   const loadMoreBtn = root.querySelector('[data-load-more]');
   const yearChipsEl = root.querySelector('[data-year-chips]');
   const catChipsEl = root.querySelector('[data-cat-chips]');
-  const sortSelect = root.querySelector('#home-sort');
+  const disciplineChipsEl = root.querySelector('[data-discipline-chips]');
   const searchForm = root.querySelector('.home-search-form');
   const searchInput = root.querySelector('#home-search-input');
   const searchError = root.querySelector('[data-search-error]');
-  const browseSelect = root.querySelector('#home-browse-select');
-  const yearSelect = root.querySelector('#home-year-select');
   const liveStatus = root.querySelector('[data-live-status]');
 
-  const autoload = observeAutoload(loadMoreBtn, {
-    canLoad: () => !state.destroyed && !state.loading && !state.error && state.total !== null && state.items.length < state.total,
-    onLoad: () => loadPage(),
+  const browseMenu = mountMenuSelect(root.querySelector('[data-menu-select="browse"]'), {
+    onPick: (target) => {
+      if (target === 'curricula') ctx.navigate(routeHref('curricula'));
+      else if (target === 'categories') ctx.navigate(routeHref('categories'));
+      else if (target === 'years') ctx.navigate(routeHref('years'));
+      else ctx.navigate(routeHref('orders'));
+    },
   });
+  const yearMenu = yearChipsEl
+    ? mountMenuSelect(root.querySelector('[data-menu-select="year"]'), {
+        onPick: (value) => {
+          state.year = value;
+          applyFilterChange();
+        },
+      })
+    : null;
+  const sortMenuEl = root.querySelector('[data-menu-select="sort"]');
+  const sortMenu = sortMenuEl
+    ? mountMenuSelect(sortMenuEl, {
+        onPick: (value) => {
+          state.sort = value === 'oldest' ? 'oldest' : 'newest';
+          syncUrl();
+          loadPage({ reset: true });
+        },
+      })
+    : null;
+  const menus = [browseMenu, yearMenu, sortMenu].filter(Boolean);
 
-  sortSelect.value = state.sort;
-  if (state.year) yearSelect.value = state.year;
+  const autoload = loadMoreBtn
+    ? observeAutoload(loadMoreBtn, {
+        canLoad: () => !state.destroyed && !state.loading && !state.error && state.total !== null && state.items.length < state.total,
+        onLoad: () => loadPage(),
+      })
+    : { stop() {}, recheck() {} };
 
   function syncUrl() {
-    const href = routeHref('home', {
-      year: state.year || undefined,
-      category: state.category || undefined,
-      sort: state.sort !== 'newest' ? state.sort : undefined,
-    });
+    const href =
+      mode === 'curricula'
+        ? routeHref('home', {
+            dataset: 'curricula',
+            pq: state.programQuery || undefined,
+            discipline: state.discipline || undefined,
+          })
+        : routeHref('home', {
+            year: state.year || undefined,
+            category: state.category || undefined,
+            sort: state.sort !== 'newest' ? state.sort : undefined,
+          });
     ctx.replaceUrl(href);
   }
 
@@ -213,10 +270,10 @@ export function mountHome(root, ctx) {
   function cardHtml(doc) {
     const href = `/memorandum-orders?id=${encodeURIComponent(doc.id)}`;
     return `<article class="doc-card" data-href="${escapeHtml(href)}">
+      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
       <p class="doc-card-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
       </p>
-      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
       <div class="doc-card-foot">
         <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
         <a href="${href}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>
@@ -322,67 +379,173 @@ export function mountHome(root, ctx) {
     loadPage({ reset: true });
   }
 
-  // Category counts (cached across screens).
-  for (const slug of categories) {
-    if (store.peekCategoryCount(slug) !== null) continue;
-    store
-      .loadCategoryCount(slug)
-      .then((total) => {
-        if (state.destroyed) return;
-        const chip = catChipsEl.querySelector(`[data-category="${CSS.escape(slug)}"] .chip-count`);
-        if (chip) chip.textContent = ` (${formatNumber(total)})`;
-      })
-      .catch(() => {
-        if (state.destroyed) return;
-        const chip = catChipsEl.querySelector(`[data-category="${CSS.escape(slug)}"] .chip-count`);
-        if (chip) chip.textContent = '';
-      });
+  // ---- Program curricula mode ----
+  const programDisciplines = () =>
+    [...new Set((state.programs || []).map((p) => p.discipline || 'Unclassified'))].sort((a, b) => a.localeCompare(b));
+
+  function renderDisciplineChips() {
+    if (!disciplineChipsEl) return;
+    const list = programDisciplines();
+    if (state.discipline && !list.includes(state.discipline)) state.discipline = '';
+    disciplineChipsEl.innerHTML =
+      `<button type="button" class="chip chip-pill${state.discipline ? '' : ' active'}" data-discipline="" aria-pressed="${state.discipline ? 'false' : 'true'}">All</button>` +
+      list
+        .map(
+          (d) =>
+            `<button type="button" class="chip chip-pill${d === state.discipline ? ' active' : ''}" data-discipline="${escapeHtml(d)}" aria-pressed="${d === state.discipline}">${escapeHtml(d)}</button>`,
+        )
+        .join('');
   }
 
-  yearChipsEl.addEventListener('click', (event) => {
-    const chip = event.target.closest('[data-year]');
-    if (!chip) return;
-    const value = chip.dataset.year;
-    state.year = state.year === value ? '' : value;
-    yearSelect.value = state.year || '';
-    applyFilterChange();
-  });
+  function filteredPrograms() {
+    const q = state.programQuery.trim().toLowerCase();
+    return (state.programs || []).filter((item) => {
+      const haystack = [item.name, item.abbreviation, item.discipline, ...(item.aliases || [])]
+        .join(' ')
+        .toLowerCase();
+      const disc = item.discipline || 'Unclassified';
+      return (!q || haystack.includes(q)) && (!state.discipline || disc === state.discipline);
+    });
+  }
 
-  catChipsEl.addEventListener('click', (event) => {
-    const chip = event.target.closest('[data-category]');
-    if (!chip) return;
-    const value = chip.dataset.category;
-    state.category = state.category === value ? '' : value;
-    applyFilterChange();
-  });
+  function renderPrograms() {
+    if (state.programsError) {
+      cardsEl.innerHTML = errorBlock(`Could not load program curricula: ${errorMessage(state.programsError)}`);
+      resultsCountEl.textContent = 'Programs unavailable';
+      clearBtn.hidden = true;
+      return;
+    }
+    if (!state.programs) {
+      cardsEl.innerHTML = loadingBlock('Loading program curricula…');
+      resultsCountEl.textContent = 'Loading…';
+      return;
+    }
+    const items = filteredPrograms();
+    const filtered = Boolean(state.programQuery.trim() || state.discipline);
+    clearBtn.hidden = !filtered;
+    resultsCountEl.textContent = `${items.length} ${items.length === 1 ? 'program' : 'programs'}${filtered ? ' matching' : ''}`;
+    cardsEl.innerHTML = items.length
+      ? items.map(programCardHtml).join('')
+      : emptyBlock(
+          `<p>No programs match those filters.</p>
+           <button type="button" class="btn-outline btn-xs" data-clear-empty>Clear filters</button>`,
+        );
+    liveStatus.textContent = `${items.length} programs shown.`;
+  }
+
+  function applyProgramFilter() {
+    syncUrl();
+    renderPrograms();
+  }
+
+  async function loadPrograms() {
+    try {
+      const res = await fetch('/curricula/index.json');
+      if (!res.ok) throw new Error(`Curriculum index returned ${res.status}.`);
+      state.programs = (await res.json()).programs || [];
+    } catch (err) {
+      state.programsError = err;
+    }
+    if (state.destroyed) return;
+    renderDisciplineChips();
+    renderPrograms();
+  }
+
+  // Category counts (cached across screens).
+  if (mode === 'orders') {
+    for (const slug of categories) {
+      if (store.peekCategoryCount(slug) !== null) continue;
+      store
+        .loadCategoryCount(slug)
+        .then((total) => {
+          if (state.destroyed || !catChipsEl) return;
+          const chip = catChipsEl.querySelector(`[data-category="${CSS.escape(slug)}"] .chip-count`);
+          if (chip) chip.textContent = ` (${formatNumber(total)})`;
+        })
+        .catch(() => {
+          if (state.destroyed || !catChipsEl) return;
+          const chip = catChipsEl.querySelector(`[data-category="${CSS.escape(slug)}"] .chip-count`);
+          if (chip) chip.textContent = '';
+        });
+    }
+  }
+
+  if (mode === 'orders') {
+    yearChipsEl.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-year]');
+      if (!chip) return;
+      const value = chip.dataset.year;
+      state.year = state.year === value ? '' : value;
+      yearMenu.setValue(state.year);
+      applyFilterChange();
+    });
+
+    catChipsEl.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-category]');
+      if (!chip) return;
+      const value = chip.dataset.category;
+      state.category = state.category === value ? '' : value;
+      applyFilterChange();
+    });
+  } else {
+    disciplineChipsEl.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-discipline]');
+      if (!chip) return;
+      state.discipline = chip.dataset.discipline || '';
+      for (const el of disciplineChipsEl.querySelectorAll('[data-discipline]')) {
+        const active = el === chip;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-pressed', String(active));
+      }
+      applyProgramFilter();
+    });
+
+    searchInput.addEventListener('input', (event) => {
+      state.programQuery = event.currentTarget.value;
+      applyProgramFilter();
+    });
+    if (state.programQuery) searchInput.value = state.programQuery;
+  }
 
   clearBtn.addEventListener('click', () => {
+    if (mode === 'curricula') {
+      state.discipline = '';
+      state.programQuery = '';
+      searchInput.value = '';
+      renderDisciplineChips();
+      applyProgramFilter();
+      return;
+    }
     state.year = '';
     state.category = '';
-    yearSelect.value = '';
+    yearMenu.setValue('');
     applyFilterChange();
   });
 
-  sortSelect.addEventListener('change', () => {
-    state.sort = sortSelect.value === 'oldest' ? 'oldest' : 'newest';
-    syncUrl();
-    loadPage({ reset: true });
-  });
-
-  loadMoreBtn.addEventListener('click', () => {
-    if (!state.loading) loadPage();
-  });
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      if (!state.loading) loadPage();
+    });
+  }
 
   cardsEl.addEventListener('click', (event) => {
-    if (event.target.closest('[data-retry]')) {
+    if (mode === 'orders' && event.target.closest('[data-retry]')) {
       loadPage({ reset: state.items.length === 0 });
       return;
     }
     if (event.target.closest('[data-clear-empty]')) {
-      state.year = '';
-      state.category = '';
-      yearSelect.value = '';
-      applyFilterChange();
+      if (mode === 'curricula') {
+        state.discipline = '';
+        state.programQuery = '';
+        searchInput.value = '';
+        renderDisciplineChips();
+        applyProgramFilter();
+      } else {
+        state.year = '';
+        state.category = '';
+        yearMenu.setValue('');
+        applyFilterChange();
+      }
       return;
     }
     if (event.target.closest('a, button, select, input')) return;
@@ -393,8 +556,13 @@ export function mountHome(root, ctx) {
   searchForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const q = searchInput.value.trim();
-    const year = yearSelect.value;
     searchError.hidden = true;
+    if (mode === 'curricula') {
+      state.programQuery = q;
+      applyProgramFilter();
+      return;
+    }
+    const year = state.year;
     if (q) {
       if (q.length < 2) {
         searchError.textContent = 'Enter at least 2 characters to search.';
@@ -408,21 +576,19 @@ export function mountHome(root, ctx) {
     }
   });
 
-  browseSelect.addEventListener('change', () => {
-    const target = browseSelect.value;
-    if (target === 'curricula') ctx.navigate(routeHref('curricula'));
-    else if (target === 'categories') ctx.navigate(routeHref('categories'));
-    else if (target === 'years') ctx.navigate(routeHref('years'));
-    else ctx.navigate(routeHref('orders'));
-  });
-
-  updateToolbar();
-  if (state.year || state.category) clearBtn.hidden = false;
-  syncUrl();
-  loadPage({ reset: true });
+  if (mode === 'curricula') {
+    syncUrl();
+    void loadPrograms();
+  } else {
+    updateToolbar();
+    if (state.year || state.category) clearBtn.hidden = false;
+    syncUrl();
+    loadPage({ reset: true });
+  }
 
   return () => {
     state.destroyed = true;
     autoload.stop();
+    for (const menu of menus) menu.destroy();
   };
 }

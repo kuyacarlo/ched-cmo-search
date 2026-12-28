@@ -164,10 +164,10 @@ export function mountYears(root, ctx) {
   function spotCardHtml(doc, year) {
     const href = routeHref('orders', { id: doc.id, year });
     return `<article class="spot-card" data-href="${escapeHtml(href)}">
+      <h4 class="spot-card-title">${escapeHtml(doc.title)}</h4>
       <p class="spot-card-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
       </p>
-      <h4 class="spot-card-title">${escapeHtml(doc.title)}</h4>
       <div class="spot-card-foot">
         <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
         <a href="${href}" class="text-link-strong">Open</a>
