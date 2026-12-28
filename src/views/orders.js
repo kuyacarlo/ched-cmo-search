@@ -674,13 +674,22 @@ export function mountOrders(root, ctx) {
     });
     editForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const diff = computeDocumentEditDiff(event.currentTarget, baselineDoc);
-      if (diff.error) {
-        setFormMessage(diff.error);
+      const displayedDiff = computeDocumentEditDiff(event.currentTarget, baselineDoc);
+      if (displayedDiff.error) {
+        setFormMessage(displayedDiff.error);
         return;
       }
-      if (Object.keys(diff.changes).length === 0) {
+      if (Object.keys(displayedDiff.changes).length === 0) {
         setFormMessage('No fields were changed. Edit at least one field before saving.');
+        return;
+      }
+      const canonicalDiff = computeDocumentEditDiff(event.currentTarget, canonicalDoc);
+      if (canonicalDiff.error) {
+        setFormMessage(canonicalDiff.error);
+        return;
+      }
+      if (Object.keys(canonicalDiff.changes).length === 0) {
+        setFormMessage('All fields match the original record. Use “Remove saved correction” instead.');
         return;
       }
       const form = new FormData(event.currentTarget);
@@ -700,7 +709,7 @@ export function mountOrders(root, ctx) {
         const response = await fetch('/api/v1/document-edits', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: `Bearer ${password}` },
-          body: JSON.stringify({ id: doc.id, changes: diff.changes, reason }),
+          body: JSON.stringify({ id: doc.id, changes: canonicalDiff.changes, reason }),
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error?.message || `Save failed (${response.status}).`);
