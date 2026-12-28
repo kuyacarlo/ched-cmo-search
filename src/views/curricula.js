@@ -133,6 +133,7 @@ export function mountCurricula(root, ctx) {
         </div>
 
         <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
+        <h2 class="sr-only">Programs</h2>
         <div class="card-grid" data-cards></div>
       </section>`;
 
@@ -237,13 +238,13 @@ export function mountCurricula(root, ctx) {
         </tr>`;
       }).join('');
       return `<section class="curriculum-term">
-        <h3>${escapeHtml(term.year_label || `Year ${term.year}`)} · ${escapeHtml(term.term_label || `Semester ${term.semester}`)} <span>${(term.courses || []).length} courses${term.page ? ` · source page ${escapeHtml(term.page)}` : ''}</span></h3>
+        <h2 class="curriculum-term-title">${escapeHtml(term.year_label || `Year ${term.year}`)} · ${escapeHtml(term.term_label || `Semester ${term.semester}`)} <span>${(term.courses || []).length} courses${term.page ? ` · source page ${escapeHtml(term.page)}` : ''}</span></h2>
         <div class="table-wrap"><table class="curriculum-table"><thead><tr>${cols.map((column) => `<th>${escapeHtml(column.label)}</th>`).join('')}<th>Review</th></tr></thead><tbody>${rows}</tbody></table></div>
       </section>`;
     }).join('');
     root.innerHTML = `
       <section class="wrap section-pad curriculum-detail">
-        <a class="text-link-strong" href="${routeHref('curricula')}">← All programs</a>
+        <a class="text-link-strong back-link" href="${routeHref('curricula')}">← All programs</a>
         <header class="curriculum-detail-head">
           <h1 class="display">${escapeHtml(program.name)}</h1>
           <p class="lede">${escapeHtml(cmo.reference || 'No CMO reference in the current extraction')}</p>

@@ -219,11 +219,11 @@ function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0, canonicalDoc 
 
   return `<div class="reader-panel">
     <div class="reader-head">
-      <p class="reader-kicker">
+      <h2 class="reader-title">${escapeHtml(doc.title)}</h2>
+      <p class="reader-meta-row">
         <span class="mono-muted tabular">${escapeHtml(doc.cmoReference || '—')}</span>
         <button type="button" class="cat-chip cat-chip-button" data-filter-category="${escapeHtml(doc.category || '')}">${escapeHtml(categoryLabel(doc.category))}</button>
       </p>
-      <h2 class="reader-title">${escapeHtml(doc.title)}</h2>
       <div class="reader-actions">
         <button type="button" class="btn-outline btn-sm" data-cite>
           ${icon('content_copy', 'btn-icon')}<span data-copy-label>Cite CMO</span>
@@ -246,7 +246,7 @@ function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0, canonicalDoc 
       </div>
     </div>
     <section class="document-editor" data-document-editor hidden>
-      <div class="document-editor-head"><div><p class="eyebrow">Shared record correction</p><h3>Edit this memorandum order</h3></div><button class="btn-quiet" type="button" data-close-document-editor>Close</button></div>
+      <div class="document-editor-head"><div><h3>Edit this memorandum order</h3><p class="muted-sm">Shared record correction</p></div><button class="btn-quiet" type="button" data-close-document-editor>Close</button></div>
       <p class="muted-sm">Changes appear to everyone using Kurso. Check the official PDF, enter only the corrections, and explain the source or reason.</p>
       <form data-document-edit-form>
         <div class="document-edit-fields">
@@ -359,7 +359,7 @@ export function mountOrders(root, ctx) {
           <div class="chips" data-year-chips>
             ${yearButtons.map((y) => yearChipHtml(y, { active: String(y) === state.year })).join('')}
           </div>
-          <span class="filter-divider" aria-hidden="true">|</span>
+          <span class="filter-divider" aria-hidden="true"></span>
           <span class="filter-label">Category</span>
           <div class="chips" data-cat-chips>
             ${categories
@@ -475,11 +475,11 @@ export function mountOrders(root, ctx) {
     ].filter(Boolean).join('');
     return `<article class="list-card${active ? ' active' : ''}" data-doc-id="${escapeHtml(displayDoc.id)}">
       <button type="button" class="list-card-button" data-doc-id="${escapeHtml(displayDoc.id)}" aria-pressed="${active}" aria-label="${escapeHtml(`${displayDoc.cmoReference} — ${displayDoc.title}`)}">
+        <span class="list-card-title">${escapeHtml(displayDoc.title)}</span>
         <span class="list-card-top">
           <span class="tabular">${escapeHtml(displayDoc.cmoReference)}</span>
           ${badges ? `<span class="list-card-badges">${badges}</span>` : ''}
         </span>
-        <span class="list-card-title">${escapeHtml(displayDoc.title)}</span>
       </button>
       <div class="list-card-foot">
         <button type="button" class="cat-chip cat-chip-button" data-filter-category="${escapeHtml(displayDoc.category || '')}">${escapeHtml(categoryLabel(displayDoc.category))}</button>

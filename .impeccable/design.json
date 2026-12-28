@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T07:25:00+08:00",
+  "title": "Design System: Kurso Index",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Ink White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#ffffff"]
+      },
+      "accent-blue": {
+        "role": "primary",
+        "displayName": "Policy Cobalt",
+        "canonical": "#2563eb",
+        "tonalRamp": ["#0b1a3d", "#142e69", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#dbeafe"]
+      },
+      "accent-amber": {
+        "role": "secondary",
+        "displayName": "Draft Amber",
+        "canonical": "#f59e0b",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fef3c7"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Slate Canvas",
+        "canonical": "#0f172a",
+        "tonalRamp": ["#020617", "#0b1120", "#0f172a", "#1e293b", "#263348", "#334155", "#475569", "#64748b"]
+      },
+      "surface-container": {
+        "role": "neutral",
+        "displayName": "Slate Panel",
+        "canonical": "#1e293b",
+        "tonalRamp": ["#0b1120", "#0f172a", "#1e293b", "#263348", "#334155", "#475569", "#64748b", "#94a3b8"]
+      },
+      "on-surface-variant": {
+        "role": "neutral",
+        "displayName": "Muted Slate Ink",
+        "canonical": "#94a3b8",
+        "tonalRamp": ["#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Slate Hairline",
+        "canonical": "#334155",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Serif", "purpose": "Page hero titles (h1.display)." },
+      "display-sm": { "displayName": "Display Small", "purpose": "App-view page title on Memorandum Orders." },
+      "headline-lg": { "displayName": "Headline Large", "purpose": "Section headings and Curricula index title." },
+      "title-card": { "displayName": "Card Title Serif", "purpose": "Document and program card titles." },
+      "body": { "displayName": "Body Sans", "purpose": "Prose, ledes, reader text, and table rows." },
+      "label": { "displayName": "UI Label", "purpose": "Field labels, filter labels, table headers (0.75rem floor)." },
+      "mono": { "displayName": "Citation Mono", "purpose": "CMO references, tabular counts, URLs, and code." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "dur-fast", "value": "150ms", "purpose": "Hover, border, and toggle state transitions." },
+      { "name": "ease-fast", "value": "ease-out", "purpose": "Crisp deceleration for Operate-mode controls." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "40rem" },
+      { "name": "md", "value": "48rem" },
+      { "name": "lg", "value": "64rem" },
+      { "name": "xl", "value": "100rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast action button for search submission and saving edits.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><span>Search</span><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; padding: 0.5rem 1rem; border: 0; border-radius: var(--radius-md, 0.5rem); background: var(--primary, #fff); color: var(--on-primary, #0f172a); font: 600 0.8125rem/1.3 var(--font-body, Inter, sans-serif); cursor: pointer; transition: background 150ms ease-out; } .ds-btn-primary:hover { background: var(--primary-hover, #e2e8f0); } .ds-btn-primary:focus-visible { outline: 0.125rem solid var(--accent-blue, #2563eb); outline-offset: 0.125rem; } .ds-icon { width: 1.1em; height: 1.1em; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action button such as Cite CMO, Edit this CMO, and export links.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\">Cite CMO</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; padding: 0.5rem 1rem; border: 0.0625rem solid var(--border, #334155); border-radius: var(--radius-md, 0.5rem); background: transparent; color: var(--on-surface, #fff); font: 500 0.8125rem/1.3 var(--font-body, Inter, sans-serif); cursor: pointer; transition: border-color 150ms ease-out; } .ds-btn-outline:hover { border-color: var(--on-surface, #fff); } .ds-btn-outline:focus-visible { outline: 0.125rem solid var(--accent-blue, #2563eb); outline-offset: 0.125rem; }"
+    },
+    {
+      "name": "Filter Chip (Active & Rest)",
+      "kind": "chip",
+      "refersTo": "chip-active",
+      "description": "Unified pill filter chip for years, policy categories, and curriculum disciplines.",
+      "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><button type=\"button\" class=\"ds-chip ds-chip-active\" aria-pressed=\"true\">2017</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">2025</button></div>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; min-height: 2.125rem; padding: 0.35rem 0.75rem; border: 0.0625rem solid var(--border, #334155); border-radius: 9999rem; background: transparent; color: var(--on-surface, #fff); font: 500 0.75rem/1.4 var(--font-body, Inter, sans-serif); cursor: pointer; transition: border-color 150ms ease-out, background 150ms ease-out; } .ds-chip:hover { border-color: var(--on-surface, #fff); } .ds-chip-active { background: var(--accent-blue, #2563eb); border-color: var(--accent-blue, #2563eb); color: var(--on-accent-blue, #fff); } .ds-chip:focus-visible { outline: 0.125rem solid var(--accent-blue, #2563eb); outline-offset: 0.125rem; }"
+    },
+    {
+      "name": "Segmented Toggle",
+      "kind": "custom",
+      "refersTo": "chip-active",
+      "description": "In-place dataset toggle between Memorandum Orders and Program Curriculums.",
+      "html": "<div class=\"ds-seg-group\" role=\"group\" aria-label=\"Browse mode\"><a class=\"ds-seg ds-seg-active\" href=\"#\" aria-current=\"page\">Memorandum Orders</a><a class=\"ds-seg\" href=\"#\">Program Curriculums</a></div>",
+      "css": ".ds-seg-group { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 0.0625rem solid var(--border, #334155); border-radius: 9999rem; background: var(--surface-container, #1e293b); } .ds-seg { display: inline-flex; align-items: center; min-height: 2.125rem; padding: 0.35rem 0.9rem; border-radius: 9999rem; color: var(--on-surface-variant, #94a3b8); text-decoration: none; font: 500 0.75rem/1.4 var(--font-body, Inter, sans-serif); } .ds-seg-active { background: var(--accent-blue, #2563eb); color: var(--on-accent-blue, #fff); } .ds-seg:focus-visible { outline: 0.125rem solid var(--accent-blue, #2563eb); outline-offset: 0.125rem; }"
+    },
+    {
+      "name": "Pill Menu Select",
+      "kind": "input",
+      "refersTo": "menu-select",
+      "description": "Two-line pill dropdown replacing raw native selects on Home and Full Text.",
+      "html": "<button type=\"button\" class=\"ds-menu-btn\" aria-haspopup=\"listbox\" aria-expanded=\"false\"><span class=\"ds-menu-label\">Year</span><span class=\"ds-menu-val\">Any year</span><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"m6 9 6 6 6-6\"/></svg></button>",
+      "css": ".ds-menu-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.375rem 0.875rem; border: 0.0625rem solid var(--border, #334155); border-radius: 9999rem; background: var(--surface-container, #1e293b); color: var(--on-surface, #fff); font: 500 0.8125rem/1.3 var(--font-body, Inter, sans-serif); cursor: pointer; } .ds-menu-btn:hover { border-color: var(--on-surface, #fff); } .ds-menu-label { color: var(--on-surface-variant, #94a3b8); font-size: 0.75rem; font-weight: 600; } .ds-menu-val { font-weight: 600; } .ds-icon { width: 1.1em; height: 1.1em; }"
+    },
+    {
+      "name": "Document Card (Title First)",
+      "kind": "card",
+      "refersTo": "card-doc",
+      "description": "Browse card with serif heading first, tabular CMO citation below, and category + open footer.",
+      "html": "<article class=\"ds-doc-card\"><h3 class=\"ds-doc-title\"><a href=\"#\">Policy-Standard to Enhance Quality Assurance (QA) in Philippine Higher Education</a></h3><p class=\"ds-doc-meta\">CMO No. 46, Series of 2012</p><div class=\"ds-doc-foot\"><span class=\"ds-cat\">Administrative &amp; Governance</span><a href=\"#\" class=\"ds-open\">Open →</a></div></article>",
+      "css": ".ds-doc-card { display: flex; flex-direction: column; gap: 0.65rem; padding: 1.25rem; border: 0.0625rem solid var(--border, #334155); border-radius: 1rem; background: var(--surface-container, #1e293b); color: var(--on-surface, #fff); transition: border-color 150ms ease-out; } .ds-doc-card:hover { border-color: var(--on-surface, #fff); } .ds-doc-title { margin: 0; font: 600 1.0625rem/1.35 \"Source Serif 4\", Georgia, serif; } .ds-doc-title a { color: inherit; text-decoration: none; } .ds-doc-title a:hover { text-decoration: underline; } .ds-doc-meta { margin: 0; font: 500 0.8125rem/1.4 \"JetBrains Mono\", monospace; color: var(--on-surface-variant, #94a3b8); font-variant-numeric: tabular-nums; } .ds-doc-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; } .ds-cat { padding: 0.25rem 0.6rem; border: 0.0625rem solid var(--border, #334155); border-radius: 9999rem; font: 500 0.75rem/1.3 var(--font-body, Inter, sans-serif); color: var(--on-surface-variant, #94a3b8); } .ds-open { color: var(--on-surface, #fff); font: 600 0.75rem/1.3 var(--font-body, Inter, sans-serif); text-decoration: underline; }"
+    },
+    {
+      "name": "Top Header Navigation",
+      "kind": "nav",
+      "refersTo": "button-outline",
+      "description": "Single-row sticky header focusing on the five primary research routes.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-brand\">Kurso Index</span><nav class=\"ds-nav-links\" aria-label=\"Primary\"><a href=\"#\" class=\"ds-nav-link ds-nav-active\" aria-current=\"page\">Memorandum Orders</a><a href=\"#\" class=\"ds-nav-link\">Curricula</a><a href=\"#\" class=\"ds-nav-link\">Categories</a><a href=\"#\" class=\"ds-nav-link\">Year Index</a><a href=\"#\" class=\"ds-nav-link\">Full Text</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 1.5rem; min-height: 4rem; padding: 0 1.25rem; border-bottom: 0.0625rem solid var(--border, #334155); background: var(--surface, #0f172a); color: var(--on-surface, #fff); font-family: var(--font-body, Inter, sans-serif); } .ds-brand { font-weight: 700; font-size: 1rem; white-space: nowrap; } .ds-nav-links { display: flex; gap: 1.25rem; } .ds-nav-link { display: inline-flex; align-items: center; min-height: 2.5rem; color: var(--on-surface-variant, #94a3b8); text-decoration: none; font-size: 0.875rem; font-weight: 500; border-bottom: 0.125rem solid transparent; } .ds-nav-link:hover { color: var(--on-surface, #fff); } .ds-nav-active { color: var(--on-surface, #fff); border-bottom-color: var(--on-surface, #fff); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Open Policy Ledger",
+    "overview": "Kurso Index is a flat, dark-slate civic policy archive modeled on legal-reference ergonomics (JURIS.ph) for Philippine CHED Memorandum Orders and PSG program curricula. Its surface modes are Operate (search, filter, browse, edit corrections) and Read (OCR Markdown documents, embedded PDFs, structured course tables). Decoration gives way to scanning speed, clear active states, legible typography, and verifiable source links.\n\nA tuned light theme (data-theme=\"light\") mirrors the same surface hierarchy, borders, and contrast invariants so daytime readers get crisp paper-slate parity without inverting colors blindly.",
+    "keyCharacteristics": [
+      "Dark slate default (#0f172a canvas, #1e293b panels, #263348 active/raised panels) with a persisted light theme toggle (#f8fafc / #ffffff / #e2e8f0).",
+      "Editorial serif document titles (Source Serif 4) paired with clean UI sans (Inter) and tabular monospace identifiers (JetBrains Mono).",
+      "Flat surfaces separated strictly by 0.0625rem crisp borders and tonal steps — zero gradients, glows, glassmorphism, or decorative shadows.",
+      "Title-first cards and reader headers with zero eyebrows/kickers above h1–h3.",
+      "Laptop-first readable density (1rem body, 0.75rem strict floor) that transposes cleanly down to 320px phones with 2.75rem touch targets."
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "Accent blue (#2563eb) is reserved for focus rings, active segmented modes, and selected filter chips — never decorative backgrounds or multi-line links.", "section": "colors" },
+      { "name": "The Status-With-Word Rule", "body": "Semantic amber, green, or red never carries meaning by color alone; a concise text label always sits beside it.", "section": "colors" },
+      { "name": "The Tabular Citation Rule", "body": "All counts, years, scores, and CMO reference numbers use font-variant-numeric: tabular-nums and stay on JetBrains Mono where they act as identifiers.", "section": "typography" },
+      { "name": "The Floor Rule", "body": "Body copy is at least 1rem. Supporting labels, badges, captions, and table cells never drop below 0.75rem.", "section": "typography" },
+      { "name": "The Zero-Shadow Border Rule", "body": "Panels, cards, dropdowns, and inline editors use a 0.0625rem border and tonal surface shift instead of box-shadow. The sole focus affordance is :focus-visible outline (0.125rem solid var(--accent-blue)).", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use relative CSS units (rem, em, ch, %, viewport units) exclusively in src/style.css — zero px values.",
+      "Do place headings (h1–h3) first inside every block, card, reader header, and editor header.",
+      "Do verify every UI change in a real browser at 1440×900, 390×844, and 320×568 in both dark and light themes, checking overflow, targets, contrast, and console cleanliness.",
+      "Do keep one consistent control vocabulary (menuSelectHtml pill dropdowns, pill chips, flat bordered panels) across all browse and search screens.",
+      "Do keep developer endpoints (Public API, API Docs, MCP Server) reachable via secondary footer and mobile-nav links rather than crowding primary researcher nav."
+    ],
+    "donts": [
+      "Don't place eyebrows, kickers, badges, numbers, or icon tiles above any h1–h3 heading.",
+      "Don't use gradients, gradient text, radial glows, glassmorphism, backdrop blur, decorative grids, nested cards, or box-shadow combined with borders.",
+      "Don't use px units in shipped CSS or set any font-size below 0.75rem (body stays >= 1rem).",
+      "Don't use colored rounded squircles containing only text or an icon, emoji as icons, or slogan/marketing copy.",
+      "Don't fabricate corpus totals, unindexed records, or placeholder tokens ([PRICE], [URL], TODO)."
+    ]
+  }
+}

@@ -139,7 +139,7 @@ export function mountHome(root, ctx) {
 
       <div class="toolbar">
         <div class="segmented" role="group" aria-label="Browse mode">
-          <a href="${mode === 'curricula' ? '/' : '/memorandum-orders'}" class="seg${mode === 'orders' ? ' active' : ''}"${mode === 'orders' ? ' aria-current="page"' : ''}>Memorandum Orders</a>
+          <a href="/" class="seg${mode === 'orders' ? ' active' : ''}"${mode === 'orders' ? ' aria-current="page"' : ''}>Memorandum Orders</a>
           <a href="/?dataset=curricula" class="seg${mode === 'curricula' ? ' active' : ''}"${mode === 'curricula' ? ' aria-current="page"' : ''}>Program Curriculums</a>
         </div>
         ${mode === 'orders'
@@ -270,10 +270,10 @@ export function mountHome(root, ctx) {
   function cardHtml(doc) {
     const href = `/memorandum-orders?id=${encodeURIComponent(doc.id)}`;
     return `<article class="doc-card" data-href="${escapeHtml(href)}">
+      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
       <p class="doc-card-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
       </p>
-      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
       <div class="doc-card-foot">
         <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
         <a href="${href}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>

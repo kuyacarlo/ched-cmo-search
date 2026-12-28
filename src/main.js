@@ -1,7 +1,7 @@
 // App entry: shell, theme, mobile nav, routing, and view mounting.
 import { createApi } from './api.js';
 import { formatNumber, formatYearRange } from './catalog.js';
-import { NAV_ITEMS, matchRoute, navItemFor, parseQuery } from './router.js';
+import { NAV_ITEMS, SECONDARY_NAV_ITEMS, matchRoute, navItemFor, parseQuery } from './router.js';
 import { createStore } from './store.js';
 import { icon, loadingBlock } from './ui.js';
 import { mountApi } from './views/api.js';
@@ -52,6 +52,11 @@ function shellHtml() {
       (item) =>
         `<a class="${className}" href="${item.href}" data-nav-name="${item.name}">${item.label}</a>`,
     ).join('');
+  const secondaryLinks = (className) =>
+    SECONDARY_NAV_ITEMS.map(
+      (item) =>
+        `<a class="${className}" href="${item.href}" data-secondary-nav-name="${item.name}">${item.label}</a>`,
+    ).join('');
   return `
     <div class="page">
       <a class="skip-link" href="#main">Skip to content</a>
@@ -88,6 +93,9 @@ function shellHtml() {
         <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile primary" hidden>
           <div class="wrap mobile-nav-inner">
             ${navLinks('mobile-nav-link')}
+            <div class="mobile-nav-divider" aria-hidden="true"></div>
+            <span class="mobile-nav-section-label">Developers</span>
+            ${secondaryLinks('mobile-nav-link mobile-nav-link-secondary')}
             <a class="mobile-nav-source" href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">
               <span>Source records</span>${icon('north_east', 'btn-icon')}
             </a>
@@ -99,9 +107,15 @@ function shellHtml() {
 
       <footer class="site-footer">
         <div class="wrap footer-inner">
-          <div class="footer-left">
-            <span class="footer-brand">Kurso Index</span>
-            <span data-footer-line>independent higher education policy research</span>
+          <div class="footer-top">
+            <div class="footer-left">
+              <span class="footer-brand">Kurso Index</span>
+              <span data-footer-line>independent higher education policy research</span>
+            </div>
+            <nav class="footer-dev-nav" aria-label="Developer resources">
+              <span class="footer-dev-label">Developers</span>
+              ${secondaryLinks('footer-dev-link')}
+            </nav>
           </div>
           <p class="footer-legal">Kurso Index is an independent higher education policy research service, not a government website. Sourced from <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a>. Released to the Public Domain.</p>
         </div>
@@ -202,6 +216,13 @@ function updateNav(routeName) {
   const active = navItemFor(routeName)?.name || null;
   for (const link of document.querySelectorAll('[data-nav-name]')) {
     const isActive = link.dataset.navName === active;
+    link.classList.toggle('active', isActive);
+    if (isActive) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  const secondaryActive = SECONDARY_NAV_ITEMS.find((item) => item.matches.includes(routeName))?.name || null;
+  for (const link of document.querySelectorAll('[data-secondary-nav-name]')) {
+    const isActive = link.dataset.secondaryNavName === secondaryActive;
     link.classList.toggle('active', isActive);
     if (isActive) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');

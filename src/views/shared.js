@@ -56,8 +56,8 @@ export function programCardHtml(item) {
   const href = routeHref('curricula', { program: item.slug });
   const status = item.status === 'extracted' ? 'PSG extracted' : 'No PSG data yet';
   return `<article class="doc-card" data-href="${escapeHtml(href)}">
-    <p class="doc-card-meta"><span>${escapeHtml(item.discipline || 'Unclassified')}</span><span>${escapeHtml(status)}</span></p>
     <h3 class="doc-card-title"><a href="${escapeHtml(href)}">${escapeHtml(item.name)}</a></h3>
+    <p class="doc-card-meta"><span>${escapeHtml(item.discipline || 'Unclassified')}</span><span>${escapeHtml(status)}</span></p>
     <div class="doc-card-foot">
       <span class="cat-chip">${escapeHtml(`${item.course_count ?? 0} courses · ${item.term_count ?? 0} terms`)}</span>
       <a href="${escapeHtml(href)}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>

@@ -13,12 +13,16 @@ export const ROUTES = Object.freeze({
 
 export const NAV_ITEMS = Object.freeze([
   { name: 'orders', label: 'Memorandum Orders', href: '/memorandum-orders', matches: ['home', 'orders'] },
+  { name: 'curricula', label: 'Curricula', href: '/curricula', matches: ['curricula'] },
   { name: 'categories', label: 'Categories', href: '/categories', matches: ['categories'] },
   { name: 'years', label: 'Year Index', href: '/year-index', matches: ['years'] },
   { name: 'fulltext', label: 'Full Text', href: '/full-text', matches: ['fulltext'] },
-  { name: 'curricula', label: 'Curricula', href: '/curricula', matches: ['curricula'] },
-  { name: 'api', label: 'API', href: '/public-api', matches: ['api'] },
-  { name: 'mcp', label: 'MCP', href: '/mcp-server', matches: ['mcp'] },
+]);
+
+export const SECONDARY_NAV_ITEMS = Object.freeze([
+  { name: 'api', label: 'Public API', href: '/public-api', matches: ['api'] },
+  { name: 'apidocs', label: 'API Docs', href: '/api/docs', matches: [], external: true },
+  { name: 'mcp', label: 'MCP Server', href: '/mcp-server', matches: ['mcp'] },
 ]);
 
 const STATIC_PATHS = new Map(
