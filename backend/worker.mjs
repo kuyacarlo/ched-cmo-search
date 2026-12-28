@@ -7,6 +7,7 @@ import { createApiApp } from './src/app.mjs';
 import { createD1Corpus, loadD1CorpusInfo } from './src/d1-corpus.mjs';
 import { createOdpClient } from './src/odp.mjs';
 import { createCurriculumEditsStore } from './src/curriculum-edits.mjs';
+import { createDocumentEditsStore } from './src/document-edits.mjs';
 
 let infoPromise = null;
 let odpClient = null;
@@ -259,6 +260,10 @@ export default {
         odp: getOdpClient(env),
         curriculumEdits: {
           store: createCurriculumEditsStore(env.DB),
+          password: env.CURRICULUM_EDIT_PASSWORD || '',
+        },
+        documentEdits: {
+          store: createDocumentEditsStore(env.DB),
           password: env.CURRICULUM_EDIT_PASSWORD || '',
         },
         log: (line) => console.error(line),

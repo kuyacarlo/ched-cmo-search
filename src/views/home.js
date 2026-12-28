@@ -94,6 +94,7 @@ export function mountHome(root, ctx) {
               <span class="field-label">Browse</span>
               <select id="home-browse-select" class="input-control">
                 <option value="orders">Memorandum Orders</option>
+                <option value="curricula">Program Curriculums</option>
                 <option value="categories">Categories</option>
                 <option value="years">Year Index</option>
               </select>
@@ -114,7 +115,7 @@ export function mountHome(root, ctx) {
     <section class="wrap home-library">
       <div class="section-head">
         <div class="section-head-copy">
-          <h2 class="headline-lg">Browse memorandum orders</h2>
+          <h2 class="headline-lg">Browse CHED resources</h2>
         </div>
         <p class="section-note">Open any result for its full OCR text, PDF, citation details, and JSON API links.</p>
       </div>
@@ -122,7 +123,7 @@ export function mountHome(root, ctx) {
       <div class="toolbar">
         <div class="segmented" role="group" aria-label="Browse mode">
           <a href="/memorandum-orders" class="seg active" aria-current="page">Memorandum Orders</a>
-          <a href="/categories" class="seg">Categories</a>
+          <a href="/curricula" class="seg">Program Curriculums</a>
         </div>
         <label class="sort-chip">
           <span>Sort:</span>
@@ -409,7 +410,8 @@ export function mountHome(root, ctx) {
 
   browseSelect.addEventListener('change', () => {
     const target = browseSelect.value;
-    if (target === 'categories') ctx.navigate(routeHref('categories'));
+    if (target === 'curricula') ctx.navigate(routeHref('curricula'));
+    else if (target === 'categories') ctx.navigate(routeHref('categories'));
     else if (target === 'years') ctx.navigate(routeHref('years'));
     else ctx.navigate(routeHref('orders'));
   });

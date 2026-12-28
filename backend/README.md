@@ -73,6 +73,14 @@ with `|`. The password comes from the Worker secret and is never bundled into
 the frontend. Corrections overlay the curriculum UI; they do not rewrite the
 source extraction files.
 
+CMO document edits use the same D1-backed overlay and password.
+`GET /api/v1/document-edits` returns edit metadata and change fields without
+Markdown; `GET /api/v1/document-edits/{id}` returns the full stored edit,
+including Markdown. `POST /api/v1/document-edits` accepts one edit with a
+Bearer editor password and stores only the submitted `changes` fields.
+`DELETE /api/v1/document-edits/{id}` clears an edit and requires the same
+password.
+
 Mirrored PDFs live in R2 under keys `pdfs/<year>/<filename>.pdf`; upload them
 from a machine with the local PDF corpus and Wrangler credentials:
 
