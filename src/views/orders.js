@@ -62,7 +62,7 @@ function readerErrorHtml(err, id) {
   </div>`;
 }
 
-function readerHtml(doc, { bodyHtml, fulltextError }) {
+function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0 }) {
   const pdfHref = doc.pdfHref;
   let body;
   if (bodyHtml) {
@@ -98,6 +98,8 @@ function readerHtml(doc, { bodyHtml, fulltextError }) {
         <button type="button" class="btn-outline btn-sm" data-cite>
           ${icon('content_copy', 'btn-icon')}<span data-copy-label>Cite CMO</span>
         </button>
+        <button type="button" class="btn-outline btn-sm" data-open-document-editor>Edit this CMO</button>
+        ${editCount ? '<span class="document-edit-badge">Shared correction</span>' : ''}
       </div>
     </div>
     <div class="reader-tabs" role="tablist" aria-label="Document view">
@@ -112,6 +114,24 @@ function readerHtml(doc, { bodyHtml, fulltextError }) {
         ${body}
       </div>
     </div>
+    <section class="document-editor" data-document-editor hidden>
+      <div class="document-editor-head"><div><p class="eyebrow">Shared record correction</p><h3>Edit this memorandum order</h3></div><button class="btn-quiet" type="button" data-close-document-editor>Close</button></div>
+      <p class="muted-sm">Changes appear to everyone using Kurso. Check the official PDF, enter only the corrections, and explain the source or reason.</p>
+      <form data-document-edit-form>
+        <div class="document-edit-fields">
+          <label>Title<input name="title" value="${escapeHtml(doc.title)}" required></label>
+          <label>CMO reference<input name="cmo_reference" value="${escapeHtml(doc.cmoReference)}" required></label>
+          <label>Year<input name="year" type="number" min="1900" max="2200" value="${escapeHtml(doc.year ?? '')}" required></label>
+          <label>Category key<input name="category" value="${escapeHtml(doc.category)}" required></label>
+          <label class="document-edit-wide">Official source URL<input name="source_url" type="url" value="${escapeHtml(doc.sourceUrl)}" placeholder="https://…"></label>
+          <label class="document-edit-wide">Full text (Markdown)<textarea name="markdown" rows="14" spellcheck="false">${escapeHtml(doc.markdown || '')}</textarea></label>
+        </div>
+        <label class="correction-reason">Why should this record change?<textarea name="reason" required placeholder="For example: title verified against the first page of the official CMO PDF."></textarea></label>
+        <label class="correction-password">Editor password<input type="password" name="password" autocomplete="current-password" required></label>
+        <div class="inline-tools"><button class="btn-primary" type="submit">Save CMO correction</button>${editCount ? '<button class="btn-quiet" type="button" data-delete-document-edit>Remove saved correction</button>' : ''}</div>
+        <p class="form-message" role="status" data-document-edit-message></p>
+      </form>
+    </section>
   </div>`;
 }
 
@@ -137,7 +157,31 @@ export function mountOrders(root, ctx) {
     readerSeq: 0,
     destroyed: false,
     autoSelected: false,
+    documentEdits: new Map(),
   };
+
+  const documentEditsReady = fetch('/api/v1/document-edits')
+    .then(async (response) => {
+      if (!response.ok) throw new Error(`Shared record corrections returned ${response.status}.`);
+      const payload = await response.json();
+      for (const edit of Array.isArray(payload.data) ? payload.data : []) state.documentEdits.set(edit.id, edit);
+    })
+    .catch((error) => { state.documentEditsError = error.message; });
+
+  function applyDocumentEdit(doc) {
+    const edit = state.documentEdits.get(doc.id);
+    if (!edit) return doc;
+    const changes = edit.changes || {};
+    return {
+      ...doc,
+      ...('title' in changes ? { title: changes.title } : {}),
+      ...('cmo_reference' in changes ? { cmoReference: changes.cmo_reference } : {}),
+      ...('year' in changes ? { year: changes.year } : {}),
+      ...('category' in changes ? { category: changes.category } : {}),
+      ...('source_url' in changes ? { sourceUrl: changes.source_url, pdfHref: changes.source_url, pdfAbsoluteUrl: changes.source_url } : {}),
+      ...('markdown' in changes ? { markdown: changes.markdown } : {}),
+    };
+  }
 
   let yearButtons = [...notableYears];
   if (state.year && !yearButtons.includes(Number(state.year))) {
@@ -276,6 +320,7 @@ export function mountOrders(root, ctx) {
   }
 
   function listCardHtml(doc) {
+    doc = applyDocumentEdit(doc);
     const active = doc.id === state.selectedId;
     const badge = active ? '<span class="badge-reading">Reading now</span>' : '';
     return `<article class="list-card${active ? ' active' : ''}" data-doc-id="${escapeHtml(doc.id)}">
@@ -337,6 +382,7 @@ export function mountOrders(root, ctx) {
   }
 
   async function loadList({ reset = false, autoSelect = false } = {}) {
+    await documentEditsReady;
     if (reset) {
       state.items = [];
       state.total = null;
@@ -359,7 +405,7 @@ export function mountOrders(root, ctx) {
         const res = await api.search({ q, ...filters, limit: 10 });
         if (requestId !== state.requestId || state.destroyed) return;
         state.mode = 'search';
-        state.items = res.items;
+        state.items = res.items.map(applyDocumentEdit);
         state.total = res.items.length;
         state.searchMeta = res.meta;
       } else {
@@ -370,7 +416,7 @@ export function mountOrders(root, ctx) {
         });
         if (requestId !== state.requestId || state.destroyed) return;
         state.mode = 'browse';
-        state.items = reset ? res.items : [...state.items, ...res.items];
+        state.items = reset ? res.items.map(applyDocumentEdit) : [...state.items, ...res.items.map(applyDocumentEdit)];
         state.total = res.meta.total;
         state.searchMeta = null;
       }
@@ -395,7 +441,8 @@ export function mountOrders(root, ctx) {
   }
 
   function renderReader(doc, extras) {
-    readerEl.innerHTML = readerHtml(doc, extras);
+    const savedEdit = state.documentEdits.get(doc.id);
+    readerEl.innerHTML = readerHtml(doc, { ...extras, editCount: savedEdit ? 1 : 0 });
     const citeBtn = readerEl.querySelector('[data-cite]');
     citeBtn?.addEventListener('click', () => {
       copyWithFeedback(citeBtn, citationFor(doc));
@@ -424,6 +471,64 @@ export function mountOrders(root, ctx) {
         if (!tab.disabled) selectTab(tab.dataset.readerTab);
       });
     }
+
+    const editor = readerEl.querySelector('[data-document-editor]');
+    const openEditor = readerEl.querySelector('[data-open-document-editor]');
+    openEditor?.addEventListener('click', () => {
+      editor.hidden = false;
+      editor.querySelector('[name="reason"]').value = savedEdit?.reason || '';
+      editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    readerEl.querySelector('[data-close-document-editor]')?.addEventListener('click', () => { editor.hidden = true; });
+    readerEl.querySelector('[data-document-edit-form]')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const message = editor.querySelector('[data-document-edit-message]');
+      const year = Number(form.get('year'));
+      const changes = {
+        title: String(form.get('title') || '').trim(),
+        cmo_reference: String(form.get('cmo_reference') || '').trim(),
+        year,
+        category: String(form.get('category') || '').trim(),
+        source_url: String(form.get('source_url') || '').trim(),
+        markdown: String(form.get('markdown') || ''),
+      };
+      const password = String(form.get('password') || '');
+      const reason = String(form.get('reason') || '').trim();
+      if (!Number.isInteger(year) || !password || !reason) {
+        message.textContent = 'Enter a valid year, the editor password, and a reason.';
+        return;
+      }
+      try {
+        const response = await fetch('/api/v1/document-edits', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${password}` },
+          body: JSON.stringify({ id: doc.id, changes, reason }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error?.message || `Save failed (${response.status}).`);
+        state.documentEdits.set(doc.id, payload.data);
+        await loadReader(doc.id);
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    });
+    readerEl.querySelector('[data-delete-document-edit]')?.addEventListener('click', async () => {
+      const password = editor.querySelector('[name="password"]')?.value || '';
+      const message = editor.querySelector('[data-document-edit-message]');
+      if (!password) { message.textContent = 'Enter the editor password to remove this correction.'; return; }
+      try {
+        const response = await fetch(`/api/v1/document-edits/${encodeURIComponent(doc.id)}`, {
+          method: 'DELETE', headers: { authorization: `Bearer ${password}` },
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error?.message || `Remove failed (${response.status}).`);
+        state.documentEdits.delete(doc.id);
+        await loadReader(doc.id);
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    });
   }
 
   async function loadReader(id, { scroll = false } = {}) {
@@ -439,12 +544,15 @@ export function mountOrders(root, ctx) {
     try {
       const doc = await store.getDocument(id);
       if (seq !== state.readerSeq || state.destroyed) return;
-      const markdown = stripLeadingHeading(doc.markdown);
+      await documentEditsReady;
+      if (seq !== state.readerSeq || state.destroyed) return;
+      const currentDoc = applyDocumentEdit(doc);
+      const markdown = stripLeadingHeading(currentDoc.markdown);
       let bodyHtml = markdown.trim() ? renderMarkdown(markdown) : '';
       let fulltextError = null;
       if (!bodyHtml) {
         try {
-          const fulltext = await api.getFulltext(doc);
+            const fulltext = await api.getFulltext(currentDoc);
           if (seq !== state.readerSeq || state.destroyed) return;
           bodyHtml = fulltext.text.trim() ? renderPlainText(fulltext.text) : '';
         } catch (err) {
@@ -452,7 +560,7 @@ export function mountOrders(root, ctx) {
           fulltextError = errorMessage(err);
         }
       }
-      renderReader(doc, { bodyHtml, fulltextError });
+      renderReader(currentDoc, { bodyHtml, fulltextError });
     } catch (err) {
       if (seq !== state.readerSeq || state.destroyed) return;
       readerEl.innerHTML = readerErrorHtml(err, id);
