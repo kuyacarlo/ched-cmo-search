@@ -28,6 +28,119 @@ import {
 
 const PAGE_SIZE = 20;
 
+const EDITABLE_FIELDS = [
+  { key: 'title', prop: 'title', label: 'Title' },
+  { key: 'cmo_reference', prop: 'cmoReference', label: 'CMO reference' },
+  { key: 'year', prop: 'year', label: 'Year' },
+  { key: 'category', prop: 'category', label: 'Category' },
+  { key: 'source_url', prop: 'sourceUrl', label: 'Official source URL' },
+  { key: 'markdown', prop: 'markdown', label: 'Full text (Markdown)' },
+];
+
+function normalizeNewlines(value) {
+  return String(value ?? '').replace(/\r\n?/g, '\n');
+}
+
+function formatDiffValue(value, maxLen = 120) {
+  if (value === null || value === undefined) return '(empty)';
+  const text = String(value).replace(/\s+/g, ' ').trim();
+  if (!text) return '(empty)';
+  if (text.length <= maxLen) return text;
+  return `${text.slice(0, maxLen - 1)}…`;
+}
+
+function buildEditDiffHtml(canonicalDoc, savedEdit) {
+  if (!savedEdit) return '';
+  const changes = savedEdit.changes || {};
+  const rows = [];
+  for (const field of EDITABLE_FIELDS) {
+    if (!Object.prototype.hasOwnProperty.call(changes, field.key)) continue;
+    rows.push({
+      label: field.label,
+      oldText: formatDiffValue(canonicalDoc?.[field.prop]),
+      newText: formatDiffValue(changes[field.key]),
+    });
+  }
+  const summaryLabel = rows.length
+    ? `What changed (${rows.length} ${rows.length === 1 ? 'field' : 'fields'})`
+    : 'What changed';
+  const reasonText =
+    typeof savedEdit.reason === 'string' && savedEdit.reason.trim()
+      ? formatDiffValue(savedEdit.reason, 240)
+      : '';
+  const reasonHtml = reasonText
+    ? `<p class="document-edit-diff-reason"><strong>Reason:</strong> ${escapeHtml(reasonText)}</p>`
+    : '';
+  const bodyHtml = rows.length
+    ? `<dl class="document-edit-diff-list">${rows
+        .map(
+          (row) => `<div class="document-edit-diff-row">
+            <dt>${escapeHtml(row.label)}</dt>
+            <dd><span class="diff-old">${escapeHtml(row.oldText)}</span><span class="diff-arrow" aria-hidden="true">→</span><span class="diff-new">${escapeHtml(row.newText)}</span></dd>
+          </div>`,
+        )
+        .join('')}</dl>`
+    : '<p class="document-edit-diff-empty muted-sm">Full change details could not be loaded.</p>';
+  return `<details class="document-edit-diff">
+    <summary>${escapeHtml(summaryLabel)}</summary>
+    ${reasonHtml}
+    ${bodyHtml}
+  </details>`;
+}
+
+function computeDocumentEditDiff(formEl, baselineDoc) {
+  const form = new FormData(formEl);
+  const changes = {};
+
+  const nextTitle = String(form.get('title') ?? '').trim();
+  const baseTitle = String(baselineDoc.title ?? '').trim();
+  if (nextTitle !== baseTitle) {
+    if (!nextTitle) return { error: 'Title cannot be blank.' };
+    changes.title = nextTitle;
+  }
+
+  const nextRef = String(form.get('cmo_reference') ?? '').trim();
+  const baseRef = String(baselineDoc.cmoReference ?? '').trim();
+  if (nextRef !== baseRef) {
+    if (!nextRef) return { error: 'CMO reference cannot be blank.' };
+    changes.cmo_reference = nextRef;
+  }
+
+  const rawYear = String(form.get('year') ?? '').trim();
+  const baseYear = baselineDoc.year == null ? '' : String(baselineDoc.year);
+  if (rawYear !== baseYear) {
+    const parsedYear = Number(rawYear);
+    if (rawYear === '' || !Number.isInteger(parsedYear) || parsedYear < 1900 || parsedYear > 2200) {
+      return { error: 'Enter a valid year between 1900 and 2200.' };
+    }
+    changes.year = parsedYear;
+  }
+
+  const nextCategory = String(form.get('category') ?? '').trim();
+  const baseCategory = String(baselineDoc.category ?? '').trim();
+  if (nextCategory !== baseCategory) {
+    if (!nextCategory) return { error: 'Category key cannot be blank.' };
+    changes.category = nextCategory;
+  }
+
+  const nextSourceUrl = String(form.get('source_url') ?? '').trim();
+  const baseSourceUrl = String(baselineDoc.sourceUrl ?? '').trim();
+  if (nextSourceUrl !== baseSourceUrl) {
+    if (nextSourceUrl && !/^https:\/\//i.test(nextSourceUrl)) {
+      return { error: 'Official source URL must start with https://.' };
+    }
+    changes.source_url = nextSourceUrl;
+  }
+
+  const nextMarkdown = normalizeNewlines(form.get('markdown') ?? '');
+  const baseMarkdown = normalizeNewlines(baselineDoc.markdown ?? '');
+  if (nextMarkdown !== baseMarkdown) {
+    changes.markdown = nextMarkdown;
+  }
+
+  return { changes };
+}
+
 function citationFor(doc) {
   const title = String(doc.title || '').replace(/[.\s]+$/, '');
   const ref = String(doc.cmoReference || '').replace(/[.\s]+$/, '');
@@ -62,7 +175,7 @@ function readerErrorHtml(err, id) {
   </div>`;
 }
 
-function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0 }) {
+function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0, canonicalDoc = null, savedEdit = null }) {
   const pdfHref = doc.pdfHref;
   let body;
   if (bodyHtml) {
@@ -101,6 +214,7 @@ function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0 }) {
         <button type="button" class="btn-outline btn-sm" data-open-document-editor>Edit this CMO</button>
         ${editCount ? '<span class="document-edit-badge">Shared correction</span>' : ''}
       </div>
+      ${savedEdit ? buildEditDiffHtml(canonicalDoc || doc, savedEdit) : ''}
     </div>
     <div class="reader-tabs" role="tablist" aria-label="Document view">
       <button type="button" class="reader-tab${defaultTab === 'pdf' ? ' active' : ''}" role="tab" id="reader-tab-pdf" aria-selected="${defaultTab === 'pdf'}" aria-controls="reader-panel-pdf" data-reader-tab="pdf"${pdfHref ? '' : ' disabled'}>Official PDF</button>
@@ -128,7 +242,7 @@ function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0 }) {
         </div>
         <label class="correction-reason">Why should this record change?<textarea name="reason" required placeholder="For example: title verified against the first page of the official CMO PDF."></textarea></label>
         <label class="correction-password">Editor password<input type="password" name="password" autocomplete="current-password" required></label>
-        <div class="inline-tools"><button class="btn-primary" type="submit">Save CMO correction</button>${editCount ? '<button class="btn-quiet" type="button" data-delete-document-edit>Remove saved correction</button>' : ''}</div>
+        <div class="inline-tools"><button class="btn-primary" type="submit" data-submit-document-edit>Save CMO correction</button>${editCount ? '<button class="btn-quiet" type="button" data-delete-document-edit>Remove saved correction</button>' : ''}</div>
         <p class="form-message" role="status" data-document-edit-message></p>
       </form>
     </section>
@@ -158,6 +272,7 @@ export function mountOrders(root, ctx) {
     destroyed: false,
     autoSelected: false,
     documentEdits: new Map(),
+    hydratedDocumentEdits: new Set(),
   };
 
   const documentEditsReady = fetch('/api/v1/document-edits')
@@ -167,6 +282,21 @@ export function mountOrders(root, ctx) {
       for (const edit of Array.isArray(payload.data) ? payload.data : []) state.documentEdits.set(edit.id, edit);
     })
     .catch((error) => { state.documentEditsError = error.message; });
+
+  async function fetchFullDocumentEdit(id) {
+    try {
+      const response = await fetch(`/api/v1/document-edits/${encodeURIComponent(id)}`);
+      const payload = await response.json().catch(() => ({}));
+      if (response.ok && payload?.data) return { ok: true, data: payload.data };
+      return {
+        ok: false,
+        status: response.status,
+        message: payload?.error?.message || `Request failed (${response.status}).`,
+      };
+    } catch (error) {
+      return { ok: false, status: 0, message: error?.message || 'Network error.' };
+    }
+  }
 
   function applyDocumentEdit(doc) {
     const edit = state.documentEdits.get(doc.id);
@@ -178,7 +308,7 @@ export function mountOrders(root, ctx) {
       ...('cmo_reference' in changes ? { cmoReference: changes.cmo_reference } : {}),
       ...('year' in changes ? { year: changes.year } : {}),
       ...('category' in changes ? { category: changes.category } : {}),
-      ...('source_url' in changes ? { sourceUrl: changes.source_url, pdfHref: changes.source_url, pdfAbsoluteUrl: changes.source_url } : {}),
+      ...('source_url' in changes ? { sourceUrl: changes.source_url } : {}),
       ...('markdown' in changes ? { markdown: changes.markdown } : {}),
     };
   }
@@ -320,19 +450,23 @@ export function mountOrders(root, ctx) {
   }
 
   function listCardHtml(doc) {
-    doc = applyDocumentEdit(doc);
-    const active = doc.id === state.selectedId;
-    const badge = active ? '<span class="badge-reading">Reading now</span>' : '';
-    return `<article class="list-card${active ? ' active' : ''}" data-doc-id="${escapeHtml(doc.id)}">
-      <button type="button" class="list-card-button" data-doc-id="${escapeHtml(doc.id)}" aria-pressed="${active}" aria-label="${escapeHtml(`${doc.cmoReference} — ${doc.title}`)}">
+    const hasEdit = state.documentEdits.has(doc.id);
+    const displayDoc = applyDocumentEdit(doc);
+    const active = displayDoc.id === state.selectedId;
+    const badges = [
+      hasEdit ? '<span class="badge-corrected">Corrected</span>' : '',
+      active ? '<span class="badge-reading">Reading now</span>' : '',
+    ].filter(Boolean).join('');
+    return `<article class="list-card${active ? ' active' : ''}" data-doc-id="${escapeHtml(displayDoc.id)}">
+      <button type="button" class="list-card-button" data-doc-id="${escapeHtml(displayDoc.id)}" aria-pressed="${active}" aria-label="${escapeHtml(`${displayDoc.cmoReference} — ${displayDoc.title}`)}">
         <span class="list-card-top">
-          <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
-          ${badge}
+          <span class="tabular">${escapeHtml(displayDoc.cmoReference)}</span>
+          ${badges ? `<span class="list-card-badges">${badges}</span>` : ''}
         </span>
-        <span class="list-card-title">${escapeHtml(doc.title)}</span>
+        <span class="list-card-title">${escapeHtml(displayDoc.title)}</span>
       </button>
       <div class="list-card-foot">
-        <button type="button" class="cat-chip cat-chip-button" data-filter-category="${escapeHtml(doc.category || '')}">${escapeHtml(categoryLabel(doc.category))}</button>
+        <button type="button" class="cat-chip cat-chip-button" data-filter-category="${escapeHtml(displayDoc.category || '')}">${escapeHtml(categoryLabel(displayDoc.category))}</button>
       </div>
     </article>`;
   }
@@ -405,7 +539,7 @@ export function mountOrders(root, ctx) {
         const res = await api.search({ q, ...filters, limit: 10 });
         if (requestId !== state.requestId || state.destroyed) return;
         state.mode = 'search';
-        state.items = res.items.map(applyDocumentEdit);
+        state.items = res.items;
         state.total = res.items.length;
         state.searchMeta = res.meta;
       } else {
@@ -416,7 +550,7 @@ export function mountOrders(root, ctx) {
         });
         if (requestId !== state.requestId || state.destroyed) return;
         state.mode = 'browse';
-        state.items = reset ? res.items.map(applyDocumentEdit) : [...state.items, ...res.items.map(applyDocumentEdit)];
+        state.items = reset ? res.items : [...state.items, ...res.items];
         state.total = res.meta.total;
         state.searchMeta = null;
       }
@@ -441,8 +575,14 @@ export function mountOrders(root, ctx) {
   }
 
   function renderReader(doc, extras) {
-    const savedEdit = state.documentEdits.get(doc.id);
-    readerEl.innerHTML = readerHtml(doc, { ...extras, editCount: savedEdit ? 1 : 0 });
+    const canonicalDoc = extras.canonicalDoc || doc;
+    const initialSavedEdit = extras.savedEdit || state.documentEdits.get(doc.id) || null;
+    readerEl.innerHTML = readerHtml(doc, {
+      ...extras,
+      editCount: initialSavedEdit ? 1 : 0,
+      canonicalDoc,
+      savedEdit: initialSavedEdit,
+    });
     const citeBtn = readerEl.querySelector('[data-cite]');
     citeBtn?.addEventListener('click', () => {
       copyWithFeedback(citeBtn, citationFor(doc));
@@ -473,60 +613,132 @@ export function mountOrders(root, ctx) {
     }
 
     const editor = readerEl.querySelector('[data-document-editor]');
+    const editForm = readerEl.querySelector('[data-document-edit-form]');
+    const submitBtn = editor?.querySelector('[data-submit-document-edit]');
+    const messageEl = editor?.querySelector('[data-document-edit-message]');
     const openEditor = readerEl.querySelector('[data-open-document-editor]');
-    openEditor?.addEventListener('click', () => {
+    let baselineDoc = doc;
+    let hydrateSeq = 0;
+
+    function setFormMessage(text, tone = 'error') {
+      if (!messageEl) return;
+      messageEl.textContent = text;
+      if (text) messageEl.dataset.tone = tone;
+      else delete messageEl.dataset.tone;
+    }
+
+    function prefillEditor(targetDoc, reason = '') {
+      if (!editForm) return;
+      editForm.elements.title.value = targetDoc.title ?? '';
+      editForm.elements.cmo_reference.value = targetDoc.cmoReference ?? '';
+      editForm.elements.year.value = targetDoc.year ?? '';
+      editForm.elements.category.value = targetDoc.category ?? '';
+      editForm.elements.source_url.value = targetDoc.sourceUrl ?? '';
+      editForm.elements.markdown.value = targetDoc.markdown ?? '';
+      editForm.elements.reason.value = reason;
+    }
+
+    openEditor?.addEventListener('click', async () => {
+      if (!editor) return;
       editor.hidden = false;
-      editor.querySelector('[name="reason"]').value = savedEdit?.reason || '';
       editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const req = ++hydrateSeq;
+      if (state.documentEdits.has(doc.id)) {
+        prefillEditor(baselineDoc, state.documentEdits.get(doc.id)?.reason || '');
+        if (submitBtn) submitBtn.disabled = true;
+        setFormMessage('Loading saved correction…', 'info');
+        const result = await fetchFullDocumentEdit(doc.id);
+        if (req !== hydrateSeq || state.destroyed || !editor.isConnected) return;
+        if (submitBtn) submitBtn.disabled = false;
+        if (result.ok) {
+          state.documentEdits.set(doc.id, result.data);
+          state.hydratedDocumentEdits.add(doc.id);
+          baselineDoc = applyDocumentEdit(canonicalDoc);
+          prefillEditor(baselineDoc, result.data.reason || '');
+          setFormMessage('');
+        } else if (result.status === 404) {
+          setFormMessage('Saved correction was not found on the server; showing current record values.', 'info');
+        } else {
+          setFormMessage('Could not load full saved correction; showing cached record values.', 'info');
+        }
+      } else {
+        baselineDoc = doc;
+        prefillEditor(baselineDoc, '');
+        setFormMessage('');
+      }
     });
-    readerEl.querySelector('[data-close-document-editor]')?.addEventListener('click', () => { editor.hidden = true; });
-    readerEl.querySelector('[data-document-edit-form]')?.addEventListener('submit', async (event) => {
+    readerEl.querySelector('[data-close-document-editor]')?.addEventListener('click', () => {
+      hydrateSeq += 1;
+      if (submitBtn) submitBtn.disabled = false;
+      if (editor) editor.hidden = true;
+    });
+    editForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const form = new FormData(event.currentTarget);
-      const message = editor.querySelector('[data-document-edit-message]');
-      const year = Number(form.get('year'));
-      const changes = {
-        title: String(form.get('title') || '').trim(),
-        cmo_reference: String(form.get('cmo_reference') || '').trim(),
-        year,
-        category: String(form.get('category') || '').trim(),
-        source_url: String(form.get('source_url') || '').trim(),
-        markdown: String(form.get('markdown') || ''),
-      };
-      const password = String(form.get('password') || '');
-      const reason = String(form.get('reason') || '').trim();
-      if (!Number.isInteger(year) || !password || !reason) {
-        message.textContent = 'Enter a valid year, the editor password, and a reason.';
+      const displayedDiff = computeDocumentEditDiff(event.currentTarget, baselineDoc);
+      if (displayedDiff.error) {
+        setFormMessage(displayedDiff.error);
         return;
       }
+      if (Object.keys(displayedDiff.changes).length === 0) {
+        setFormMessage('No fields were changed. Edit at least one field before saving.');
+        return;
+      }
+      const canonicalDiff = computeDocumentEditDiff(event.currentTarget, canonicalDoc);
+      if (canonicalDiff.error) {
+        setFormMessage(canonicalDiff.error);
+        return;
+      }
+      if (Object.keys(canonicalDiff.changes).length === 0) {
+        setFormMessage('All fields match the original record. Use “Remove saved correction” instead.');
+        return;
+      }
+      const form = new FormData(event.currentTarget);
+      const password = String(form.get('password') || '');
+      const reason = String(form.get('reason') || '').trim();
+      if (!reason) {
+        setFormMessage('Enter a reason for this correction.');
+        return;
+      }
+      if (!password) {
+        setFormMessage('Enter the editor password.');
+        return;
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      setFormMessage('Saving correction…', 'info');
       try {
         const response = await fetch('/api/v1/document-edits', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: `Bearer ${password}` },
-          body: JSON.stringify({ id: doc.id, changes, reason }),
+          body: JSON.stringify({ id: doc.id, changes: canonicalDiff.changes, reason }),
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error?.message || `Save failed (${response.status}).`);
         state.documentEdits.set(doc.id, payload.data);
+        state.hydratedDocumentEdits.add(doc.id);
         await loadReader(doc.id);
       } catch (error) {
-        message.textContent = error.message;
+        if (submitBtn) submitBtn.disabled = false;
+        setFormMessage(error.message);
       }
     });
     readerEl.querySelector('[data-delete-document-edit]')?.addEventListener('click', async () => {
-      const password = editor.querySelector('[name="password"]')?.value || '';
-      const message = editor.querySelector('[data-document-edit-message]');
-      if (!password) { message.textContent = 'Enter the editor password to remove this correction.'; return; }
+      const password = editForm?.elements.password?.value || '';
+      if (!password) {
+        setFormMessage('Enter the editor password to remove this correction.');
+        return;
+      }
       try {
         const response = await fetch(`/api/v1/document-edits/${encodeURIComponent(doc.id)}`, {
-          method: 'DELETE', headers: { authorization: `Bearer ${password}` },
+          method: 'DELETE',
+          headers: { authorization: `Bearer ${password}` },
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error?.message || `Remove failed (${response.status}).`);
         state.documentEdits.delete(doc.id);
+        state.hydratedDocumentEdits.delete(doc.id);
         await loadReader(doc.id);
       } catch (error) {
-        message.textContent = error.message;
+        setFormMessage(error.message);
       }
     });
   }
@@ -539,20 +751,29 @@ export function mountOrders(root, ctx) {
     updateReaderMode({ scroll });
 
     const summary = state.items.find((item) => item.id === id) || null;
-    readerEl.innerHTML = readerLoadingHtml(summary);
+    readerEl.innerHTML = readerLoadingHtml(summary ? applyDocumentEdit(summary) : null);
 
     try {
-      const doc = await store.getDocument(id);
+      const canonicalDoc = await store.getDocument(id);
       if (seq !== state.readerSeq || state.destroyed) return;
       await documentEditsReady;
       if (seq !== state.readerSeq || state.destroyed) return;
-      const currentDoc = applyDocumentEdit(doc);
+      if (state.documentEdits.has(id) && !state.hydratedDocumentEdits.has(id)) {
+        const hydrated = await fetchFullDocumentEdit(id);
+        if (seq !== state.readerSeq || state.destroyed) return;
+        if (hydrated.ok) {
+          state.documentEdits.set(id, hydrated.data);
+          state.hydratedDocumentEdits.add(id);
+        }
+      }
+      const savedEdit = state.documentEdits.get(id) || null;
+      const currentDoc = applyDocumentEdit(canonicalDoc);
       const markdown = stripLeadingHeading(currentDoc.markdown);
       let bodyHtml = markdown.trim() ? renderMarkdown(markdown) : '';
       let fulltextError = null;
       if (!bodyHtml) {
         try {
-            const fulltext = await api.getFulltext(currentDoc);
+          const fulltext = await api.getFulltext(currentDoc);
           if (seq !== state.readerSeq || state.destroyed) return;
           bodyHtml = fulltext.text.trim() ? renderPlainText(fulltext.text) : '';
         } catch (err) {
@@ -560,7 +781,7 @@ export function mountOrders(root, ctx) {
           fulltextError = errorMessage(err);
         }
       }
-      renderReader(currentDoc, { bodyHtml, fulltextError });
+      renderReader(currentDoc, { bodyHtml, fulltextError, canonicalDoc, savedEdit });
     } catch (err) {
       if (seq !== state.readerSeq || state.destroyed) return;
       readerEl.innerHTML = readerErrorHtml(err, id);
