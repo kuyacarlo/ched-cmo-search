@@ -1,5 +1,6 @@
 // Shared view helpers: category/year sanitizing and chip rendering.
 import { CATEGORY_META, categoryLabel, formatNumber, orderCategories } from '../catalog.js';
+import { routeHref } from '../router.js';
 import { escapeHtml, icon } from '../ui.js';
 
 export function resolveCategories(discovery) {
@@ -49,6 +50,19 @@ export function categoryChipHtml(slug, { active = false, showCount = true, count
 export function yearChipHtml(year, { active = false, count = null } = {}) {
   const countText = count !== null && count !== undefined ? ` (${formatNumber(count)})` : '';
   return `<button type="button" class="chip chip-pill year-chip${active ? ' active' : ''}" data-year="${escapeHtml(year)}" aria-pressed="${active}">${escapeHtml(year)}${countText}</button>`;
+}
+
+export function programCardHtml(item) {
+  const href = routeHref('curricula', { program: item.slug });
+  const status = item.status === 'extracted' ? 'PSG extracted' : 'No PSG data yet';
+  return `<article class="doc-card" data-href="${escapeHtml(href)}">
+    <p class="doc-card-meta"><span>${escapeHtml(item.discipline || 'Unclassified')}</span><span>${escapeHtml(status)}</span></p>
+    <h3 class="doc-card-title"><a href="${escapeHtml(href)}">${escapeHtml(item.name)}</a></h3>
+    <div class="doc-card-foot">
+      <span class="cat-chip">${escapeHtml(`${item.course_count ?? 0} courses · ${item.term_count ?? 0} terms`)}</span>
+      <a href="${escapeHtml(href)}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>
+    </div>
+  </article>`;
 }
 
 export function syncChipStates(container, attr, activeValue) {

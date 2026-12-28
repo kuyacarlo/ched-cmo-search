@@ -1,5 +1,6 @@
 import { routeHref } from '../router.js';
 import { emptyBlock, escapeHtml, errorBlock, icon, loadingBlock } from '../ui.js';
+import { programCardHtml } from './shared.js';
 
 const EDITABLE_FIELDS = new Set([
   'code', 'title', 'lec', 'lab', 'lab_hours', 'rle_sl', 'rle_c', 'unit_hours',
@@ -77,19 +78,6 @@ export function mountCurricula(root, ctx) {
     [...new Set((index?.programs || []).map((item) => item.discipline || 'Unclassified'))].sort((a, b) =>
       a.localeCompare(b),
     );
-
-  const programCardHtml = (item) => {
-    const href = routeHref('curricula', { program: item.slug });
-    const status = item.status === 'extracted' ? 'PSG extracted' : 'No PSG data yet';
-    return `<article class="doc-card" data-href="${escapeHtml(href)}">
-      <p class="doc-card-meta"><span>${escapeHtml(item.discipline || 'Unclassified')}</span><span>${escapeHtml(status)}</span></p>
-      <h3 class="doc-card-title"><a href="${escapeHtml(href)}">${escapeHtml(item.name)}</a></h3>
-      <div class="doc-card-foot">
-        <span class="cat-chip">${escapeHtml(`${item.course_count ?? 0} courses · ${item.term_count ?? 0} terms`)}</span>
-        <a href="${escapeHtml(href)}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>
-      </div>
-    </article>`;
-  };
 
   const renderIndex = () => {
     const list = disciplines();
