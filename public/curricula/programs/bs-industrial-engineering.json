@@ -1,0 +1,818 @@
+{
+  "slug": "bs-industrial-engineering",
+  "name": "Bachelor of Science in Industrial Engineering",
+  "abbreviation": "BSIE",
+  "discipline": "Engineering",
+  "aliases": [
+    "BSIE",
+    "BS Industrial Engineering",
+    "Industrial Engineering"
+  ],
+  "bulsu": {
+    "college": "College of Engineering",
+    "college_code": "COE",
+    "program_code": "BSIE",
+    "campus": "main"
+  },
+  "status": "extracted",
+  "note": null,
+  "columns": [
+    {
+      "key": "title",
+      "label": "Course"
+    },
+    {
+      "key": "lec",
+      "label": "Lec"
+    },
+    {
+      "key": "lab_hours",
+      "label": "Lab/Field/Drafting hours"
+    },
+    {
+      "key": "units",
+      "label": "Units"
+    },
+    {
+      "key": "prerequisite",
+      "label": "Prerequisite / Co-requisite"
+    }
+  ],
+  "latest_version_id": "cmo-96-s-2017",
+  "course_count": 56,
+  "term_count": 9,
+  "review_count": 0,
+  "versions": [
+    {
+      "id": "cmo-96-s-2017",
+      "is_latest": true,
+      "cmo": {
+        "reference": "CMO No. 96, Series of 2017",
+        "number": 96,
+        "series": 2017,
+        "title": "Policies, Standards and Guidelines for the Bachelor of Science in Industrial Engineering (BSIE) Program Effective Academic Year (AY) 2018-2019",
+        "source_url": "https://legacy.ched.gov.ph/wp-content/uploads/2018/04/CMO-96-s.-2017-BS-Industrial-Engineering.pdf",
+        "kurso_url": "https://kurso.kuyacarlo.dev/memorandum-orders?q=CMO%20No.%2096%2C%20Series%20of%202017",
+        "page_count": 79
+      },
+      "effective_ay": "AY 2018-2019",
+      "effective_ay_note": null,
+      "source": {
+        "corpus_file": "downloads/2017/CMO-96-s.-2017-BS-Industrial-Engineering.txt",
+        "method": "existing-ocr-text",
+        "pages": "12-15"
+      },
+      "source_notes": [
+        "Curated from the existing Kurso OCR .txt of CMO 96 s. 2017 (program of study pp. 12-15), cross-checked against the BSIE minimum curriculum, summary, and course specifications in the same CMO.",
+        "OCR corrections verified against specs/minimum curriculum: Calculus 1, Ergonomics 1 (2 3 3), Ergonomics 2 (2 3 3), IE Capstone Project (1 6 3), IE Industry Immersion (240 hours, 2 units), Operations Management title/prerequisite, Science Technology and Society (3 0 3).",
+        "PE/NSTP print units only in the program-of-study rows; lec 2 or 3 stored from the minimum curriculum."
+      ],
+      "columns": [
+        {
+          "key": "title",
+          "label": "Course"
+        },
+        {
+          "key": "lec",
+          "label": "Lec"
+        },
+        {
+          "key": "lab_hours",
+          "label": "Lab/Field/Drafting hours"
+        },
+        {
+          "key": "units",
+          "label": "Units"
+        },
+        {
+          "key": "prerequisite",
+          "label": "Prerequisite / Co-requisite"
+        }
+      ],
+      "stats": {
+        "term_count": 9,
+        "course_count": 56,
+        "total_units": 164,
+        "review_count": 0
+      },
+      "terms": [
+        {
+          "year": 1,
+          "semester": 1,
+          "year_label": "First Year",
+          "term_label": "First Semester",
+          "page": 12,
+          "reported_total": {
+            "raw": "Total 20",
+            "numbers": [
+              20
+            ],
+            "units": 20
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Calculus 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Chemistry for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Fundamentals and Programming",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Understanding the Self",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Purposive Communication",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mathematics in the Modern World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "P.E. 1",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 20
+        },
+        {
+          "year": 1,
+          "semester": 2,
+          "year_label": "First Year",
+          "term_label": "Second Semester",
+          "page": 12,
+          "reported_total": {
+            "raw": "Total 19",
+            "numbers": [
+              19
+            ],
+            "units": 19
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Calculus 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physics for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Co-requisite: Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Statistical Analysis for Industrial Engineering 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer-Aided Drafting",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Principles of Economics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Financial Accounting",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "P.E. 2",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 19
+        },
+        {
+          "year": 2,
+          "semester": 1,
+          "year_label": "Second Year",
+          "term_label": "First Semester",
+          "page": 13,
+          "reported_total": {
+            "raw": "Total 20",
+            "numbers": [
+              20
+            ],
+            "units": 20
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Differential Equations",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Mechanics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Physics for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Industrial Materials and Processes",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Chemistry for Engineers; Physics for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Statistical Analysis for Industrial Engineering 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Statistical Analysis for Industrial Engineering 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Industrial Organization and Management",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Second Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "P.E. 3",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "N.S.T.P. 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 20
+        },
+        {
+          "year": 2,
+          "semester": 2,
+          "year_label": "Second Year",
+          "term_label": "Second Semester",
+          "page": 13,
+          "reported_total": {
+            "raw": "Total 21",
+            "numbers": [
+              21
+            ],
+            "units": 21
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Advanced Mathematics for Industrial Engineering",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Differential Equations",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Work Study and Measurement",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Industrial Materials and Processes; Industrial Organization and Management; Statistical Analysis for Industrial Engineering 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Economics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Second Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "The Contemporary World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GE Elective",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "P.E. 4",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "N.S.T.P. 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "N.S.T.P. 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 21
+        },
+        {
+          "year": 3,
+          "semester": 1,
+          "year_label": "Third Year",
+          "term_label": "First Semester",
+          "page": 14,
+          "reported_total": {
+            "raw": "Total 21",
+            "numbers": [
+              21
+            ],
+            "units": 21
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Operations Research 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Advanced Mathematics for Industrial Engineering",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Quality Management Systems",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Statistical Analysis for Industrial Engineering 2; Work Study and Measurement",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Ergonomics 1",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Work Study and Measurement",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Thermodynamics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Managerial Accounting",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Financial Accounting",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Basic Occupational Safety and Health",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Second Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GE Elective",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 21
+        },
+        {
+          "year": 3,
+          "semester": 2,
+          "year_label": "Third Year",
+          "term_label": "Second Semester",
+          "page": 14,
+          "reported_total": {
+            "raw": "Total 19",
+            "numbers": [
+              19
+            ],
+            "units": 19
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Operations Research 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Operations Research 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Operations Management",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Operations Research 1; Quality Management",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Ergonomics 2",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Ergonomics 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Readings in Philippine History",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GE Elective",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Life and Works of Rizal",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 19
+        },
+        {
+          "year": 3,
+          "semester": "summer",
+          "year_label": "Third Year",
+          "term_label": "Summer / Mid-Year",
+          "page": 14,
+          "reported_total": {
+            "raw": "Total 2",
+            "numbers": [
+              2
+            ],
+            "units": 2
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "IE Industry Immersion",
+              "lec": 0,
+              "lab_hours": 240,
+              "units": 2,
+              "prerequisite": "Third Year Standing",
+              "co_requisite": null,
+              "ocr_flags": [
+                "OJT: 240 training hours; units printed as 2; not lec+lab/3"
+              ]
+            }
+          ],
+          "total_units": 2
+        },
+        {
+          "year": 4,
+          "semester": 1,
+          "year_label": "Fourth Year",
+          "term_label": "First Semester",
+          "page": 15,
+          "reported_total": {
+            "raw": "Total 21",
+            "numbers": [
+              21
+            ],
+            "units": 21
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Project Feasibility",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Managerial Accounting; Operations Management",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Supply Chain Management",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Operations Management",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Information Systems",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Computer Fundamentals and Programming; Fourth Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Systems Engineering",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Fourth Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Elementary Electrical Engineering",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Physics for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Environmental Science",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Ethics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 21
+        },
+        {
+          "year": 4,
+          "semester": 2,
+          "year_label": "Fourth Year",
+          "term_label": "Second Semester",
+          "page": 15,
+          "reported_total": {
+            "raw": "Total 21",
+            "numbers": [
+              21
+            ],
+            "units": 21
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "IE Capstone Project",
+              "lec": 1,
+              "lab_hours": 6,
+              "units": 3,
+              "prerequisite": "Fourth Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "IE Elective 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "IE Elective 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "IE Elective 3",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Technopreneurship",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Art Appreciation",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Science, Technology, and Society",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 21
+        }
+      ],
+      "review_items": []
+    }
+  ]
+}

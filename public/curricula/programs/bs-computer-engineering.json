@@ -1,0 +1,855 @@
+{
+  "slug": "bs-computer-engineering",
+  "name": "Bachelor of Science in Computer Engineering",
+  "abbreviation": "BSCpE",
+  "discipline": "Engineering",
+  "aliases": [
+    "BSCpE",
+    "BS Computer Engineering",
+    "Computer Engineering"
+  ],
+  "bulsu": {
+    "college": "College of Engineering",
+    "college_code": "COE",
+    "program_code": "BSCpE",
+    "campus": "main"
+  },
+  "status": "extracted",
+  "note": null,
+  "columns": [
+    {
+      "key": "title",
+      "label": "Course"
+    },
+    {
+      "key": "lec",
+      "label": "Lec"
+    },
+    {
+      "key": "lab_hours",
+      "label": "Lab/Field/Drafting hours"
+    },
+    {
+      "key": "units",
+      "label": "Units"
+    },
+    {
+      "key": "prerequisite",
+      "label": "Prerequisite / Co-requisite"
+    }
+  ],
+  "latest_version_id": "cmo-87-s-2017",
+  "course_count": 59,
+  "term_count": 8,
+  "review_count": 1,
+  "versions": [
+    {
+      "id": "cmo-87-s-2017",
+      "is_latest": true,
+      "cmo": {
+        "reference": "CMO No. 87, Series of 2017",
+        "number": 87,
+        "series": 2017,
+        "title": "Policies, Standards and Guidelines for the Bachelor of Science in Computer Engineering (BSCpE) Program Effective Academic Year (AY) 2018-2019",
+        "source_url": "https://legacy.ched.gov.ph/wp-content/uploads/2018/04/CMO-87-s.-2017-BS-Computer-Engineering.pdf",
+        "kurso_url": "https://kurso.kuyacarlo.dev/memorandum-orders?q=CMO%20No.%2087%2C%20Series%20of%202017",
+        "page_count": 81
+      },
+      "effective_ay": "AY 2018-2019",
+      "effective_ay_note": null,
+      "source": {
+        "corpus_file": "downloads/2017/CMO-87-s.-2017-BS-Computer-Engineering.txt",
+        "method": "existing-ocr-text",
+        "pages": "11-15"
+      },
+      "source_notes": [
+        "Curated from the existing Kurso OCR .txt of CMO 87 s. 2017 (program of study pp. 11-15), cross-checked against the BS CpE minimum curriculum and course specifications in the same CMO.",
+        "Printed TOTAL for Fourth Year - Second Semester (p. 15) visually prints '6 246 9' — a CHED print arithmetic error; row values (including 240-hour OJT) sum to 6 lec / 249 lab hours / 9 units.",
+        "Cognate/elective courses print units only (0 0 3); stored with lec=0, lab_hours=0 and a flag."
+      ],
+      "columns": [
+        {
+          "key": "title",
+          "label": "Course"
+        },
+        {
+          "key": "lec",
+          "label": "Lec"
+        },
+        {
+          "key": "lab_hours",
+          "label": "Lab/Field/Drafting hours"
+        },
+        {
+          "key": "units",
+          "label": "Units"
+        },
+        {
+          "key": "prerequisite",
+          "label": "Prerequisite / Co-requisite"
+        }
+      ],
+      "stats": {
+        "term_count": 8,
+        "course_count": 59,
+        "total_units": 166,
+        "review_count": 1
+      },
+      "terms": [
+        {
+          "year": 1,
+          "semester": 1,
+          "year_label": "First Year",
+          "term_label": "First Semester",
+          "page": 11,
+          "reported_total": {
+            "raw": "TOTAL 21 9 24",
+            "numbers": [
+              21,
+              9,
+              24
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Calculus 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Chemistry for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Engineering as a Discipline",
+              "lec": 1,
+              "lab_hours": 0,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Programming Logic and Design",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mathematics for the Modern World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Science, Technology, and Society",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Understanding the Self",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physical Education 1",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "NSTP 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 24
+        },
+        {
+          "year": 1,
+          "semester": 2,
+          "year_label": "First Year",
+          "term_label": "Second Semester",
+          "page": 12,
+          "reported_total": {
+            "raw": "TOTAL 20 9 23",
+            "numbers": [
+              20,
+              9,
+              23
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Calculus 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physics for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Object Oriented Programming",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": "Programming Logic and Design",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Data Analysis",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Discrete Mathematics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Readings in Philippine History",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physical Education 2",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Physical Education 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "NSTP 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "NSTP 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 23
+        },
+        {
+          "year": 2,
+          "semester": 1,
+          "year_label": "Second Year",
+          "term_label": "First Semester",
+          "page": 12,
+          "reported_total": {
+            "raw": "TOTAL 17 12 21",
+            "numbers": [
+              17,
+              12,
+              21
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Differential Equations",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Art Appreciation",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Data Structures and Algorithms",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": "Object Oriented Programming",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Economics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "2nd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Fundamentals of Electrical Circuits",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Physics for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GEC Elective 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer-Aided Drafting",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "2nd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physical Education 3",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Physical Education 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 21
+        },
+        {
+          "year": 2,
+          "semester": 2,
+          "year_label": "Second Year",
+          "term_label": "Second Semester",
+          "page": 13,
+          "reported_total": {
+            "raw": "TOTAL 20 6 22",
+            "numbers": [
+              20,
+              6,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Numerical Methods",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Differential Equations",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Software Design",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Data Structures and Algorithms",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Purposive Communication",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Fundamentals of Electronic Circuits",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Fundamentals of Electrical Circuits",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Life and Works of Rizal",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physical Education 4",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "The Contemporary World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 3,
+          "semester": 1,
+          "year_label": "Third Year",
+          "term_label": "First Semester",
+          "page": 13,
+          "reported_total": {
+            "raw": "TOTAL 15 9 21",
+            "numbers": [
+              15,
+              9,
+              21
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Logic Circuits and Design",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Fundamentals of Electronic Circuits",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Operating Systems",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Data Structures and Algorithms",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Data and Digital Communications",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Fundamentals of Electronic Circuits",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Introduction to HDL",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Programming Logic and Design; Fundamentals of Electronic Circuits",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Feedback and Control Systems",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Numerical Methods; Fundamentals of Electrical Circuits",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Fundamentals of Mixed Signals and Sensors",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Fundamentals of Electronic Circuits",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Engineering Drafting and Design",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Fundamentals of Electronic Circuits",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Cognate/Elective Course 1",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "3rd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours not stated"
+              ]
+            }
+          ],
+          "total_units": 21
+        },
+        {
+          "year": 3,
+          "semester": 2,
+          "year_label": "Third Year",
+          "term_label": "Second Semester",
+          "page": 14,
+          "reported_total": {
+            "raw": "TOTAL 19 6 24",
+            "numbers": [
+              19,
+              6,
+              24
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Basic Occupational Health and Safety",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "3rd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Networks and Security",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Data and Digital Communications",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Microprocessors",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Logic Circuits and Design",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Methods of Research",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Engineering Data Analysis; Purposive Communication",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Technopreneurship",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "3rd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Ethics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "CpE Laws and Professional Practice",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "3rd Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Cognate/Elective Course 2",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Cognate/Track Course 1",
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours not stated"
+              ]
+            }
+          ],
+          "total_units": 24
+        },
+        {
+          "year": 4,
+          "semester": 1,
+          "year_label": "Fourth Year",
+          "term_label": "First Semester",
+          "page": 14,
+          "reported_total": {
+            "raw": "TOTAL 15 12 22",
+            "numbers": [
+              15,
+              12,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Embedded Systems",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Microprocessors",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Architecture and Organization",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Microprocessors",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Emerging Technologies in CpE",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "CpE Practice and Design 1",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Microprocessors; Methods of Research",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Digital Signal Processing",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Feedback and Control Systems",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "GEC Elective 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Cognate/Elective Course 3",
+              "lec": 0,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Cognate/Track Course 2",
+              "co_requisite": null,
+              "ocr_flags": [
+                "units printed; contact hours not stated"
+              ]
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 4,
+          "semester": 2,
+          "year_label": "Fourth Year",
+          "term_label": "Second Semester",
+          "page": 15,
+          "reported_total": {
+            "raw": "TOTAL 6 246 9",
+            "numbers": [
+              6,
+              246,
+              9
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "CpE Practice and Design 2",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": "CpE Practice and Design 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Seminars and Fieldtrips",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "On the Job Training",
+              "lec": 3,
+              "lab_hours": 240,
+              "units": 3,
+              "prerequisite": "4th Year Standing",
+              "co_requisite": null,
+              "ocr_flags": [
+                "OJT: 240 training hours; units printed as 3; not lec+lab/3"
+              ]
+            },
+            {
+              "code": null,
+              "title": "GEC Elective 3",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 9
+        }
+      ],
+      "review_items": [
+        {
+          "program_slug": "bs-computer-engineering",
+          "kind": "column_total_mismatch",
+          "severity": "warn",
+          "term_label": "Fourth Year - Second Semester",
+          "page": 15,
+          "detail": "Computed lab_hours sum 249 != reported lab_hours total 246",
+          "course_title": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,939 @@
+{
+  "slug": "bs-mechanical-engineering",
+  "name": "Bachelor of Science in Mechanical Engineering",
+  "abbreviation": "BSME",
+  "discipline": "Engineering",
+  "aliases": [
+    "BSME",
+    "BS Mechanical Engineering",
+    "Mechanical Engineering"
+  ],
+  "bulsu": {
+    "college": "College of Engineering",
+    "college_code": "COE",
+    "program_code": "BSME",
+    "campus": "main"
+  },
+  "status": "extracted",
+  "note": null,
+  "columns": [
+    {
+      "key": "title",
+      "label": "Course"
+    },
+    {
+      "key": "lec",
+      "label": "Lec"
+    },
+    {
+      "key": "lab_hours",
+      "label": "Lab/Field/Drafting hours"
+    },
+    {
+      "key": "units",
+      "label": "Units"
+    },
+    {
+      "key": "prerequisite",
+      "label": "Prerequisite / Co-requisite"
+    }
+  ],
+  "latest_version_id": "cmo-97-s-2017",
+  "course_count": 69,
+  "term_count": 8,
+  "review_count": 0,
+  "versions": [
+    {
+      "id": "cmo-97-s-2017",
+      "is_latest": true,
+      "cmo": {
+        "reference": "CMO No. 97, Series of 2017",
+        "number": 97,
+        "series": 2017,
+        "title": "Policies, Standards and Guidelines for the Bachelor of Science in Mechanical Engineering (BSME) Program Effective Academic Year 2018-2019",
+        "source_url": "https://legacy.ched.gov.ph/wp-content/uploads/2018/08/CMO-97-s.-2017-BS-Mechanical-Engineering-program.pdf",
+        "kurso_url": "https://kurso.kuyacarlo.dev/memorandum-orders?q=CMO%20No.%2097%2C%20Series%20of%202017",
+        "page_count": 94
+      },
+      "effective_ay": "AY 2018-2019",
+      "effective_ay_note": null,
+      "source": {
+        "corpus_file": "downloads/2017/CMO-97-s.-2017-BS-Mechanical-Engineering-program.txt",
+        "method": "existing-ocr-text",
+        "pages": "13-17"
+      },
+      "source_notes": [
+        "Curated from the existing Kurso OCR .txt of CMO 97 s. 2017 (program of study pp. 13-17), cross-checked against the BSME minimum curriculum, summary, and course specifications in the same CMO.",
+        "OCR corrections verified against minimum curriculum/specs: First Year First Semester Chemistry for Engineers lecture/lab split merged into 3 3 4; Calculus 1; Engineering Drawing 0 3 1; ME Orientation 1 0 1; Basic Electrical Engineering 2 3 3; Engineering Management 2 0 2; Mechanical Engineering Elective 1 2 0 2; Computer Applications for ME 0 3 1; ME Project Study 1 0 3 1; Control Engineering (2 0 2) + Control Engineering Laboratory (0 3 1) as printed in the program of study (minimum curriculum combines them as 2 3 3); Fourth Year First Semester units total corrected from OCR 24 to 21 (row sum; overall grand total 172).",
+        "First Year First Semester 'Chemistry for Engineers (lec)' and '(lab)' rows are merged into one 3 3 4 course; the lab row's co-requisite note is dropped.",
+        "Second Year First Semester G.E. Elective 1 row had a stray trailing 'Chemistry for Engineers' in OCR; no prerequisite is recorded (not present in the minimum curriculum and G.E. electives have no specific prerequisite).",
+        "PE/NSTP are stored as printed (0 lec / 2 or 3 lab hours / 2 or 3 units); contact hours are not lec+lab/3."
+      ],
+      "columns": [
+        {
+          "key": "title",
+          "label": "Course"
+        },
+        {
+          "key": "lec",
+          "label": "Lec"
+        },
+        {
+          "key": "lab_hours",
+          "label": "Lab/Field/Drafting hours"
+        },
+        {
+          "key": "units",
+          "label": "Units"
+        },
+        {
+          "key": "prerequisite",
+          "label": "Prerequisite / Co-requisite"
+        }
+      ],
+      "stats": {
+        "term_count": 8,
+        "course_count": 69,
+        "total_units": 172,
+        "review_count": 0
+      },
+      "terms": [
+        {
+          "year": 1,
+          "semester": 1,
+          "year_label": "First Year",
+          "term_label": "First Semester",
+          "page": 13,
+          "reported_total": {
+            "raw": "TOTAL 16 11 23",
+            "numbers": [
+              16,
+              11,
+              23
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "National Service Training Program 1",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physical Education 1",
+              "lec": 0,
+              "lab_hours": 2,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Purposive Communication",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mathematics in the Modern World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Understanding the Self",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Calculus 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Chemistry for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Drawing",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mechanical Engineering Orientation",
+              "lec": 1,
+              "lab_hours": 0,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 23
+        },
+        {
+          "year": 1,
+          "semester": 2,
+          "year_label": "First Year",
+          "term_label": "Second Semester",
+          "page": 14,
+          "reported_total": {
+            "raw": "TOTAL 18 11 25",
+            "numbers": [
+              18,
+              11,
+              25
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "National Service Training Program 2",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "National Service Training Program 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physical Education 2",
+              "lec": 0,
+              "lab_hours": 2,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Art Appreciation",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Life and Works of Rizal",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Readings in Philippine History",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Calculus 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Physics for Engineers",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Calculus 1 / Co-requisite of Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer-Aided Drafting",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Engineering Drawing",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "The Contemporary World",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 25
+        },
+        {
+          "year": 2,
+          "semester": 1,
+          "year_label": "Second Year",
+          "term_label": "First Semester",
+          "page": 14,
+          "reported_total": {
+            "raw": "TOTAL 17 11 22",
+            "numbers": [
+              17,
+              11,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Physical Education 3",
+              "lec": 0,
+              "lab_hours": 2,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Science, Technology and Society",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Differential Equations",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Statics of Rigid Bodies",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Physics for Engineers; Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Basic Electrical Engineering",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Physics for Engineers; Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Fundamentals and Programming",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Thermodynamics 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Physics for Engineers; Calculus 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Workshop Theory and Practice",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "G.E. Elective 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 2,
+          "semester": 2,
+          "year_label": "Second Year",
+          "term_label": "Second Semester",
+          "page": 15,
+          "reported_total": {
+            "raw": "TOTAL 15 11 20",
+            "numbers": [
+              15,
+              11,
+              20
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Physical Education 4",
+              "lec": 0,
+              "lab_hours": 2,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Data Analysis",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Calculus 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Dynamics of Rigid Bodies",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Statics of Rigid Bodies",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Basic Electronics",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Basic Electrical Engineering",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Thermodynamics 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Thermodynamics 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Machine Shop Theory",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": "Workshop Theory and Practice",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Management",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Advanced Mathematics for ME",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Differential Equations",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 20
+        },
+        {
+          "year": 3,
+          "semester": 1,
+          "year_label": "Third Year",
+          "term_label": "First Semester",
+          "page": 15,
+          "reported_total": {
+            "raw": "TOTAL 17 9 20",
+            "numbers": [
+              17,
+              9,
+              20
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Mechanics of Deformable Bodies",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Dynamics of Rigid Bodies",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Engineering Economics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "DC and AC Machinery",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Basic Electrical Engineering",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Heat Transfer",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Thermodynamics 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Fluid Mechanics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Thermodynamics 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Machine Elements",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Dynamics of Rigid Bodies",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Vibration Engineering",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Differential Equations",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Computer Applications for ME",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Computer Fundamentals and Programming",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 20
+        },
+        {
+          "year": 3,
+          "semester": 2,
+          "year_label": "Third Year",
+          "term_label": "Second Semester",
+          "page": 16,
+          "reported_total": {
+            "raw": "TOTAL 19 6 21",
+            "numbers": [
+              19,
+              6,
+              21
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Methods of Research for ME",
+              "lec": 1,
+              "lab_hours": 0,
+              "units": 1,
+              "prerequisite": "Engineering Data Analysis",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Refrigeration Systems",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Heat Transfer",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Fluid Machineries",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Fluid Mechanics",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Combustion Engineering",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Thermodynamics 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Materials Science and Engineering for ME",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Mechanics of Deformable Bodies; Chemistry for Engineers",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mechanical Engineering Laboratory 1",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Thermodynamics 2",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Ethics",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "G.E. Elective 2",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mechanical Engineering Elective 1",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 21
+        },
+        {
+          "year": 4,
+          "semester": 1,
+          "year_label": "Fourth Year",
+          "term_label": "First Semester",
+          "page": 16,
+          "reported_total": {
+            "raw": "TOTAL 16 15 21",
+            "numbers": [
+              16,
+              15,
+              21
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Mechanical Engineering Elective 2",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "ME Project Study 1",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Methods of Research for ME",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Air-conditioning and Ventilation Systems",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Refrigeration Systems",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Control Engineering",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Basic Electronics",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Control Engineering Laboratory",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "Control Engineering (Co-requisite)",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Power Plant Design with Renewable Energy",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Combustion Engineering",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Machine Design 1",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": "Machine Elements",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Technopreneurship",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mechanical Engineering Laboratory 2",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": "Fluid Machineries; Mechanical Engineering Laboratory 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 21
+        },
+        {
+          "year": 4,
+          "semester": 2,
+          "year_label": "Fourth Year",
+          "term_label": "Second Semester",
+          "page": 17,
+          "reported_total": {
+            "raw": "TOTAL 14 18 20",
+            "numbers": [
+              14,
+              18,
+              20
+            ]
+          },
+          "courses": [
+            {
+              "code": null,
+              "title": "Industrial Plant Engineering",
+              "lec": 3,
+              "lab_hours": 3,
+              "units": 4,
+              "prerequisite": "Air-conditioning and Ventilation Systems; Manufacturing and Industrial Processes with Plant Visits (Co-requisite)",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "ME Project Study 2",
+              "lec": 0,
+              "lab_hours": 3,
+              "units": 1,
+              "prerequisite": "ME Project Study 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Machine Design 2",
+              "lec": 2,
+              "lab_hours": 3,
+              "units": 3,
+              "prerequisite": "Machine Design 1",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Basic Occupational Safety and Health",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Manufacturing & Industrial Processes with Plant Visits",
+              "lec": 1,
+              "lab_hours": 3,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "Mechanical Engineering Laboratory 3",
+              "lec": 0,
+              "lab_hours": 6,
+              "units": 2,
+              "prerequisite": "Power Plant Design with Renewable Energy",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "ME Laws, Ethics, Contracts, Codes & Standards",
+              "lec": 2,
+              "lab_hours": 0,
+              "units": 2,
+              "prerequisite": "Ethics",
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": null,
+              "title": "G.E. Elective 3",
+              "lec": 3,
+              "lab_hours": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 20
+        }
+      ],
+      "review_items": []
+    }
+  ]
+}

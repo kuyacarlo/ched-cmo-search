@@ -1,0 +1,907 @@
+{
+  "slug": "bs-pharmacy",
+  "name": "Bachelor of Science in Pharmacy",
+  "abbreviation": "BS Pharmacy",
+  "discipline": "Health Sciences",
+  "aliases": [
+    "BS Pharmacy",
+    "Pharmacy",
+    "BSPharm"
+  ],
+  "bulsu": null,
+  "status": "extracted",
+  "note": null,
+  "columns": [
+    {
+      "key": "title",
+      "label": "Course Title"
+    },
+    {
+      "key": "lec",
+      "label": "Lec"
+    },
+    {
+      "key": "lab",
+      "label": "Lab"
+    },
+    {
+      "key": "units",
+      "label": "Total"
+    },
+    {
+      "key": "prerequisite",
+      "label": "Pre-requisite"
+    },
+    {
+      "key": "co_requisite",
+      "label": "Co-requisite"
+    }
+  ],
+  "latest_version_id": "cmo-25-s-2021",
+  "course_count": 59,
+  "term_count": 8,
+  "review_count": 0,
+  "versions": [
+    {
+      "id": "cmo-25-s-2021",
+      "is_latest": true,
+      "cmo": {
+        "reference": "CMO No. 25 series of 2021",
+        "number": 25,
+        "series": 2021,
+        "title": "Policies, Standards and Guidelines for the Bachelor of Science in Pharmacy Program",
+        "source_url": "https://legacy.ched.gov.ph/wp-content/uploads/CMO-No-25-series-2021-PSG-for-BS-Pharmacy.pdf",
+        "kurso_url": "https://kurso.kuyacarlo.dev/memorandum-orders?q=CMO%20No.%2025%20series%20of%202021",
+        "page_count": 49
+      },
+      "effective_ay": "AY 2021-2022",
+      "effective_ay_note": null,
+      "source": {
+        "corpus_file": "downloads/2021/CMO-No-25-series-2021-PSG-for-BS-Pharmacy.txt",
+        "method": "pdf-text-layer-tables",
+        "pages": "18-25",
+        "pdf_file": "downloads/2021/CMO-No-25-series-2021-PSG-for-BS-Pharmacy.pdf"
+      },
+      "source_notes": [],
+      "columns": [
+        {
+          "key": "title",
+          "label": "Course Title"
+        },
+        {
+          "key": "lec",
+          "label": "Lec"
+        },
+        {
+          "key": "lab",
+          "label": "Lab"
+        },
+        {
+          "key": "units",
+          "label": "Total"
+        },
+        {
+          "key": "prerequisite",
+          "label": "Pre-requisite"
+        },
+        {
+          "key": "co_requisite",
+          "label": "Co-requisite"
+        }
+      ],
+      "stats": {
+        "term_count": 8,
+        "course_count": 59,
+        "total_units": 169,
+        "review_count": 0
+      },
+      "terms": [
+        {
+          "year": 1,
+          "semester": 1,
+          "year_label": "First Year",
+          "term_label": "First Semester",
+          "page": 18,
+          "courses": [
+            {
+              "title": "Pharmaceutical Botany with Taxonomy",
+              "lec": 1,
+              "lab": 1,
+              "units": 2,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmaceutical Inorganic Chemistry (with Qualitative Analysis)",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Perspectives in Pharmacy",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmaceutical Calculations & Techniques",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Elective 1",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Core 1",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Core 2",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "PE I",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "NSTP 1",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 24,
+          "reported_total": {
+            "lec": 21,
+            "lab": 3,
+            "units": 24,
+            "raw": "TOTAL 21 3 24",
+            "page": 18
+          }
+        },
+        {
+          "year": 1,
+          "semester": 2,
+          "year_label": "First Year",
+          "term_label": "Second Semester",
+          "page": 18,
+          "courses": [
+            {
+              "title": "Pharmaceutical Organic Chemistry",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Introduction to the Health System",
+              "lec": 1,
+              "lab": 0,
+              "units": 1,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Introduction to Pharmacy Administration, Management and Leadership",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Human Physiology and Pathophysiology",
+              "lec": 3,
+              "lab": 1,
+              "units": 4,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmaceutical Analysis 1 (Quantitative Pharmaceutical Chemistry)",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Elective 2",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Core 3",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "PE 2",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "NSTP 2",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 18,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 24,
+          "reported_total": {
+            "lec": 21,
+            "lab": 3,
+            "units": 24,
+            "raw": "TOTAL 21 3 24",
+            "page": 18
+          }
+        },
+        {
+          "year": 2,
+          "semester": 1,
+          "year_label": "Second Year",
+          "term_label": "First Semester",
+          "page": 20,
+          "courses": [
+            {
+              "title": "Pharmaceutical Dosage Forms, Drug Delivery Systems and Medical Devices",
+              "lec": 2,
+              "lab": 2,
+              "units": 4,
+              "prerequisite": "Pharmaceutical Calculations & Techniques",
+              "page": 20,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Dispensing I (Dispensing Process, Reading & Interpreting the Prescription and Other Medicine Orders)",
+              "lec": 1,
+              "lab": 1,
+              "units": 2,
+              "prerequisite": "Pharmaceutical Calculations & Techniques",
+              "page": 20,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmaceutical Biochemistry",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "prerequisite": "Pharmaceutical Organic Chemistry",
+              "page": 20,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Physical Pharmacy",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "co_requisite": "Pharmaceutical Dosage Forms, Delivery Systems and Medical Devices",
+              "page": 20,
+              "code": null,
+              "prerequisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmaceutical Microbiology and Parasitology",
+              "lec": 2,
+              "lab": 2,
+              "units": 4,
+              "page": 20,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Core 4",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 20,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Mandated: Life and Works of Rizal",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 20,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "PE 3",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "page": 20,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 24,
+          "reported_total": {
+            "lec": 17,
+            "lab": 7,
+            "units": 24,
+            "raw": "TOTAL 17 7 24",
+            "page": 20
+          }
+        },
+        {
+          "year": 2,
+          "semester": 2,
+          "year_label": "Second Year",
+          "term_label": "Second Semester",
+          "page": 20,
+          "courses": [
+            {
+              "title": "Pharmaceutical and Medicinal Organic Chemistry",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "prerequisite": "Pharmaceutical Organic Chemistry",
+              "co_requisite": "Pharmacognosy and Plant Chemistry",
+              "page": 20,
+              "code": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmacognosy and Plant Chemistry",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "prerequisite": "Pharmaceutical Botany",
+              "page": 20,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmaceutical Analysis 2 (Instrumental Methods of Analysis)",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "prerequisite": "Pharmaceutical Analysis 1; Physical Pharmacy",
+              "page": 21,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmacology 1",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "prerequisite": "Human Physiology and Pathophysiology; Pharmaceutical Microbiology and Parasitology",
+              "page": 21,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmacy Informatics",
+              "lec": 1,
+              "lab": 1,
+              "units": 2,
+              "prerequisite": "Second Year Standing",
+              "page": 21,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Core 5",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 21,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Elective 3",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 21,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Core 6",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 21,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "PE 4",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "page": 21,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 25,
+          "reported_total": {
+            "lec": 21,
+            "lab": 4,
+            "units": 25,
+            "raw": "TOTAL 21 4 25",
+            "page": 21
+          }
+        },
+        {
+          "year": 3,
+          "semester": 1,
+          "year_label": "Third Year",
+          "term_label": "First Semester",
+          "page": 22,
+          "courses": [
+            {
+              "title": "Biopharmaceutics & Pharmacokinetics",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "prerequisite": "Physical Pharmacy",
+              "page": 22,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmaceutical Manufacturing (with Regulatory Pharmacy, Quality Assurance and cGMP)",
+              "lec": 2,
+              "lab": 2,
+              "units": 4,
+              "prerequisite": "Physical Pharmacy",
+              "page": 22,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Dispensing II (Medication related problems, Medication safety, Medication counseling and other Pharmacy services)",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "prerequisite": "Pharmaceutical Dosage Forms, Drug Delivery Systems and Medical Devices; Dispensing I",
+              "page": 22,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Drug Discovery, Design & Development",
+              "lec": 1,
+              "lab": 0,
+              "units": 1,
+              "prerequisite": "3rd year standing",
+              "page": 22,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmacology 2",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "prerequisite": "Pharmacology 1",
+              "page": 22,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Clinical Pharmacy and Pharmacotherapeutics 1",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "prerequisite": "Pharmacology 1",
+              "co_requisite": "Pharmacology 2",
+              "page": 22,
+              "code": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmacy Research Methods with Pharmaceutical Statistics",
+              "lec": 1,
+              "lab": 1,
+              "units": 2,
+              "prerequisite": "Pharmacy Informatics",
+              "page": 22,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Hospital Pharmacy",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "prerequisite": "3rd year standing",
+              "co_requisite": "Dispensing II",
+              "page": 22,
+              "code": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Core 7",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 22,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 24,
+          "reported_total": {
+            "lec": 20,
+            "lab": 4,
+            "units": 24,
+            "raw": "TOTAL 20 4 24",
+            "page": 22
+          }
+        },
+        {
+          "year": 3,
+          "semester": 2,
+          "year_label": "Third Year",
+          "term_label": "Second Semester",
+          "page": 22,
+          "courses": [
+            {
+              "title": "Pharmaceutical Toxicology",
+              "lec": 2,
+              "lab": 1,
+              "units": 3,
+              "prerequisite": "Pharmacology 2",
+              "page": 22,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Clinical Pharmacy and Pharmacotherapeutics 2",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "prerequisite": "Clinical Pharmacy and Pharmacotherapeutics 1",
+              "page": 23,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Public Health Pharmacy (with Pharmacoepidemiology)",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "prerequisite": "Pharmaceutical Microbiology and Parasitology",
+              "page": 23,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Cosmetic Product Development (Cosmetic product development, regulation and safety assessment)",
+              "lec": 1,
+              "lab": 1,
+              "units": 2,
+              "prerequisite": "Pharmaceutical Manufacturing & QA",
+              "page": 23,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmacy Research and Thesis Writing",
+              "lec": 1,
+              "lab": 2,
+              "units": 3,
+              "prerequisite": "Pharmacy Research Methods with Pharmaceutical Statistics",
+              "page": 23,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Health Technology Assessment (with Pharmacoeconomics)",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "prerequisite": "3rd year standing",
+              "page": 23,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Social and Administrative Pharmacy",
+              "lec": 1,
+              "lab": 0,
+              "units": 1,
+              "prerequisite": "3rd Year Standing",
+              "page": 23,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Pharmaceutical Marketing and Entrepreneurship",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "page": 23,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Legal Pharmacy and Ethics",
+              "lec": 2,
+              "lab": 0,
+              "units": 2,
+              "prerequisite": "3rd year standing",
+              "page": 23,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Core 8",
+              "lec": 3,
+              "lab": 0,
+              "units": 3,
+              "page": 23,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 24,
+          "reported_total": {
+            "lec": 20,
+            "lab": 4,
+            "units": 24,
+            "raw": "TOTAL 20 4 24",
+            "page": 23
+          }
+        },
+        {
+          "year": 4,
+          "semester": 1,
+          "year_label": "Fourth Year",
+          "term_label": "First Semester",
+          "page": 24,
+          "courses": [
+            {
+              "title": "Experiential Pharmacy Practice in Institutional Pharmacy",
+              "lec": 0,
+              "lab": 0,
+              "units": 2.4,
+              "unit_hours": 120,
+              "prerequisite": "4th year standing",
+              "page": 24,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "Internship: 120 unit hours (table prints Credit Units + Hours, not Lec/Lab)"
+              ]
+            },
+            {
+              "title": "Experiential Pharmacy Practice in Public Health and Regulatory Pharmacy",
+              "lec": 0,
+              "lab": 0,
+              "units": 3.6,
+              "unit_hours": 180,
+              "prerequisite": "4th year standing",
+              "page": 24,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "Internship: 180 unit hours (table prints Credit Units + Hours, not Lec/Lab)"
+              ]
+            },
+            {
+              "title": "Experiential Pharmacy Practice in Community Pharmacy",
+              "lec": 0,
+              "lab": 0,
+              "units": 6,
+              "unit_hours": 300,
+              "prerequisite": "4th year standing",
+              "page": 24,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "Internship: 300 unit hours (table prints Credit Units + Hours, not Lec/Lab)"
+              ]
+            }
+          ],
+          "total_units": 12,
+          "reported_total": {
+            "raw": "TOTAL 12 600 hrs",
+            "page": 24,
+            "numbers": [
+              12,
+              600
+            ],
+            "units": 12
+          }
+        },
+        {
+          "year": 4,
+          "semester": 2,
+          "year_label": "Fourth Year",
+          "term_label": "Second Semester",
+          "page": 24,
+          "courses": [
+            {
+              "title": "Experiential Pharmacy Practice in Hospital Pharmacy",
+              "lec": 0,
+              "lab": 0,
+              "units": 6,
+              "unit_hours": 300,
+              "prerequisite": "4th year standing",
+              "page": 24,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "Internship: 300 unit hours (table prints Credit Units + Hours, not Lec/Lab)"
+              ]
+            },
+            {
+              "title": "Experiential Pharmacy Practice in Industrial Pharmacy",
+              "lec": 0,
+              "lab": 0,
+              "units": 6,
+              "unit_hours": 300,
+              "prerequisite": "4th year standing",
+              "page": 24,
+              "code": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "Internship: 300 unit hours (table prints Credit Units + Hours, not Lec/Lab)"
+              ]
+            }
+          ],
+          "total_units": 12,
+          "reported_total": {
+            "raw": "TOTAL 12 600 hrs",
+            "page": 25,
+            "numbers": [
+              12,
+              600
+            ],
+            "units": 12
+          }
+        }
+      ],
+      "review_items": []
+    }
+  ]
+}

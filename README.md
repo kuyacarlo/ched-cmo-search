@@ -1,6 +1,6 @@
 # ched-cmo-search
 
-Web frontend for **CHED Memorandum Orders (CMOs)** from **2000 through 2026**, built to the Stitch mockups under `mockups/stitch/`. The dark-slate app reads the public API on the same origin: discovery stats, full-text OCR search, browse with year/category filters, a full-text document reader, category and year indexes, a live JSON API explorer, and an MCP setup/status page. PDF links use the fast mirrored copy served from Cloudflare R2 when the deployment provides it, falling back to the official CHED URL (`source_url`).
+Web frontend for **CHED Memorandum Orders (CMOs)**, with a linked program-curriculum library, built to the Stitch mockups under `mockups/stitch/`. The dark-slate app reads the public API on the same origin: discovery stats, full-text OCR search, browse with year/category filters, a full-text document reader, category and year indexes, curriculum tables extracted from PSG CMOs, a live JSON API explorer, and an MCP setup/status page. PDF links use the fast mirrored copy served from Cloudflare R2 when the deployment provides it, falling back to the official CHED URL (`source_url`).
 
 The API and UI ship together on one origin: Node.js 22 built-ins (`node:http` + `node:sqlite` FTS5) locally, or Cloudflare Workers + D1 + R2 + Static Assets in production (`https://kurso.kuyacarlo.dev`). See [`backend/README.md`](backend/README.md) for the full contract.
 
@@ -13,6 +13,7 @@ The API and UI ship together on one origin: Node.js 22 built-ins (`node:http` + 
 | `/categories` | Policy categories with live counts, representative CMOs, and links to filtered orders |
 | `/year-index` | All series years with live counts, derived peak year, and a year spotlight (`?year=`) |
 | `/full-text` | Full-text search via `/api/v1/search` (`?q=&year=&category=`), highlighted snippets, example chips, 10-result API cap note |
+| `/curricula` | Kolehiyo program index, course tables by term, source CMO links, and password-protected shared correction editor (`?program=<slug>`) |
 | `/public-api` | Live request explorer against `/api/v1/search`, curl/JS snippets using the current origin, copy buttons, endpoint reference |
 | `/api/docs` | Fullscreen Scalar API Reference over `/openapi.json` (interactive client, code samples, schemas) |
 | `/mcp-server` | MCP server status, client setup commands, and tools; probes `/mcp` with an `initialize` request |
@@ -120,6 +121,23 @@ node scripts/upload-r2.mjs --concurrency 8
 The upload is idempotent and writes `.task/r2-upload-report.json` with counts, bytes, timing, and failures.
 
 ## Data provenance
+
+### Curriculum library
+
+The `/curricula` section ships the Kolehiyo reviewed snapshot under `public/curricula/`: 10 extracted programs, 579 course rows, and one tracked placeholder. Its source coverage is labeled 2015–2026; it is not a complete historical curriculum catalog. The page links each curriculum to its CHED source PDF and provides an editable Excel workbook and a standalone audit workbook.
+
+Corrections are stored as a shared overlay in D1, separate from extracted source data. Configure once before deploying:
+
+```sh
+pnpm exec wrangler d1 migrations apply ched-cmo-search --remote
+pnpm exec wrangler secret put CURRICULUM_EDIT_PASSWORD
+```
+
+The secret command prompts privately for the password. On `/curricula`, open a program, use **Suggest edit** on a row, enter the source checked value, explain the reason, and enter the editor password. Saved corrections appear to every visitor with a draft marker; remove a correction with the same password. The UI can export the current corrections as JSON for review or archiving. The overlay does not rewrite Kolehiyo's curated extraction files or the source PDFs.
+
+### Historical CMO coverage
+
+The indexed/searchable CMO catalog in this checkout remains 969 records from 2000–2026. Newly present files under `downloads/` include earlier Commission Orders from 1994 and additional CMOs, but they are not yet part of `data/cmo_index.jsonl`, OCR Markdown, or the searchable backend index. Thus “from 1994” currently describes the local PDF inventory, not live search coverage. The local missing-source report records CMO No. 25 of 2026 as unresolved: no source link was found in the checked CHED/CPU indexes. Treat that number as a numbering gap until an official national issuance is located, rather than assuming an existing PDF is missing.
 
 The record index is vendored from [`kuyacarlo/ched-cmo-data`](https://github.com/kuyacarlo/ched-cmo-data) (archived repo): `data/cmo_index.jsonl`, `data/cmo_index.csv`, and `data/manifest.json`. Official URLs point at PDFs on `https://legacy.ched.gov.ph/`; those remain as `source_url` for attribution. The site mirrors the same PDFs in Cloudflare R2 and serves them at `/cmo/<year>/<filename>.pdf`; mirrored PDFs remain CHED publications, and the metadata/OCR-Markdown compilation is CC0 per the HF dataset card. Categories: `administrative_governance`, `curriculum_program`, `curriculum_college`, `scholarship_student_services`, `faculty_development`, `research_journals`.
 

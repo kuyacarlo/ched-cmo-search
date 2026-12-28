@@ -1,0 +1,736 @@
+{
+  "slug": "bs-customs-administration",
+  "name": "Bachelor of Science in Customs Administration",
+  "abbreviation": "BSCA",
+  "discipline": "Business and Management",
+  "aliases": [
+    "BS Customs Administration",
+    "Customs Administration",
+    "BSCA"
+  ],
+  "bulsu": null,
+  "status": "extracted",
+  "note": null,
+  "columns": [
+    {
+      "key": "title",
+      "label": "Courses"
+    },
+    {
+      "key": "lec",
+      "label": "Lec"
+    },
+    {
+      "key": "lab",
+      "label": "Lab"
+    },
+    {
+      "key": "units",
+      "label": "Units"
+    }
+  ],
+  "latest_version_id": "cmo-30-s-2021",
+  "course_count": 44,
+  "term_count": 9,
+  "review_count": 0,
+  "versions": [
+    {
+      "id": "cmo-30-s-2021",
+      "is_latest": true,
+      "cmo": {
+        "reference": "CMO No. 30 series of 2021",
+        "number": 30,
+        "series": 2021,
+        "title": "Revised Policies, Standards, and Guidelines for Bachelor of Science in Customs Administration",
+        "source_url": "https://legacy.ched.gov.ph/wp-content/uploads/CMO-30-s.-2021.pdf",
+        "kurso_url": "https://kurso.kuyacarlo.dev/memorandum-orders?q=CMO%20No.%2030%20series%20of%202021",
+        "page_count": 24
+      },
+      "effective_ay": "AY 2022-2023",
+      "effective_ay_note": "Section 35 Effectivity Clause (signed Dec 31, 2021) sets implementation beginning AY 2022-2023; Section 33 Transitory Provision cites AY 2021-2022.",
+      "source": {
+        "corpus_file": "downloads/2021/CMO-30-s.-2021.txt",
+        "method": "pdf-text-layer",
+        "pages": "12-13",
+        "pdf_file": "downloads/2021/CMO-30-s.-2021.pdf"
+      },
+      "source_notes": [],
+      "columns": [
+        {
+          "key": "title",
+          "label": "Courses"
+        },
+        {
+          "key": "lec",
+          "label": "Lec"
+        },
+        {
+          "key": "lab",
+          "label": "Lab"
+        },
+        {
+          "key": "units",
+          "label": "Units"
+        }
+      ],
+      "stats": {
+        "term_count": 9,
+        "course_count": 44,
+        "total_units": 144,
+        "review_count": 0
+      },
+      "terms": [
+        {
+          "year": 1,
+          "semester": 1,
+          "year_label": "First Year",
+          "term_label": "First Semester",
+          "page": 12,
+          "courses": [
+            {
+              "title": "GE 1- Understanding the Self",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE 2- Readings in Philippine History",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE 3- The Contemporary World",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE 4- Mathematics in the Modern World",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE 5- Purposive Communication",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "PE 1",
+              "lec": 2,
+              "units": 2,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "parenthesized source values: lec, units"
+              ]
+            },
+            {
+              "title": "NSTP 1",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "parenthesized source values: lec, units"
+              ]
+            }
+          ],
+          "total_units": 20,
+          "reported_total": {
+            "raw": "Total 20",
+            "lec": null,
+            "lab": null,
+            "units": 20,
+            "page": 12
+          }
+        },
+        {
+          "year": 1,
+          "semester": 2,
+          "year_label": "First Year",
+          "term_label": "Second Semester",
+          "page": 12,
+          "courses": [
+            {
+              "title": "GE 6- Art Appreciation",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE 7-Science, Technology, and Society",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "SC 1- Introduction to Supply Chain Management",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "CM 1- Border Control and Security",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "TM 1- Fundamentals of Customs and Tariff Management",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "PE 2",
+              "lec": 2,
+              "units": 2,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "parenthesized source values: lec, units"
+              ]
+            },
+            {
+              "title": "NSTP 2",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "parenthesized source values: lec, units"
+              ]
+            }
+          ],
+          "total_units": 20,
+          "reported_total": {
+            "raw": "Total 20",
+            "lec": null,
+            "lab": null,
+            "units": 20,
+            "page": 12
+          }
+        },
+        {
+          "year": 2,
+          "semester": 1,
+          "year_label": "Second Year",
+          "term_label": "First Semester",
+          "page": 12,
+          "courses": [
+            {
+              "title": "Ethics",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Rizal's Life and Works",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "SC 2- Warehouse Operations Management",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "CM 2- Customs Operations and Cargo Handling",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "CM 3 Customs Warehousing",
+              "lec": 5,
+              "units": 5,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "TM 2- Commodity Classification System",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "PE 3",
+              "lec": 2,
+              "units": 2,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "parenthesized source values: lec, units"
+              ]
+            }
+          ],
+          "total_units": 22,
+          "reported_total": {
+            "raw": "Total 22",
+            "lec": null,
+            "lab": null,
+            "units": 22,
+            "page": 12
+          }
+        },
+        {
+          "year": 2,
+          "semester": 2,
+          "year_label": "Second Year",
+          "term_label": "Second Semester",
+          "page": 12,
+          "courses": [
+            {
+              "title": "GE Elective 1- Mathematics, Science & Technology",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "CBMEC 1- Strategic Management",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "SC 3- Procurement and Inventory Management",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "CM 4-Customs Clearance",
+              "lec": 5,
+              "units": 5,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Elective 2- Social Science and Philosophy",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "PE 4- GE Mandated",
+              "lec": 2,
+              "units": 2,
+              "lab": 0,
+              "page": 12,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": [
+                "parenthesized source values: lec, units"
+              ]
+            }
+          ],
+          "total_units": 19,
+          "reported_total": {
+            "raw": "Total 19",
+            "lec": null,
+            "lab": null,
+            "units": 19,
+            "page": 12
+          }
+        },
+        {
+          "year": 3,
+          "semester": 1,
+          "year_label": "Third Year",
+          "term_label": "First Semester",
+          "page": 13,
+          "courses": [
+            {
+              "title": "TM 3- Customs Valuation System",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "SC 4- Transportation Management",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "CM 5- Customs Proceedings",
+              "lec": 5,
+              "units": 5,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "TM 4- Customs Appraisal and Assessment",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Research 1",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 17,
+          "reported_total": {
+            "raw": "Total 17",
+            "lec": null,
+            "lab": null,
+            "units": 17,
+            "page": 13
+          }
+        },
+        {
+          "year": 3,
+          "semester": 2,
+          "year_label": "Third Year",
+          "term_label": "Second Semester",
+          "page": 13,
+          "courses": [
+            {
+              "title": "SBEC 1 Business law",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "GE Elective 3-Arts & Humanities",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "CM 6- Customs Post Clearance Audit Fraud Management",
+              "lec": 5,
+              "units": 5,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "TM 5- Excise taxes, Liquidation of Duty and Surcharges",
+              "lec": 5,
+              "units": 5,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Research 2",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 19,
+          "reported_total": {
+            "raw": "Total 19",
+            "lec": null,
+            "lab": null,
+            "units": 19,
+            "page": 13
+          }
+        },
+        {
+          "year": 3,
+          "semester": "summer",
+          "year_label": "Third Year",
+          "term_label": "Summer",
+          "page": 13,
+          "courses": [
+            {
+              "title": "Practicum/Off-campus Learning (300 hrs)",
+              "lec": 0,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 3,
+          "reported_total": {
+            "raw": "Total 3",
+            "lec": null,
+            "lab": null,
+            "units": 3,
+            "page": 13
+          }
+        },
+        {
+          "year": 4,
+          "semester": 1,
+          "year_label": "Fourth Year",
+          "term_label": "First Semester",
+          "page": 13,
+          "courses": [
+            {
+              "title": "CBMEC 2- Operations Management",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "CM 7- Ethics and Standards of the Customs Broker",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "Special Duties and Trade Remedies",
+              "lec": 3,
+              "units": 3,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "International Trade Organizations, Agreements and Rules of Origin",
+              "lec": 5,
+              "units": 5,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 14,
+          "reported_total": {
+            "raw": "Total 14",
+            "lec": null,
+            "lab": null,
+            "units": 14,
+            "page": 13
+          }
+        },
+        {
+          "year": 4,
+          "semester": 2,
+          "year_label": "Fourth Year",
+          "term_label": "Second Semester",
+          "page": 13,
+          "courses": [
+            {
+              "title": "CM 8- Competency Assessment in Customs Laws",
+              "lec": 5,
+              "units": 5,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "title": "TM 8- Competency Assessment in Tariff",
+              "lec": 5,
+              "units": 5,
+              "lab": 0,
+              "page": 13,
+              "code": null,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 10,
+          "reported_total": {
+            "raw": "Total 10",
+            "lec": null,
+            "lab": null,
+            "units": 10,
+            "page": 13
+          }
+        }
+      ],
+      "review_items": []
+    }
+  ]
+}

@@ -4390,3 +4390,52 @@ textarea {
     min-height: 2.75rem;
   }
 }
+/* Curriculum library and password-gated correction editor. */
+.curriculum-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+  gap: 2rem;
+  align-items: start;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+.curriculum-scope { color: var(--muted); font-size: .9rem; margin-top: 1rem; }
+.curriculum-tools { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; }
+.curriculum-tools.inline-tools { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.curriculum-list-section { padding-top: 2.5rem; padding-bottom: 4rem; }
+.curriculum-search { display: grid; gap: .45rem; max-width: 34rem; margin: 1rem 0 1.5rem; color: var(--muted); font-size: .85rem; }
+.curriculum-search input, .correction-fields input, .correction-password input, .correction-reason textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface-1);
+  color: var(--text); padding: .7rem .8rem; font: inherit;
+}
+.curriculum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.curriculum-card { display: flex; flex-direction: column; gap: .55rem; min-height: 10rem; padding: 1.15rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface-1); color: var(--text); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.curriculum-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.curriculum-card strong { font-size: 1.05rem; line-height: 1.35; }
+.curriculum-discipline, .curriculum-card-meta { color: var(--muted); font-size: .82rem; }
+.curriculum-detail { padding-top: 1.5rem; padding-bottom: 4rem; }
+.curriculum-detail-head { padding: 2rem 0 1.5rem; }
+.curriculum-detail-head h1 { max-width: 50rem; }
+.curriculum-term { margin-top: 2.25rem; }
+.curriculum-term h3 { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; }
+.curriculum-term h3 span { color: var(--muted); font-size: .8rem; font-weight: 400; }
+.curriculum-table { width: 100%; border-collapse: collapse; }
+.curriculum-table th, .curriculum-table td { border-bottom: 1px solid var(--line); padding: .7rem .65rem; text-align: left; vertical-align: top; }
+.curriculum-table th { color: var(--muted); font-size: .78rem; }
+.curriculum-table td { line-height: 1.4; }
+.curriculum-row-edited { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.correction-mark { display: inline-block; margin-left: .4rem; color: var(--accent); font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+.curriculum-edit-button { font-size: .75rem; white-space: nowrap; }
+.correction-editor { position: sticky; bottom: 1rem; z-index: 4; max-height: min(78vh, 48rem); overflow: auto; margin: 2rem 0; padding: 1.25rem; border: 1px solid var(--accent); border-radius: 1rem; background: var(--surface-1); box-shadow: 0 1rem 3rem #0005; }
+.correction-editor h2 { margin-top: 0; }
+.correction-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .8rem; }
+.correction-fields label, .correction-password, .correction-reason { display: grid; gap: .4rem; color: var(--muted); font-size: .84rem; }
+.correction-reason, .correction-password { max-width: 42rem; margin-top: 1rem; }
+.correction-reason textarea { min-height: 5rem; resize: vertical; }
+.correction-disclaimer { margin-top: 2rem; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; color: var(--muted); }
+.correction-import-error { padding: .75rem; color: var(--danger, #b33); }
+@media (max-width: 48rem) {
+  .curriculum-hero { grid-template-columns: 1fr; }
+  .curriculum-table { min-width: 42rem; }
+  .correction-editor { position: relative; bottom: auto; max-height: none; }
+}

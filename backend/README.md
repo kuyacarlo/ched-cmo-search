@@ -1,6 +1,6 @@
 # Backend API: CHED CMO corpus + BetterGov ODP wrapper
 
-A small, read-only public API served with Node.js 22 built-ins only
+A small public API served with Node.js 22 built-ins only
 (`node:http`, `node:sqlite`/FTS5, global `fetch`). It also runs on Cloudflare
 Workers with D1 (SQLite) and Workers Static Assets, serving the API and the
 static UI from one origin. No runtime npm dependencies are added.
@@ -15,6 +15,8 @@ It exposes three surfaces on the same origin:
    from the vendored OpenAPI 3.1 schema in `backend/odp-openapi.json`.
 3. **MCP endpoint** — a stateless Streamable HTTP Model Context Protocol server
    at `POST /mcp` exposing the corpus as MCP tools (JSON-RPC 2.0).
+4. **Curriculum correction overlay** — public read of Kolehiyo correction notes
+   and password-gated create/update/delete operations stored in D1.
 
 Requires **Node.js >= 22.5** for `node:sqlite`.
 
@@ -54,6 +56,22 @@ Workers Static Assets with single-page-application fallback. `wrangler.jsonc`
 pins the target account, D1 database IDs, the R2 binding, `run_worker_first`
 for `/api`, `/api/*`, `/cmo/*`, and `/mcp`, and the custom domain
 `kurso.kuyacarlo.dev`.
+
+The curriculum correction table is created by the configured D1 migration. Apply
+it and set the Worker secret before enabling edits:
+
+```sh
+pnpm exec wrangler d1 migrations apply ched-cmo-search --remote
+pnpm exec wrangler secret put CURRICULUM_EDIT_PASSWORD
+```
+
+`GET /api/v1/curricula/edits` returns the shared correction overlay. `POST` to
+that path with a JSON correction and `Authorization: Bearer <password>` saves
+one. `DELETE /api/v1/curricula/edits/{correction-key}` removes it, where the
+URL-encoded key joins the program slug, version ID, term index, and course index
+with `|`. The password comes from the Worker secret and is never bundled into
+the frontend. Corrections overlay the curriculum UI; they do not rewrite the
+source extraction files.
 
 Mirrored PDFs live in R2 under keys `pdfs/<year>/<filename>.pdf`; upload them
 from a machine with the local PDF corpus and Wrangler credentials:

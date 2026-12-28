@@ -1,0 +1,813 @@
+{
+  "slug": "bs-nursing",
+  "name": "Bachelor of Science in Nursing",
+  "abbreviation": "BSN",
+  "discipline": "Health Sciences",
+  "aliases": [
+    "BSN",
+    "BS Nursing",
+    "Nursing"
+  ],
+  "bulsu": null,
+  "status": "extracted",
+  "note": null,
+  "columns": [
+    {
+      "key": "code",
+      "label": "Course No."
+    },
+    {
+      "key": "title",
+      "label": "Course Name"
+    },
+    {
+      "key": "lec",
+      "label": "Lec"
+    },
+    {
+      "key": "lab",
+      "label": "Lab"
+    },
+    {
+      "key": "rle_sl",
+      "label": "RLE SL"
+    },
+    {
+      "key": "rle_c",
+      "label": "RLE C"
+    },
+    {
+      "key": "units",
+      "label": "Units"
+    }
+  ],
+  "latest_version_id": "cmo-15-s-2017",
+  "course_count": 45,
+  "term_count": 8,
+  "review_count": 0,
+  "versions": [
+    {
+      "id": "cmo-15-s-2017",
+      "is_latest": true,
+      "cmo": {
+        "reference": "CMO No. 15, Series of 2017",
+        "number": 15,
+        "series": 2017,
+        "title": "Policies, Standards and Guidelines (PSGs) for the Bachelor of Science in Nursing (BSN) Program",
+        "source_url": "https://legacy.ched.gov.ph/wp-content/uploads/2017/10/CMO-15-s-2017.pdf",
+        "kurso_url": "https://kurso.kuyacarlo.dev/memorandum-orders?q=CMO%20No.%2015%2C%20Series%20of%202017",
+        "page_count": 63
+      },
+      "effective_ay": "AY 2018-2019",
+      "effective_ay_note": null,
+      "source": {
+        "corpus_file": "downloads/2017/CMO-15-s-2017.txt",
+        "method": "existing-ocr-text",
+        "pages": "27-29"
+      },
+      "source_notes": [
+        "Curated from the existing Kurso OCR .txt of CMO 15 s. 2017 (program of study, pp. 27-29), cross-checked against the BSN summary tables in the same CMO.",
+        "Split OCR rows and garbled numeric tokens resolved from the printed term totals and summary; all 8 terms reconcile to the printed total (grand total 192)."
+      ],
+      "columns": [
+        {
+          "key": "code",
+          "label": "Course No."
+        },
+        {
+          "key": "title",
+          "label": "Course Name"
+        },
+        {
+          "key": "lec",
+          "label": "Lec"
+        },
+        {
+          "key": "lab",
+          "label": "Lab"
+        },
+        {
+          "key": "rle_sl",
+          "label": "RLE SL"
+        },
+        {
+          "key": "rle_c",
+          "label": "RLE C"
+        },
+        {
+          "key": "units",
+          "label": "Units"
+        }
+      ],
+      "stats": {
+        "term_count": 8,
+        "course_count": 45,
+        "total_units": 192,
+        "review_count": 0
+      },
+      "terms": [
+        {
+          "year": 1,
+          "semester": 1,
+          "year_label": "First Year",
+          "term_label": "First Semester",
+          "page": 27,
+          "reported_total": {
+            "raw": "Total 23 4 0 0 27",
+            "numbers": [
+              23,
+              4,
+              0,
+              0,
+              27
+            ]
+          },
+          "courses": [
+            {
+              "code": "GEC 1",
+              "title": "Understanding the Self",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "GEC 2",
+              "title": "Readings in Philippine History",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 100",
+              "title": "Theoretical Foundation of Nursing",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "MC 1",
+              "title": "Anatomy and Physiology",
+              "lec": 3,
+              "lab": 2,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 5,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "MC 2",
+              "title": "Biochemistry",
+              "lec": 3,
+              "lab": 2,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 5,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "GEC 3",
+              "title": "Mathematics in the Modern World",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "GEC 4",
+              "title": "Art Appreciation",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "PE 1",
+              "title": "Physical Education (Wellness and Fitness)",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 27
+        },
+        {
+          "year": 1,
+          "semester": 2,
+          "year_label": "First Year",
+          "term_label": "Second Semester",
+          "page": 27,
+          "reported_total": {
+            "raw": "Total 23 1 4 0 28",
+            "numbers": [
+              23,
+              1,
+              4,
+              0,
+              28
+            ]
+          },
+          "courses": [
+            {
+              "code": "GEC 5",
+              "title": "Purposive Communication",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 101",
+              "title": "Health Assessment",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 2,
+              "rle_c": 0,
+              "units": 5,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 102",
+              "title": "Health Education",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 103",
+              "title": "Fundamentals of Nursing Practice",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 2,
+              "rle_c": 0,
+              "units": 5,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "MC 3",
+              "title": "Microbiology and Parasitology",
+              "lec": 3,
+              "lab": 1,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "PE 2",
+              "title": "Physical Education (Self defense)",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "GEC 6",
+              "title": "Ethics",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "GEC E1",
+              "title": "The Entrepreneurial Mind",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 28
+        },
+        {
+          "year": 2,
+          "semester": 1,
+          "year_label": "Second Year",
+          "term_label": "First Semester",
+          "page": 27,
+          "reported_total": {
+            "raw": "Total 19 1 3 4 27",
+            "numbers": [
+              19,
+              1,
+              3,
+              4,
+              27
+            ]
+          },
+          "courses": [
+            {
+              "code": "NCM 104",
+              "title": "Community Health Nursing 1 (Individual and Family as Clients)",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 1,
+              "rle_c": 1,
+              "units": 4,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 105",
+              "title": "Nutrition and Diet Therapy",
+              "lec": 2,
+              "lab": 1,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 106",
+              "title": "Pharmacology",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 107",
+              "title": "Care of Mother, Child, Adolescent (Well Clients)",
+              "lec": 4,
+              "lab": 0,
+              "rle_sl": 2,
+              "rle_c": 3,
+              "units": 9,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 108",
+              "title": "Health Care Ethics (Bioethics)",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NSTP 1",
+              "title": "NSTP 1",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "PE 3",
+              "title": "Physical Education 3 (Swimming)",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 27
+        },
+        {
+          "year": 2,
+          "semester": 2,
+          "year_label": "Second Year",
+          "term_label": "Second Semester",
+          "page": 28,
+          "reported_total": {
+            "raw": "Total 19 1 1 5 26",
+            "numbers": [
+              19,
+              1,
+              1,
+              5,
+              26
+            ]
+          },
+          "courses": [
+            {
+              "code": "GEC E2",
+              "title": "Living in an IT Era (informatics)",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 109",
+              "title": "Care of Mother, Child at Risk or with Problems (Acute and Chronic)",
+              "lec": 6,
+              "lab": 0,
+              "rle_sl": 1,
+              "rle_c": 5,
+              "units": 12,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 110",
+              "title": "Nursing Informatics",
+              "lec": 2,
+              "lab": 1,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "GEC 7",
+              "title": "Science, Technology and Society",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NSTP 2",
+              "title": "NSTP 2",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "PE 4",
+              "title": "PE 4 (Sports)",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 26
+        },
+        {
+          "year": 3,
+          "semester": 1,
+          "year_label": "Third Year",
+          "term_label": "First Semester",
+          "page": 28,
+          "reported_total": {
+            "raw": "Total 14 0 2 7 23",
+            "numbers": [
+              14,
+              0,
+              2,
+              7,
+              23
+            ]
+          },
+          "courses": [
+            {
+              "code": "NCM 111",
+              "title": "Nursing Research 1",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 1,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 112",
+              "title": "Care of Clients with Problems in Oxygenation, Fluid and Electrolytes, Infectious, Inflammatory and Immunologic Response, Cellular Aberrations, Acute and Chronic",
+              "lec": 8,
+              "lab": 0,
+              "rle_sl": 1,
+              "rle_c": 5,
+              "units": 14,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 113",
+              "title": "Community Health Nursing 2 (Population Groups and Community as Clients)",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 1,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 114",
+              "title": "Care of Older Adult",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 1,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 23
+        },
+        {
+          "year": 3,
+          "semester": 2,
+          "year_label": "Third Year",
+          "term_label": "Second Semester",
+          "page": 28,
+          "reported_total": {
+            "raw": "Total 12 0 4 6 22",
+            "numbers": [
+              12,
+              0,
+              4,
+              6,
+              22
+            ]
+          },
+          "courses": [
+            {
+              "code": "NCM 115",
+              "title": "Nursing Research 2",
+              "lec": 0,
+              "lab": 0,
+              "rle_sl": 2,
+              "rle_c": 0,
+              "units": 2,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 116",
+              "title": "Care of Clients with Problems in Nutrition, and Gastro-intestinal, Metabolism and Endocrine, Perception and Coordination (Acute and Chronic)",
+              "lec": 5,
+              "lab": 0,
+              "rle_sl": 1,
+              "rle_c": 3,
+              "units": 9,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 117",
+              "title": "Care of Clients with Maladaptive Patterns of Behavior, Acute and Chronic",
+              "lec": 4,
+              "lab": 0,
+              "rle_sl": 1,
+              "rle_c": 3,
+              "units": 8,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "MC 4",
+              "title": "Logic and Critical Thinking",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 22
+        },
+        {
+          "year": 4,
+          "semester": 1,
+          "year_label": "Fourth Year",
+          "term_label": "First Semester",
+          "page": 29,
+          "reported_total": {
+            "raw": "Total 17 0 1 7 25",
+            "numbers": [
+              17,
+              0,
+              1,
+              7,
+              25
+            ]
+          },
+          "courses": [
+            {
+              "code": "NCM 118",
+              "title": "Nursing Care of Clients with Life Threatening Conditions, Acutely Ill/Multi-organ Problems, High Acuity and Emergency Situation, Acute and Chronic",
+              "lec": 4,
+              "lab": 0,
+              "rle_sl": 1,
+              "rle_c": 4,
+              "units": 9,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 119",
+              "title": "Nursing Leadership and Management",
+              "lec": 4,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 3,
+              "units": 7,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 120",
+              "title": "Decent Work Employment and Transcultural Nursing",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "GEC E3",
+              "title": "GEC Elective 3 (Institutional choice)",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "RIZAL 1",
+              "title": "Life, Works and Writings of Rizal",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 25
+        },
+        {
+          "year": 4,
+          "semester": 2,
+          "year_label": "Fourth Year",
+          "term_label": "Second Semester",
+          "page": 29,
+          "reported_total": {
+            "raw": "Total 5 0 1 8 14",
+            "numbers": [
+              5,
+              0,
+              1,
+              8,
+              14
+            ]
+          },
+          "courses": [
+            {
+              "code": "NCM 121",
+              "title": "Disaster Nursing",
+              "lec": 2,
+              "lab": 0,
+              "rle_sl": 1,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "NCM 122",
+              "title": "Intensive Nursing Practicum (Hospital and Community settings)",
+              "lec": 0,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 8,
+              "units": 8,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            },
+            {
+              "code": "GEC 8",
+              "title": "The Contemporary World",
+              "lec": 3,
+              "lab": 0,
+              "rle_sl": 0,
+              "rle_c": 0,
+              "units": 3,
+              "prerequisite": null,
+              "co_requisite": null,
+              "ocr_flags": []
+            }
+          ],
+          "total_units": 14
+        }
+      ],
+      "review_items": []
+    }
+  ]
+}
