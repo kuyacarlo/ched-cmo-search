@@ -2,6 +2,7 @@ const EDITABLE_FIELDS = new Set(['title', 'cmo_reference', 'year', 'category', '
 const MAX_BODY_BYTES = 1_100_000;
 const MAX_TEXT_LENGTH = 1_000_000;
 const encoder = new TextEncoder();
+const DOCUMENT_ID_RE = /^[a-zA-Z0-9._:-]{1,160}$/;
 
 function json(body, status = 200) {
   return Response.json(body, {
@@ -36,7 +37,7 @@ async function matchesPassword(request, configuredPassword) {
 function validateEdit(edit) {
   if (!edit || typeof edit !== 'object' || Array.isArray(edit)) return 'Edit must be a JSON object.';
   if (Object.keys(edit).some((key) => !['id', 'changes', 'reason'].includes(key))) return 'Edit contains an unsupported field.';
-  if (typeof edit.id !== 'string' || !/^[a-zA-Z0-9._:-]{1,160}$/.test(edit.id)) return 'Document ID is invalid.';
+  if (typeof edit.id !== 'string' || !DOCUMENT_ID_RE.test(edit.id)) return 'Document ID is invalid.';
   if (typeof edit.reason !== 'string' || !edit.reason.trim() || edit.reason.length > 2000) return 'A reason is required (up to 2,000 characters).';
   if (!edit.changes || typeof edit.changes !== 'object' || Array.isArray(edit.changes)) return 'Changes must be an object.';
   const fields = Object.keys(edit.changes);
@@ -62,6 +63,11 @@ export function createDocumentEditsStore(db) {
         try { return JSON.parse(row.payload); } catch { return null; }
       }).filter(Boolean);
     },
+    async get(id) {
+      const row = await db.prepare('SELECT payload FROM document_edits WHERE id = ?1').bind(id).first();
+      if (!row) return null;
+      try { return JSON.parse(row.payload); } catch { return null; }
+    },
     async put(edit) {
       const updated = { ...edit, updated_at: new Date().toISOString() };
       await db.prepare(
@@ -81,7 +87,11 @@ export function createDocumentEditsHandler({ store, password }) {
   return async function handleDocumentEdits(request, pathname) {
     if (pathname === basePath && request.method === 'GET') {
       if (!store) return error('document_edits_unavailable', 'Shared document editing storage is unavailable.', 503);
-      return json({ data: await store.list() });
+      const edits = await store.list();
+      return json({ data: edits.map(({ changes, ...edit }) => {
+        const { markdown, ...summaryChanges } = changes || {};
+        return { ...edit, changes: summaryChanges };
+      }) });
     }
     if (pathname === basePath && request.method === 'POST') {
       if (!password) return error('document_editing_not_configured', 'Shared document editing is not configured.', 503);
@@ -100,13 +110,21 @@ export function createDocumentEditsHandler({ store, password }) {
       return json({ data: await store.put(edit) }, 201);
     }
     const match = /^\/api\/v1\/document-edits\/([^/]+)$/.exec(pathname);
+    if (match && request.method === 'GET') {
+      if (!store) return error('document_edits_unavailable', 'Shared document editing storage is unavailable.', 503);
+      let id;
+      try { id = decodeURIComponent(match[1]); } catch { return error('invalid_document_id', 'Document ID is invalid.', 400); }
+      if (!DOCUMENT_ID_RE.test(id)) return error('invalid_document_id', 'Document ID is invalid.', 400);
+      const edit = await store.get(id);
+      return edit ? json({ data: edit }) : error('document_edit_not_found', 'Document edit not found.', 404);
+    }
     if (match && request.method === 'DELETE') {
       if (!password) return error('document_editing_not_configured', 'Shared document editing is not configured.', 503);
       if (!(await matchesPassword(request, password))) return error('unauthorized', 'The editor password is incorrect.', 401);
       if (!store) return error('document_edits_unavailable', 'Shared document editing storage is unavailable.', 503);
       let id;
       try { id = decodeURIComponent(match[1]); } catch { return error('invalid_document_id', 'Document ID is invalid.', 400); }
-      if (!/^[a-zA-Z0-9._:-]{1,160}$/.test(id)) return error('invalid_document_id', 'Document ID is invalid.', 400);
+      if (!DOCUMENT_ID_RE.test(id)) return error('invalid_document_id', 'Document ID is invalid.', 400);
       const deleted = await store.delete(id);
       return json({ data: { id, deleted } }, deleted ? 200 : 404);
     }
