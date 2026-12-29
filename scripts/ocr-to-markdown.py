@@ -66,8 +66,7 @@ BODY_START_RE = re.compile(
     r"In\s+accordance|Pursuant|By\s+virtue|WHEREAS|Now,?\s+therefore|"
     r"The\s+Commission|Republic\s+Act|"
     r"Section\s|ARTICLE\b|Article\s+[IVXLC\d]"
-    r")",
-    re.I,
+    r")"
 )
 
 SECTION_RE = re.compile(
@@ -81,12 +80,12 @@ ARTICLE_RE = re.compile(
 )
 
 ARTICLE_FIX_RE = re.compile(
-    r"^((?:ARTICLE|Article|RULE|Rule|PART|Part)\s+)([IVXLCDM|Il1il]+)"
+    r"^((?:ARTICLE|Article|RULE|Rule|PART|Part|ANNEX|Annex|APPENDIX|Appendix|SCHEDULE|Schedule)\s+)([IVXLCDM|Il1il]+)"
     r"((?:\s*\])+)\s*(.*)$"
 )
 
 ARTICLE_SPLIT_ROMAN_RE = re.compile(
-    r"^((?:ARTICLE|Article)\s+)([IVXLC|Il1]+)\s+([TI|])\b\s*[—\-–]?\s*(.*)$"
+    r"^((?:ARTICLE|Article|ANNEX|Annex|APPENDIX|Appendix|SCHEDULE|Schedule)\s+)([IVXLC|Il1]+)\s+([TI|])\b\s*[—\-–]?\s*(.*)$"
 )
 
 ROMAN_NUMERALS = {
@@ -120,10 +119,58 @@ LIST_PATTERNS = [
 
 FOOTER_RE = re.compile(
     r"(?:ched\.gov\.ph|Web\s*Site\s*:|Website\s*:|Tel\.?\s*Nos|Fax\s*No|"
-    r"Higher Education Deve\w*ment Center|DAP\s+[A-Z][A-Za-z]+|"
-    r"Ortigas\s+Cent\w*|Pasia City|San Miguel Aven\w*|"
+    r"Higher\s+Education\s+Deve\w*ment\s+Center|Education\s+Development\s+Center\s+Building|"
+    r"C\.?\s*P\.?\s*Garcia\s+Ave|UP\s+Campus,?\s*Diliman|"
+    r"DAP\s+[A-Z][A-Za-z]+|Ortigas\s+Cent\w*|Pasia City|San Miguel Aven\w*|"
     r"Pasig City\s*\d{0,4}\s*Philippines|"
+    # Old 1995 CHED phones + modern clusters.
+    r"633-1980|633-1981|633-1927|633-1925|633-1926|632-7200|Telelax|"
+    r"441-1228|988-0002|441-0750|441-1254|441-1235|441-1255|441-8910|441-1171|352-1871|411-8910|"
     r"info@ched\.gov\.ph|\+63\s*2\s*\d)",
+    re.I,
+)
+
+INLINE_FURNITURE_RE = re.compile(
+    r"(?:\b(?:441-1228|988-0002|441-0750|441-1254|441-1235|441-1255|441-8910|441-1171|352-1871|411-8910)\b[,;\s]*)+"
+    r"(?:Republic\s+of\s+the\s+Philippines.*)?$",
+    re.I,
+)
+
+SIGNATORY_NAME_RE = re.compile(
+    r"(?:\b(?:DPA|PH\.?\s*D\.?|ED\.?\s*D\.?|M\.?D\.?|LL\.?M\.?|CESO|LL\.?B\.?)\b|"
+    r"^\s*\(?SGD\.?\)?\s+|"
+    r"\b(?:PROSPERO\s+E\.?\s+DE\s+VERA|DE\s+VERA|LICUANAN|VITRIOLO|PUNO|ANGELES|VALISNO|"
+    r"ESTER\s+A\.?\s+GARCIA|ESTER\s+ALBANO\s+GARCIA|ALCALA|NOLASCO|LANTICAN|BENITEZ|PADILLA|ESPINO|SYJUCO|"
+    r"SHIRLEY\s+C\.?\s*AGRUPIS|RICARDO\s+T\.+\s*GLORIA|EDUARDO\s+R\.?\s*E[RB]MITA|MANUEL\s+D\.?\s*PUNZAL)\b|"
+    r"^(?:HON|MON|DR)\.\s+[A-Z])",
+    re.I,
+)
+
+SIGNATORY_ROLE_RE = re.compile(
+    r"^(?:chair(?:man|person)?|commissioner|officer[\s\-]*in[\s\-]*charge|oic|"
+    r"executive\s+director|office\s+of\s+the\s+chair)\b",
+    re.I,
+)
+
+FORM_LABEL_RE = re.compile(
+    r"^(?:INSTITUTION|DEPARTMENT|SCHOOL\s+YEAR|SEMESTER|POSITION|HOME\s+INSTITUTION|"
+    r"DESTINATION|PERIOD\s+OF\s+TRAVEL|PURPOSE\s+OF\s+TRAVEL|ESTIMATED\s+COST|"
+    r"CHARGEABLE\s+AGAINST|RECOMMENDING\s+APPROVAL|APPROVED|DEALER/SUPPLIER|"
+    r"AMOUNT|TOTAL|NAME|DATE|SIGNATURE|WITNESSETH|ACKNOWLEDGMENT|CERTIFICATION|"
+    r"INVOICE/O\.?R\.?\s*NO\.?|OFFICE\s+OF\s+THE\s+PRESIDENT|COMMISSION\s+ON\s+HIGHER\s+EDUCATION|"
+    r"CHAIR(?:MAN|PERSON)|COMMISSIONER|OFFICER[\s\-]*IN[\s\-]*CHARGE|"
+    r"SIGNED\s+IN\s+THE\s+PRESENCE\s+OF|AUTHORIZED\s+INSTITUTIONAL\s+SIGNATURE|"
+    r"SUBJECT\s*:)\b",
+    re.I,
+)
+
+GARBAGE_HEADING_RE = re.compile(
+    r"(?:DAONAARwWN|OMNAARWN|NQAaRON|NOARON|NOARWN|NQAARON|WOwWHLW|CIAT\|\s*PAT|[A-Z]*RWN\s*=|^[_\s*.,]+SUBJECT\s*:|"
+    r"([A-Za-z])\1{4,}|"
+    r"\b[BCDFGHJKLMNPQRSTVWXZbcdfghjklmnpqrstvwxz]{6,}\b|"
+    r"^[A-Z]{2,6}\.\s*[A-Z]{2,4}$|"
+    r"\b(?:SCHSTNO|SCHNAME|SCHDIST|SCHCITY|SCCHDIST|FUNSNPLP)\b|"
+    r"\b[A-Z]{16,}\b)",
     re.I,
 )
 
@@ -146,7 +193,7 @@ HEADER_FRAGMENT_RE = re.compile(
 )
 
 PAGE_NUM_RE = re.compile(
-    r"^(?:page\s*\d+(?:\s*(?:of|/)\s*\d+)?|\d{1,3})\s*[|:=.\-–—]*\s*$", re.I
+    r"^(?:page\s*\d+(?:\s*(?:of|/)\s*\d+)?|\d{1,3}(?:\s*(?:of|/)\s*\d{1,3})?)\s*[|:=.\-–—]*\s*$", re.I
 )
 PAGE_OF_RE = re.compile(r"\bPage\s+\d+\s+(?:of|/)\s+\d+\b", re.I)
 PAGE_OF_DANGLING_RE = re.compile(r"\bPage\s+\d+\s+of\s*$", re.I)
@@ -183,6 +230,8 @@ def is_all_caps_heading(line: str) -> bool:
         return False
     if len(line.split()) > 12:
         return False
+    if re.search(r"[.!?;,]$", line) and len(line.split()) <= 3:
+        return False
     if re.search(r"[.!?;]$", line) and len(line.split()) > 8:
         return False
     letters = [c for c in line if c.isalpha()]
@@ -194,7 +243,40 @@ def is_all_caps_heading(line: str) -> bool:
     # Reject roman-numeral-ish or single-token garbage.
     if len(line.split()) == 1 and len(line) <= 5:
         return False
+    # Reject signatory names, generic form-field labels, and OCR column-number garbage.
+    if SIGNATORY_NAME_RE.search(line):
+        return False
+    if GARBAGE_HEADING_RE.search(line):
+        return False
+    if FORM_LABEL_RE.match(line) and len(line.split()) <= 7:
+        return False
     return True
+
+
+def fix_roman_in_context(s: str) -> str:
+    """Fix OCR-corrupted Roman numerals (e.g. Vill -> VIII, lV -> IV) only in Roman contexts."""
+    def _repl_kw(m: re.Match) -> str:
+        tok = m.group(3)
+        if tok.isdigit():
+            return m.group(0)
+        norm = norm_roman(tok)
+        if norm and norm != tok and norm in ROMAN_NUMERALS:
+            return f"{m.group(1)}{m.group(2)}{norm}"
+        return m.group(0)
+
+    s = re.sub(
+        r"\b(ARTICLE|Article|SECTION|Section|ANNEX|Annex|APPENDIX|Appendix|RULE|Rule|PART|Part)"
+        r"(\s+)([IVXLCDMivxlcdm|1]{2,6}|[IVX])\b",
+        _repl_kw,
+        s,
+    )
+    m = re.match(r"^([IVXLCDMivxlcdm|1]{2,6})([.)]\s+.*)$", s)
+    if m and not m.group(1).isdigit():
+        tok = m.group(1)
+        norm = norm_roman(tok)
+        if norm and norm != tok and norm in ROMAN_NUMERALS:
+            s = f"{norm}{m.group(2)}"
+    return s
 
 
 def norm_roman(tok: str) -> str:
@@ -203,6 +285,10 @@ def norm_roman(tok: str) -> str:
     t = tok.strip()
     if re.fullmatch(r"[|Il1il]+", t):
         t = re.sub(r"[|Il1il]", "I", t)
+    elif re.fullmatch(r"[IVXLCDMivxlcdm|1]+", t):
+        t = re.sub(r"[l|1i]", "I", t).upper()
+        if re.fullmatch(r"[IVXLCDM]+", t):
+            return t
     if re.fullmatch(r"[IVXLCDM]+", t):
         return t
     return tok.strip()
@@ -212,6 +298,8 @@ def norm_section_num(tok: str) -> str:
     if not tok:
         return ""
     t = tok.strip()
+    if t.upper() in ROMAN_NUMERALS and len(t) >= 2:
+        return t.upper()
     if re.fullmatch(r"[Il|]+[A-Za-z]?", t):
         core = t[:-1] if t[-1].isalpha() else t
         suffix = t[-1] if t[-1].isalpha() else ""
@@ -220,7 +308,7 @@ def norm_section_num(tok: str) -> str:
 
 
 def fix_article_line(s: str) -> str:
-    m = re.match(r"^((?:ARTICLE|Article)\s+)([Il1|]+)T\b\s*(.*)$", s)
+    m = re.match(r"^((?:ARTICLE|Article|ANNEX|Annex|APPENDIX|Appendix|SCHEDULE|Schedule)\s+)([Il1|]+)T\b\s*(.*)$", s)
     if m:
         tok = re.sub(r"[Il1|]", "I", m.group(2)) + "I"
         return f"{m.group(1)}{tok} {m.group(3)}".rstrip()
@@ -236,6 +324,44 @@ def fix_article_line(s: str) -> str:
     return f"{m.group(1)}{tok} {m.group(4)}".rstrip()
 
 
+def is_garbled_text(text: str) -> bool:
+    """Detect broken PDF font-encoding / missing-ToUnicode output."""
+    words = re.findall(r"[A-Za-z]+", text)
+    if len(words) < 60:
+        return False
+    singles = len(re.findall(r"\b[B-HJ-Zb-hj-z]\b", text))
+    return (singles / len(words)) > 0.045
+
+
+def is_table_like_line(s: str) -> bool:
+    """Detect curriculum/schedule/directory table rows so they are not smashed into paragraphs."""
+    if not s:
+        return False
+    if s.count("|") >= 2:
+        return True
+    if len(s) > 220:
+        return False
+    if re.search(r"\bTOTAL\b\s*\|?\s*\d{1,3}\s+\d{1,3}", s, re.I):
+        return True
+    if "|" in s and len(s.split("|")) >= 2 and re.search(r"\b(?:Lec|Lab|Units|Hours|TOTAL|Drafting|Prerequisites)\b", s, re.I):
+        return True
+    if re.search(r"\s\d{1,2}\s+\d{1,2}\s+\d{1,2}(?:\s|$)", s):
+        return True
+    if re.search(r"\s\d{1,3}(?:,\d{3})*(?:\.\d{2})\s+\d{1,3}(?:,\d{3})*(?:\.\d{2})", s):
+        return True
+    if re.match(r"^(?:[1-4](?:st|nd|rd|th|\"4|\*)|tt|4st)\s+year\s*[—\-–]\s*[12]", s, re.I):
+        return True
+    return False
+
+
+def is_signatory_heading(line: str, next_line: str = "") -> bool:
+    if SIGNATORY_NAME_RE.search(line) and len(line.split()) <= 10:
+        return True
+    if next_line and SIGNATORY_ROLE_RE.match(next_line) and len(line.split()) <= 8:
+        return True
+    return False
+
+
 def is_noise_line(s: str) -> bool:
     if not s:
         return False
@@ -245,7 +371,7 @@ def is_noise_line(s: str) -> bool:
         return True
     if PAGE_OF_RE.search(s) and len(s) < 100:
         return True
-    if FOOTER_RE.search(s) and len(s) < 220:
+    if FOOTER_RE.search(s) and len(s) < 300:
         return True
     if STAMP_RE.search(s) and len(s) < 120:
         return True
@@ -264,6 +390,11 @@ def is_noise_line(s: str) -> bool:
     if len(toks) >= 2 and sum(len(t) for t in toks) / len(toks) < 2.0 and not re.search(r"\d", s):
         return True
     if len(s) >= 8 and (alnum / max(1, len(s))) < 0.5:
+        return True
+    if ("®" in s or "©" in s) and len(s) <= 24 and len(toks) <= 3:
+        return True
+    # Drop trailing file-path / backup / document-filename footer artifacts.
+    if len(s) <= 100 and re.search(r"(?:Files\s*\(Disk\)|\(back-up\)|t/c\.CMOs|\b[a-z]+\s+needs\.\s*doc\s*$)", s, re.I):
         return True
     return False
 
@@ -460,7 +591,7 @@ def extract_pdf_pages(pdf_path: Path) -> tuple[list[str], int, int] | None:
     pages_ocr = 0
     for idx, pg in enumerate(pages, 1):
         txt = pg.strip("\n")
-        if len("".join(txt.split())) >= MIN_PAGE_CHARS:
+        if len("".join(txt.split())) >= MIN_PAGE_CHARS and not is_garbled_text(txt):
             out.append(txt)
             pages_text += 1
         else:
@@ -469,7 +600,7 @@ def extract_pdf_pages(pdf_path: Path) -> tuple[list[str], int, int] | None:
                 out.append(fallback.strip("\n"))
                 pages_ocr += 1
             else:
-                out.append("")
+                out.append(txt if len("".join(txt.split())) >= MIN_PAGE_CHARS else "")
     return out, pages_text, pages_ocr
 
 
@@ -477,15 +608,48 @@ def extract_pdf_pages(pdf_path: Path) -> tuple[list[str], int, int] | None:
 # Header parsing
 # ---------------------------------------------------------------------------
 
+PROSE_BODY_START_RE = re.compile(
+    r"^(?:In\s+accordance|Pursuant|By\s+virtue|WHEREAS|Now,?\s+therefore|"
+    r"The\s+Commission|Republic\s+Act)",
+)
+
+
 def find_body_start(lines: list[str]) -> int | None:
     limit = min(len(lines), 90)
+    in_subject = False
     for i in range(limit):
         s = lines[i]
         if not s:
+            if in_subject:
+                k = i + 1
+                while k < limit and not lines[k]:
+                    k += 1
+                if k < limit and not PROSE_BODY_START_RE.match(lines[k]):
+                    letters_k = [c for c in lines[k] if c.isalpha()]
+                    if letters_k and sum(c.isupper() for c in letters_k) / len(letters_k) >= 0.75:
+                        continue
+                in_subject = False
             continue
         if is_noise_line(s):
             continue
+        if SUBJECT_RE.match(s):
+            in_subject = True
+            continue
+        if in_subject:
+            if PROSE_BODY_START_RE.match(s):
+                return i
+            continue
         if BODY_START_RE.match(s):
+            # If matched line is lowercase continuation (e.g. "in accordance"),
+            # step back to the preceding non-noise paragraph start instead of
+            # cutting the opening words off.
+            if s[0].islower():
+                j = i - 1
+                while j >= 0 and lines[j] and not is_noise_line(lines[j]):
+                    if SUBJECT_RE.match(lines[j]) or LETTERHEAD_RE.match(lines[j]) or HEADER_FRAGMENT_RE.match(lines[j]):
+                        break
+                    j -= 1
+                return j + 1
             return i
     return None
 
@@ -511,7 +675,7 @@ def extract_subject(lines: list[str]) -> str:
                     break
                 j += 1
                 continue
-            if BODY_START_RE.match(nxt) or SECTION_RE.match(nxt) or ARTICLE_RE.match(fix_article_line(nxt)):
+            if PROSE_BODY_START_RE.match(nxt) or SECTION_RE.match(nxt):
                 break
             if is_noise_line(nxt):
                 j += 1
@@ -621,7 +785,10 @@ def split_letter_head(content: str) -> tuple[str, str]:
         return m.group(1).strip(), m.group(2).strip()
     m = re.match(r"^(.{2,60}?)\.\s+(.+)$", content)
     if m and len(m.group(1).split()) <= 8:
-        return m.group(1).strip(), m.group(2).strip()
+        cand = m.group(1).strip()
+        if cand.count("(") != cand.count(")"):
+            return "", ""
+        return cand, m.group(2).strip()
     return "", ""
 
 
@@ -670,9 +837,48 @@ def convert_document(
         if idx < 20 and looks_like_header_fragment(s):
             continue
         s = PAGE_OF_STRIP_RE.sub(" ", s).strip()
+        s = INLINE_FURNITURE_RE.sub("", s).strip()
+        s = re.sub(r"\b(?:OFFICIAL\s*RELEASE|RECORDS\s+SEC(?:TION|ON)|BAGONG\s+PILIPINAS|CHED\s+Central\s+O(?:ff|f)ice)\b", "", s, flags=re.I).strip()
+        # Strip inline CHED running footers glued into body/table lines.
+        s = re.sub(r"\s*\bPSG\s+for\s+BS\s*[A-Za-z]{2,10}(?:\s*(?:\(?Annex\s+[IVXLC0-9il|]+\)?|[Pp]age\s+\d+(?:\s+(?:of|oF|af|/)\s+\d+)?|aBiOny,?))?\s*", " ", s, flags=re.I)
+        s = re.sub(r"(?:Higher\s+Education\s+Deve\w*ment\s+Center|HEDC\s+B(?:ldg|uilding)|C\.?\s*P\.?\s*Garcia\s+Ave|DAP\s+(?:Bldg|Building|Alin)|San\s+Miguel\s+Ave\w*|Ortigas\s+Cent\w*).*$", "", s, flags=re.I)
+        s = re.sub(r"\b(?:441|988|352|411)-\d{4}\b[,;\s]*", "", s)
+        # Strip bare inline page-number + corner stamp noise (e.g. "2 of 13 Ee", "10f3", "2o0f 3", "Page 4 oF 11g.").
+        s = re.sub(r"\s*\bPage\s+\d+\s+(?:of|oF|af|/)\s+\d+[A-Za-z.]*\b\s*", " ", s, flags=re.I)
+        s = re.sub(r"\s*\b\d{1,3}\s*o0?f\s*\d{1,3}(?:\s+(?:[A-Za-z]{1,2}\.?|es|Pu|Fy\.?)){0,2}\b\s*", " ", s, flags=re.I)
+        # Safe corpus-wide OCR glyph fixes (CHED-specific + list markers + Roman numerals).
+        s = re.sub(r"\bHE[l!1](s?)\b", r"HEI\1", s)
+        s = re.sub(r"([A-Za-z0-9])®", r"\1", s)
+        s = re.sub(r"\s*®\s*", " ", s)
+        s = re.sub(r"\b(DE\s+VERA|JR\.?|SR\.?)\s+I[l1]{2}\b", r"\1 III", s, flags=re.I)
+        s = re.sub(r"^\|+\s+(?=(?:ARTICLE|Article|SECTION|Section|ANNEX|Annex|APPENDIX|Appendix|[IVXLC]+\.))", "", s)
+        s = re.sub(r"^\\\s+(?=[A-Z])", "", s)
+        s = fix_roman_in_context(s)
+        if re.match(r"^(?:[A-Za-z0-9]{1,3}\s+)?\(?SGD\.?\)?$", s, re.I):
+            s = "(SGD.)"
+        s = re.sub(r"^([A-Za-z0-9]+[.)])\s*\|\s*", r"\1 ", s)
+        if re.match(r"^\|\.\s+", s):
+            recent = [x for x in reversed(cleaned) if x][:4]
+            if any(re.match(r"^\(?k[.)]\s", x) for x in recent):
+                s = re.sub(r"^\|\.\s+", "l) ", s)
+            else:
+                s = re.sub(r"^\|\.\s+", "I. ", s)
+        s = re.sub(r"\s*\|\s*$", "", s)
+        # Fix common OCR-corrupted inline list markers ("}} ", "l} ", "and \) ").
+        s = re.sub(r"\b\}\}\s+(?=[A-Z])", "j) ", s)
+        s = re.sub(r"\bl\}\s+(?=[A-Z])", "l) ", s)
+        s = re.sub(r"\b(and|or)\s+\\?\)\s+(?=[A-Z])", r"\1 l) ", s)
+        s = re.sub(r"\s{2,}", " ", s).strip()
         if not s:
             continue
-        cleaned.append(s)
+        # Split glued OCR list items like "and |. Approved" or "rites b.1 All..."
+        s = re.sub(r"\s+([a-z]\.1)\s+(?=[A-Z])", r"\n\1 ", s)
+        s = re.sub(r";\s*(and|or)\s+\|\.\s+(?=[A-Z])", r"; \1\nl) ", s)
+        s = re.sub(r"\b(and|or)\s+\|\.\s+(?=[A-Z])", r"\1\nl) ", s)
+        for part in s.split("\n"):
+            part = part.strip()
+            if part:
+                cleaned.append(part)
     lines = cleaned
     while lines and not lines[0]:
         lines.pop(0)
@@ -709,8 +915,35 @@ def convert_document(
         nonlocal para
         if not para:
             return
-        text = join_wrapped(para)
+        raw_lines = [p.strip() for p in para if p.strip()]
         para = []
+        if not raw_lines:
+            return
+        pipe_lines = sum(1 for p in raw_lines if "|" in p)
+        if pipe_lines >= 2 and len(raw_lines) >= 2:
+            for p in raw_lines:
+                p = re.sub(r"\s*\bPage\s+\d+\s+(?:of|oF|af|/)\s+\d+[A-Za-z.]*\b\s*", " ", p, flags=re.I).strip()
+                if p:
+                    blocks.append(p)
+            return
+        text = join_wrapped(raw_lines)
+        if not text:
+            return
+        # Preserve line breaks on dense tabular/OCR blocks instead of smashing into huge walls.
+        digits = sum(ch.isdigit() for ch in text)
+        if len(raw_lines) >= 6 and (
+            (len(text) >= 600 and digits >= 45)
+            or (len(text) >= 1200 and text.count(".") <= max(2, len(raw_lines) // 6))
+        ):
+            for p in raw_lines:
+                p = re.sub(r"\s*\bPage\s+\d+\s+(?:of|oF|af|/)\s+\d+[A-Za-z.]*\b\s*", " ", p, flags=re.I).strip()
+                if p:
+                    blocks.append(p)
+            return
+        # Clean page stamps, escaped list markers, and wrapped Roman OCR hits after line-joining.
+        text = re.sub(r"\s*\bPage\s+\d+\s+(?:of|oF|af|/)\s+\d+[A-Za-z.]*\b\s*", " ", text, flags=re.I).strip()
+        text = re.sub(r"\b(and|or)\s+\\\)\s+(?=[A-Z])", r"\1 l) ", text)
+        text = fix_roman_in_context(text)
         if not text:
             return
         if text.startswith("#"):
@@ -718,8 +951,19 @@ def convert_document(
         if blocks and not blocks[-1].startswith(("#", ">")):
             prev = blocks[-1]
             if (
-                not re.search(r'[.!?:;]["”’)]?$', prev)
+                not re.search(r'(?<!\b[ap]\.m)(?<!\be\.g)(?<!\bi\.e)[.!?:;]["”’)]?$', prev, re.I)
                 and not re.match(r"^(?:[-*]|\d+\.|[A-Za-z0-9]+\))\s", text)
+                and not is_table_like_line(prev)
+                and not is_table_like_line(text)
+                and "|" not in prev
+                and "|" not in text
+                and not (prev.startswith("**") and prev.endswith("**"))
+                and not SIGNATORY_ROLE_RE.match(prev)
+                and not SIGNATORY_ROLE_RE.match(text)
+                and prev != "(SGD.)"
+                and text != "(SGD.)"
+                and len(prev) < 500
+                and len(prev) + len(text) < 600
             ):
                 blocks[-1] = prev + " " + text
                 return
@@ -799,17 +1043,52 @@ def convert_document(
             j_peek = i + 1
             while j_peek < n and not lines[j_peek]:
                 j_peek += 1
-            next_lower = bool(j_peek < n and lines[j_peek] and lines[j_peek][0].islower())
-            if rest and (
-                rest[0].islower()
-                or (
-                    first_word in SHORT_TITLE_STOPWORDS
-                    and next_lower
-                    and SENTENCE_VERB_RE.search(rest)
+            next_line = lines[j_peek] if j_peek < n else ""
+            next_lower = bool(next_line and next_line[0].islower())
+            prev_text = para[-1] if para else (blocks[-1] if blocks and not blocks[-1].startswith(("#", ">")) else "")
+            prev_continues = bool(
+                prev_text
+                and re.search(
+                    r"\b(?:in\s+relation\s+to|pursuant\s+to|as\s+provided\s+in|"
+                    r"in\s+accordance\s+with|as\s+amended\s+by|under|to|of|in|"
+                    r"by|for|with|and|or|from|see|per|citing)\s*[,;:]?\s*$",
+                    prev_text,
+                    re.I,
+                )
+            )
+            next_is_cite = bool(
+                not rest
+                and next_line
+                and re.match(
+                    r"^(?:\([a-z0-9]+\)\s*,?\s*(?:Article|Art\.|Section|Sec\.|Rule|of\b)|"
+                    r"(?:of|under)\s+(?:R\.?\s*A\.?|Republic\s+Act|B\.?\s*P\.?|Batas\s+Pambansa|"
+                    r"E\.?\s*O\.?|Executive\s+Order|P\.?\s*D\.?|CMO|the\s+\d{4}\s+Constitution))",
+                    next_line,
+                    re.I,
+                )
+            )
+            rest_is_cite = bool(
+                rest
+                and re.match(
+                    r"^(?:\([a-z0-9]+\)|of\b|under\b|in\b)",
+                    rest,
+                )
+            )
+            prev_ends_sentence = not prev_text or bool(re.search(r'[.!?;]["”’)]?$', prev_text))
+            if prev_continues or next_is_cite or rest_is_cite or (
+                rest
+                and (
+                    rest[0].islower()
+                    or (
+                        not prev_ends_sentence
+                        and first_word in SHORT_TITLE_STOPWORDS
+                        and next_lower
+                        and SENTENCE_VERB_RE.search(rest)
+                    )
                 )
             ):
-                # Likely a wrapped cross-reference ("Section 10. and ..."),
-                # not a heading.
+                # Likely a wrapped cross-reference ("in relation to Section 4(1),
+                # Article XIV..."), not a heading.
                 para.append(line)
                 i += 1
                 continue
@@ -881,10 +1160,37 @@ def convert_document(
                 i += 1
                 continue
 
+        # --- Table-like rows (preserve line breaks, do not smash together) -
+        if is_table_like_line(line):
+            flush_para()
+            blocks.append(line)
+            i += 1
+            continue
+
+        # --- Signatory lines (bold, never promoted to heading) ------------
+        nxt_nonblank = ""
+        j_sig = i + 1
+        while j_sig < n and not lines[j_sig]:
+            j_sig += 1
+        if j_sig < n:
+            nxt_nonblank = lines[j_sig]
+        if is_signatory_heading(line, nxt_nonblank) and not SECTION_RE.match(line) and not ARTICLE_RE.match(line):
+            flush_para()
+            blocks.append(f"**{line}**")
+            i += 1
+            continue
+
         # --- All-caps heading ---------------------------------------------
         if is_all_caps_heading(line):
             flush_para()
             add_heading(subhead_level(), line)
+            i += 1
+            continue
+
+        # --- Dotted sub-item labels (b.1 ..., b.2 ...) --------------------
+        if re.match(r"^[A-Za-z]\.\d+\s+\S", line):
+            flush_para()
+            blocks.append(line)
             i += 1
             continue
 
@@ -1052,22 +1358,37 @@ def main() -> int:
         meta = index.get((txt_path.parent.name, txt_path.stem), {})
 
         verdict = scan_map.get(rel_pdf, "")
+        txt_raw = txt_path.read_text(encoding="utf-8", errors="replace")
         source_info: dict
         if pdf_path.exists() and verdict == "text-layer":
             extracted = extract_pdf_pages(pdf_path)
             if extracted is not None:
                 pages, pages_text, pages_ocr = extracted
-                pages = strip_repeated_page_lines(pages)
-                raw = "\n\n".join(pages)
-                source_info = {
-                    "text_source": "pdftotext-layout" + ("+ocr-fallback" if pages_ocr else ""),
-                    "pages_text": pages_text,
-                    "pages_ocr": pages_ocr,
-                    "pages_total": len(pages),
-                    "pdf_path": rel_pdf,
-                }
+                dropped_pages = sum(1 for pg in pages if not pg.strip())
+                pages_cleaned = strip_repeated_page_lines(pages)
+                pdf_raw = "\n\n".join(pages_cleaned)
+                # Never silently drop pages or lose substantial content when
+                # Tesseract is unavailable locally — fall back to the full .txt OCR.
+                if dropped_pages > 0 or (len(txt_raw.strip()) > 1000 and len(pdf_raw.strip()) < len(txt_raw.strip()) * 0.85):
+                    raw = txt_raw
+                    source_info = {
+                        "text_source": "ocr",
+                        "pages_text": 0,
+                        "pages_ocr": 0,
+                        "pages_total": len(pages),
+                        "pdf_path": rel_pdf,
+                    }
+                else:
+                    raw = pdf_raw
+                    source_info = {
+                        "text_source": "pdftotext-layout" + ("+ocr-fallback" if pages_ocr else ""),
+                        "pages_text": pages_text,
+                        "pages_ocr": pages_ocr,
+                        "pages_total": len(pages),
+                        "pdf_path": rel_pdf,
+                    }
             else:
-                raw = txt_path.read_text(encoding="utf-8", errors="replace")
+                raw = txt_raw
                 source_info = {
                     "text_source": "ocr",
                     "pages_text": 0,
@@ -1076,7 +1397,7 @@ def main() -> int:
                     "pdf_path": rel_pdf,
                 }
         else:
-            raw = txt_path.read_text(encoding="utf-8", errors="replace")
+            raw = txt_raw
             source_info = {
                 "text_source": "ocr",
                 "pages_text": 0,

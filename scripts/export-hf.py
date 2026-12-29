@@ -111,8 +111,9 @@ def main() -> int:
             }
         )
 
-    if len(rows) != 969:
-        raise SystemExit(f"expected 969 Markdown rows, found {len(rows)}")
+    if not rows:
+        raise SystemExit("no Markdown rows found")
+    expected_rows = len(rows)
     missing_url = sum(1 for r in rows if r["source_url"] not in index)
     print(f"rows={len(rows)} matched_index_urls={len(rows) - missing_url} unmatched_urls={missing_url}")
     if missing_url:
@@ -145,11 +146,11 @@ def main() -> int:
 
     # Read-back verification
     check = pd.read_parquet(parquet_path)
-    assert len(check) == 969, len(check)
+    assert len(check) == expected_rows, len(check)
     assert check["content"].str.len().min() > 0, "empty markdown content found"
     with tarfile.open(tar_path, "r:gz") as tar:
         names = [m.name for m in tar.getmembers() if m.isfile()]
-    assert len(names) == 969, len(names)
+    assert len(names) == expected_rows, len(names)
     print(
         f"verified parquet rows={len(check)} content_chars_total={int(check['content'].str.len().sum())} "
         f"markdown_tar_files={len(names)}"

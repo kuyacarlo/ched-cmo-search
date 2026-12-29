@@ -122,16 +122,38 @@ function renderInline(raw, depth = 0) {
   return out;
 }
 
-const LIST_ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+const LIST_ITEM = /^(\s*)([-*+]|\d+[.)]|[A-Za-z]\)|[A-Za-z]\.\d+)\s+(.*)$/;
 
 function listMarker(line) {
   const match = LIST_ITEM.exec(line);
   if (!match) return null;
   const indent = match[1].replace(/\t/g, '  ').length;
   const marker = match[2];
+  if (/^[A-Za-z]\.\d+$/.test(marker)) {
+    return {
+      indent: indent + 2,
+      ordered: false,
+      listType: null,
+      start: 1,
+      text: `**${marker}** ${match[3]}`,
+    };
+  }
+  if (/^[A-Za-z]\)$/.test(marker)) {
+    const ch = marker[0];
+    const isUpper = ch >= 'A' && ch <= 'Z';
+    const base = isUpper ? 'A'.charCodeAt(0) : 'a'.charCodeAt(0);
+    return {
+      indent,
+      ordered: true,
+      listType: isUpper ? 'A' : 'a',
+      start: ch.charCodeAt(0) - base + 1,
+      text: match[3],
+    };
+  }
   return {
     indent,
     ordered: /\d/.test(marker),
+    listType: /\d/.test(marker) ? '1' : null,
     start: /\d/.test(marker) ? Number.parseInt(marker, 10) : 1,
     text: match[3],
   };
@@ -143,7 +165,13 @@ function buildListTree(items) {
   for (const item of items) {
     while (stack.length > 1 && item.indent <= stack[stack.length - 1].indent) stack.pop();
     const parent = stack[stack.length - 1];
-    const node = { ordered: item.ordered, start: item.start, text: item.text, children: [] };
+    const node = {
+      ordered: item.ordered,
+      listType: item.listType || null,
+      start: item.start,
+      text: item.text,
+      children: [],
+    };
     parent.children.push(node);
     stack.push({ indent: item.indent, children: node.children });
   }
@@ -155,16 +183,22 @@ function renderListNodes(nodes) {
   let i = 0;
   while (i < nodes.length) {
     const ordered = nodes[i].ordered;
+    const listType = nodes[i].listType || null;
     const tag = ordered ? 'ol' : 'ul';
+    const typeAttr = ordered && listType && listType !== '1' ? ` type="${listType}"` : '';
     const startAttr = ordered && nodes[i].start !== 1 ? ` start="${nodes[i].start}"` : '';
     let body = '';
-    while (i < nodes.length && nodes[i].ordered === ordered) {
+    while (
+      i < nodes.length &&
+      nodes[i].ordered === ordered &&
+      (nodes[i].listType || null) === listType
+    ) {
       const node = nodes[i];
       const nested = node.children.length ? renderListNodes(node.children) : '';
       body += `<li>${renderInline(node.text)}${nested}</li>`;
       i += 1;
     }
-    html += `<${tag}${startAttr}>${body}</${tag}>`;
+    html += `<${tag}${typeAttr}${startAttr}>${body}</${tag}>`;
   }
   return html;
 }
@@ -215,6 +249,14 @@ function isBlockStart(line) {
 export function stripLeadingHeading(source) {
   if (!source) return '';
   return String(source).replace(/^\s{0,3}#\s+[^\n]*(?:\n+|$)/, '');
+}
+
+export function stripLeadingHeaderBlock(source) {
+  if (!source) return '';
+  return String(source).replace(
+    /^\s*(?:>\s*\*{0,2}Republic of the Philippines\*{0,2}[^\n]*(?:\n>[^\n]*)*\n*)/i,
+    '',
+  );
 }
 
 export function renderMarkdown(source) {

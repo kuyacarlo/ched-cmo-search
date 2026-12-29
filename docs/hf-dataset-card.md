@@ -2,7 +2,7 @@
 license: cc0-1.0
 language:
 - en
-pretty_name: CHED Memorandum Orders Corpus (Philippines, 2000-2026)
+pretty_name: CHED Memorandum Orders Corpus (Philippines, 1994-2026)
 tags:
 - philippines
 - ched
@@ -23,18 +23,19 @@ configs:
     path: ched_cmos.parquet
 ---
 
-# CHED Memorandum Orders Corpus (Philippines, 2000-2026)
+# CHED Memorandum Orders Corpus (Philippines, 1994-2026)
 
-A reproducible, full-text corpus of **Commission on Higher Education (CHED) Memorandum Orders (CMOs)** from 2000 through 2026.
+A reproducible, full-text corpus of **Commission on Higher Education (CHED) Memorandum Orders (CMOs)** and Commission Orders from 1994 through 2026.
 
-This dataset contains **969 CMOs** from the official CHED legacy archive, with OCR text and structured rich Markdown. It is designed for full-text search, legal and policy research, curriculum analysis, and building tools inspired by legal-search sites such as juris.ph.
+This dataset contains **1,247 CHED issuances** (1,207 CMOs and 40 Commission Orders) from the official CHED legacy archive, with OCR text and structured rich Markdown. It is designed for full-text search, legal and policy research, curriculum analysis, and building tools inspired by legal-search sites such as juris.ph.
 
 PDF binaries are **not redistributed** in this dataset. Each record links back to the official CHED PDF URL.
 
 ## Highlights
 
-- **969 CMO records** covering **2000-2026**
-- **969 full-page OCR/text files** and **969 rich Markdown documents**
+- **1,247 issuance records** covering **1994-2026** (1,207 CMOs and 40 Commission Orders)
+- **1,247 full-page OCR/text files** and **1,247 rich Markdown documents**
+- **96.23% (1,200 / 1,247)** passing the repository's strict automated quality eval (table/paragraph line breaks preserved, `HEI` OCR misreads and `PSG for BS` footers cleaned, `k)`/`l)` list continuity fixed)
 - Markdown frontmatter with CMO reference, year, title, category, subject, source URL, and source paths
 - Heuristic topic categories:
   - `administrative_governance`
@@ -50,7 +51,7 @@ PDF binaries are **not redistributed** in this dataset. Each record links back t
 | File | Description |
 |---|---|
 | `ched_cmos.parquet` | One row per CMO with metadata, Markdown body, and plain text |
-| `markdown.tar.gz` | All 969 Markdown files under `downloads/<year>/` paths |
+| `markdown.tar.gz` | All 1,247 Markdown files under `downloads/<year>/` paths |
 | `metadata/cmo_index.csv` | Original CMO metadata index |
 | `metadata/cmo_index.jsonl` | Original CMO metadata index in JSON Lines |
 
@@ -110,7 +111,9 @@ tar -xzf markdown.tar.gz
 ## Data Quality and Limitations
 
 - Categories are **heuristic**, not an official CHED taxonomy.
-- Six OCR entries are marked `partial` because the source PDFs contain blank or near-empty pages.
+- 47 of 1,247 documents remain flagged by the strict eval (including 8 with upside-down/low-common-word OCR scans, 1 high single-letter garble, and residual garbage headings/pipe artifacts) and are queued for optional rotation-aware re-OCR.
+- Known metadata mismatch: `downloads/2007/CMO-No.45-s2007.pdf` is indexed as *BS Food Technology* while the PDF body concerns *Gas Welding in BSME*.
+- Six legacy OCR entries are marked `partial` because the source PDFs contain blank or near-empty pages.
 - OCR text may contain recognition errors, especially in tables and scanned annexes.
 - The Markdown frontmatter currently records `pages_text: 0` and `pages_ocr: 0` for OCR-only files even when `_ocr-report.jsonl` has `pages_ocrd`. Use the Parquet columns for page counts.
 - Some source PDFs are damaged or have odd page metadata; verify against the official PDF when precision matters.
@@ -118,7 +121,7 @@ tar -xzf markdown.tar.gz
 
 ## Coverage Note (2026)
 
-Coverage reflects a **snapshot of the CHED legacy archive** (`legacy.ched.gov.ph`, index generated 2026-07-23). That published snapshot contains only CMO Nos. 1 and 2 for 2026. A later local reconciliation pass (2026-12-28) downloaded 278 candidate PDFs across historical years and left the national CMO No. 25 of 2026 unresolved; those files are still outside this dataset export and the searchable index. The checked CHED/CPU indexes provide no source link for that number, so treat it as an unresolved numbering gap until an official national issuance is located. Regional orders remain separate from national CMOs. Do not treat the 2026 rows in this export as the complete series.
+This export includes all **1,247 CHED issuances** spanning **1994–2026** (1,207 CMOs and 40 Commission Orders), including the 278 historical and 2026 PDFs reconciled and OCR'd since the original 969-record snapshot. National CMO No. 25 of 2026 remains unresolved in checked CHED/CPU indexes; treat it as a numbering gap until an official national issuance is located. Regional orders remain separate from national CMOs.
 
 ## Data Source and Provenance
 
