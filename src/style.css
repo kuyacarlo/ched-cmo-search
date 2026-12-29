@@ -789,25 +789,6 @@ pre {
   padding-bottom: 3.5rem;
 }
 
-.search-panel {
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-2xl);
-  background: var(--surface-container);
-  padding: 1.5rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  align-items: start;
-}
-
-.search-panel-intro {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.875rem;
-  width: 100%;
-  min-width: 0;
-}
-
 .icon-tile {
   width: 2.5rem;
   height: 2.5rem;
@@ -1044,6 +1025,27 @@ pre {
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 1.25rem;
+}
+
+.toolbar-search {
+  flex: 1 1 24rem;
+  max-width: 42rem;
+  flex-wrap: wrap;
+}
+
+.toolbar-search .form-error { flex-basis: 100%; }
+
+.toolbar-search .toolbar-year {
+  flex: 0 1 8rem;
+  width: 8rem;
+  border-left: 0.0625rem solid var(--border);
+  padding-left: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .toolbar-search { flex-wrap: wrap; max-width: none; }
+  .toolbar-search > input:first-of-type { flex-basis: calc(100% - 3rem); }
+  .toolbar-search .toolbar-year { flex: 1 1 7rem; border-left: 0; }
 }
 
 .segmented {
@@ -3471,11 +3473,6 @@ mark {
     margin-left: auto;
   }
 
-  .search-panel {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    padding: 2rem;
-  }
-
   .card-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -3592,10 +3589,6 @@ mark {
   .hero {
     padding-top: 2rem;
     padding-bottom: 1.75rem;
-  }
-
-  .search-panel {
-    padding: 1.25rem;
   }
 
   .filter-label {
@@ -5037,4 +5030,18 @@ textarea {
   .document-edit-fields { grid-template-columns: 1fr; }
   .document-edit-wide { grid-column: auto; }
   .document-edit-diff-row { grid-template-columns: 1fr; gap: 0.15rem; }
+}
+
+@media (max-width: 40rem) {
+  .hero-stats .stat-card-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero-stats .stat-card-3 > .stat-cell + .stat-cell {
+    border-top: 0;
+    border-left: 0.0625rem solid var(--border);
+  }
+  .hero-stats .stat-cell { padding: 0.75rem 0.5rem; }
+  .hero-stats .stat-value { font-size: 1rem; overflow-wrap: anywhere; }
+  .hero-stats .stat-sub { display: none; }
+  .home-library .segmented { flex-wrap: nowrap; width: 100%; }
+  .home-library .seg { flex: 1 1 0; min-width: 0; text-align: center; white-space: normal; }
+  .toolbar-search .input-icon { display: block; }
 }

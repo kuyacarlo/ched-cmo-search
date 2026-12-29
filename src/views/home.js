@@ -7,6 +7,7 @@ import {
   seriesYears,
 } from '../catalog.js';
 import { routeHref } from '../router.js';
+import { observeAutoload } from '../autoload.js';
 import { emptyBlock, errorBlock, errorMessage, escapeHtml, icon, loadingBlock } from '../ui.js';
 import {
   categoryChipHtml,
@@ -21,7 +22,7 @@ import {
   yearChipHtml,
 } from './shared.js';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 8;
 
 export function mountHome(root, ctx) {
   const { api, store, discovery } = ctx;
@@ -71,7 +72,7 @@ export function mountHome(root, ctx) {
             </div>
             <div class="stat-cell">
               <span class="stat-label">Index updated</span>
-              <span class="stat-value tabular">${escapeHtml(formatUpdated(discovery?.updatedAt) || '—')}</span>
+              <span class="stat-value stat-value-sm">${escapeHtml(formatUpdated(discovery?.updatedAt) || '—')}</span>
               <span class="stat-sub">last index build</span>
             </div>
           </div>
@@ -80,52 +81,48 @@ export function mountHome(root, ctx) {
     </section>
 
     <section class="wrap home-search-section">
-      <div class="search-panel">
-        <div class="search-panel-intro">
-          <div class="search-panel-copy">
-            <h2>${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</h2>
-            <p>${mode === 'curricula' ? 'Filter programs by name, abbreviation, discipline, or alias.' : 'Use a CMO number, policy topic, or program name.'}</p>
-          </div>
-        </div>
-        <form class="home-search-form" role="search" novalidate>
-          <div class="search-field search-field-lg">
-            ${icon('search', 'input-icon')}
-            <label class="sr-only" for="home-search-input">${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</label>
-            <input id="home-search-input" type="search" autocomplete="off" placeholder='${mode === 'curricula' ? 'Search BS Civil Engineering, nursing, or business' : 'Search CMO 46, "teacher education", or topic'}' />
-            <button type="submit" class="btn-primary">
-              <span>Search</span>${icon('arrow_forward', 'btn-icon')}
-            </button>
-          </div>
-          <p class="form-error" data-search-error role="alert" hidden></p>
-          <div class="home-controls${mode === 'curricula' ? ' home-controls-single' : ''}">
-            ${menuSelectHtml({
-              id: 'browse',
-              label: 'Browse',
-              ariaLabel: 'Browse resource type',
-              value: mode === 'curricula' ? 'curricula' : 'orders',
-              options: [
-                { value: 'orders', label: 'Memorandum Orders' },
-                { value: 'curricula', label: 'Program Curriculums' },
-                { value: 'categories', label: 'Categories' },
-                { value: 'years', label: 'Year Index' },
-              ],
-            })}
-            ${mode === 'orders'
-              ? menuSelectHtml({
-                  id: 'year',
-                  label: 'Year',
-                  ariaLabel: 'Filter by year',
-                  value: state.year,
-                  options: [
-                    { value: '', label: 'Any year' },
-                    ...allYears.map((y) => ({ value: String(y), label: String(y) })),
-                  ],
-                })
-              : ''}
-          </div>
-          <p class="helper">${mode === 'curricula' ? 'Try a program name, abbreviation, or discipline.' : 'Try “teacher education”, “scholarship”, “Curriculum program”, or “CMO No. 46, Series of 2012”.'}</p>
-        </form>
+      <div class="search-panel-copy">
+        <h2 class="headline-sm">${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</h2>
+        <p class="muted-sm">${mode === 'curricula' ? 'Filter programs by name, abbreviation, discipline, or alias.' : 'Use a CMO number, policy topic, or program name.'}</p>
       </div>
+      <form class="home-search-form" role="search" novalidate>
+        <div class="search-field search-field-lg">
+          ${icon('search', 'input-icon')}
+          <label class="sr-only" for="home-search-input">${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</label>
+          <input id="home-search-input" type="search" autocomplete="off" placeholder='${mode === 'curricula' ? 'BS Civil Engineering, "business", or "allied health"' : 'Search CMO 46 s.2012, "teacher education", or "scholarship"'}' />
+          <button type="submit" class="btn-primary">
+            <span>Search</span>${icon('arrow_forward', 'btn-icon')}
+          </button>
+        </div>
+        <p class="form-error" data-search-error role="alert" hidden></p>
+        <div class="home-controls">
+          ${menuSelectHtml({
+            id: 'browse',
+            label: 'Browse',
+            ariaLabel: 'Browse resource type',
+            value: mode === 'curricula' ? 'curricula' : 'orders',
+            options: [
+              { value: 'orders', label: 'Memorandum Orders' },
+              { value: 'curricula', label: 'Program Curriculums' },
+              { value: 'categories', label: 'Categories' },
+              { value: 'years', label: 'Year Index' },
+            ],
+          })}
+          ${mode === 'orders'
+            ? menuSelectHtml({
+                id: 'year',
+                label: 'Year',
+                ariaLabel: 'Filter by year',
+                value: state.year,
+                options: [
+                  { value: '', label: 'Any year' },
+                  ...allYears.map((y) => ({ value: String(y), label: String(y) })),
+                ],
+              })
+            : ''}
+        </div>
+        <p class="helper">${mode === 'curricula' ? 'Try a program name, abbreviation, or discipline.' : 'Try “teacher education”, “scholarship”, “Curriculum program”, or “CMO No. 46, Series of 2012”.'}</p>
+      </form>
     </section>
 
     <section class="wrap home-library">
@@ -133,6 +130,7 @@ export function mountHome(root, ctx) {
         <div class="section-head-copy">
           <h2 class="headline-lg">Browse CHED resources</h2>
         </div>
+        <p class="section-note">Open any result for its full OCR text, PDF, citation details, and JSON API links.</p>
       </div>
 
       <div class="toolbar">
@@ -159,14 +157,12 @@ export function mountHome(root, ctx) {
         <div class="filter-row">
           <span class="filter-label">Year</span>
           <div class="chips" data-year-chips>
-            <button type="button" class="chip chip-pill${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
             ${notableYears.map((y) => yearChipHtml(y, { active: String(y) === String(state.year) })).join('')}
           </div>
         </div>
         <div class="filter-row filter-row-divider">
           <span class="filter-label">Category</span>
           <div class="chips" data-cat-chips>
-            <button type="button" class="chip chip-pill${state.category ? '' : ' active'}" data-category="" aria-pressed="${state.category ? 'false' : 'true'}">All</button>
             ${categories.map((slug) => categoryChipHtml(slug, { active: slug === state.category, count: store.peekCategoryCount(slug) })).join('')}
           </div>
         </div>`
@@ -182,6 +178,7 @@ export function mountHome(root, ctx) {
           <span class="tabular" data-results-count>Loading…</span>
           <button type="button" class="text-link" data-clear-filters hidden>Clear filters</button>
         </div>
+        <a href="${mode === 'curricula' ? '/curricula' : '/memorandum-orders'}" class="text-link-strong">${mode === 'curricula' ? 'Open curriculum library' : 'Browse all records'}</a>
       </div>
 
       <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
@@ -230,6 +227,13 @@ export function mountHome(root, ctx) {
     : null;
   const menus = [browseMenu, yearMenu, sortMenu].filter(Boolean);
 
+  const autoload = loadMoreBtn
+    ? observeAutoload(loadMoreBtn, {
+        canLoad: () => !state.destroyed && !state.loading && !state.error && state.total !== null && state.items.length < state.total,
+        onLoad: () => loadPage(),
+      })
+    : { stop() {}, recheck() {} };
+
   function syncUrl() {
     const href =
       mode === 'curricula'
@@ -262,12 +266,10 @@ export function mountHome(root, ctx) {
   function cardHtml(doc) {
     const href = `/memorandum-orders?id=${encodeURIComponent(doc.id)}`;
     return `<article class="doc-card" data-href="${escapeHtml(href)}">
-      <div class="doc-card-body">
-        <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
-        <p class="doc-card-meta">
-          <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
-        </p>
-      </div>
+      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
+      <p class="doc-card-meta">
+        <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
+      </p>
       <div class="doc-card-foot">
         <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
         <a href="${href}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>
@@ -295,15 +297,10 @@ export function mountHome(root, ctx) {
       return;
     }
     cardsEl.innerHTML = state.items.map(cardHtml).join('');
-    const remaining = state.total !== null ? Math.max(0, state.total - state.items.length) : 0;
-    const hasMore = remaining > 0;
+    const hasMore = state.total !== null && state.items.length < state.total;
     loadMoreBtn.hidden = !hasMore;
     loadMoreBtn.disabled = state.loading;
-    if (hasMore) {
-      loadMoreBtn.textContent = state.loading
-        ? 'Loading…'
-        : `Load more (${formatNumber(remaining)} remaining)`;
-    }
+    autoload.recheck();
   }
 
   async function loadPage({ reset = false } = {}) {
@@ -347,25 +344,11 @@ export function mountHome(root, ctx) {
           return;
         }
         const limit = Math.min(PAGE_SIZE, remaining);
-        if (limit <= 0) {
-          state.loading = false;
-          renderCards();
-          updateToolbar();
-          return;
-        }
-        const offset = Math.max(0, total - loaded - limit);
+        const offset = Math.max(0, total - loaded - PAGE_SIZE);
         const res = await store.listDocuments({ ...filters, limit, offset });
         page = { items: [...res.items].reverse(), total: res.meta.total };
       } else {
-        const remaining = state.total !== null ? Math.max(0, state.total - state.items.length) : PAGE_SIZE;
-        const limit = Math.min(PAGE_SIZE, remaining);
-        if (limit <= 0) {
-          state.loading = false;
-          renderCards();
-          updateToolbar();
-          return;
-        }
-        const res = await store.listDocuments({ ...filters, limit, offset: state.items.length });
+        const res = await store.listDocuments({ ...filters, limit: PAGE_SIZE, offset: state.items.length });
         page = { items: res.items, total: res.meta.total };
       }
 
@@ -488,7 +471,7 @@ export function mountHome(root, ctx) {
       const chip = event.target.closest('[data-year]');
       if (!chip) return;
       const value = chip.dataset.year;
-      state.year = !value || state.year === value ? '' : value;
+      state.year = state.year === value ? '' : value;
       yearMenu.setValue(state.year);
       applyFilterChange();
     });
@@ -497,7 +480,7 @@ export function mountHome(root, ctx) {
       const chip = event.target.closest('[data-category]');
       if (!chip) return;
       const value = chip.dataset.category;
-      state.category = !value || state.category === value ? '' : value;
+      state.category = state.category === value ? '' : value;
       applyFilterChange();
     });
   } else {
@@ -601,6 +584,7 @@ export function mountHome(root, ctx) {
 
   return () => {
     state.destroyed = true;
+    autoload.stop();
     for (const menu of menus) menu.destroy();
   };
 }
