@@ -9,7 +9,9 @@ import { createOdpClient } from './src/odp.mjs';
 import { createCurriculumEditsStore } from './src/curriculum-edits.mjs';
 import { createDocumentEditsStore } from './src/document-edits.mjs';
 
+const INFO_TTL_MS = 60_000;
 let infoPromise = null;
+let infoLoadedAt = 0;
 let odpClient = null;
 
 function getOdpClient(env) {
@@ -26,9 +28,12 @@ function getOdpClient(env) {
 }
 
 function getInfo(db) {
-  if (!infoPromise) {
+  const now = Date.now();
+  if (!infoPromise || now - infoLoadedAt >= INFO_TTL_MS) {
+    infoLoadedAt = now;
     infoPromise = loadD1CorpusInfo(db).catch((err) => {
       infoPromise = null;
+      infoLoadedAt = 0;
       throw err;
     });
   }
@@ -214,7 +219,7 @@ async function serveCmoPdf(request, env, url) {
 }
 
 function cmoCacheTtl(pathname) {
-  if (pathname === '/api/v1') return 3600;
+  if (pathname === '/api/v1') return 60;
   if (pathname === '/api/v1/search' || pathname === '/api/v1/documents') return 300;
   return 0;
 }
