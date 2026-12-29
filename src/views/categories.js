@@ -4,7 +4,9 @@ import {
   categoryLabel,
   formatNumber,
   formatYearRange,
+  memoPath,
 } from '../catalog.js';
+import { routeHref } from '../router.js';
 import { errorBlock, errorMessage, escapeHtml, icon } from '../ui.js';
 import { resolveCategories } from './shared.js';
 
@@ -57,7 +59,7 @@ export function mountCategories(root, ctx) {
                       ? docs
                           .map(
                             (doc) =>
-                              `<a class="rep-chip tabular" href="/memorandum-orders?id=${encodeURIComponent(doc.id)}&category=${encodeURIComponent(slug)}">${escapeHtml(doc.cmoReference)}</a>`,
+                              `<a class="rep-chip tabular" href="${escapeHtml(memoPath(doc))}">${escapeHtml(doc.cmoReference)}</a>`,
                           )
                           .join('')
                       : '<span class="muted-sm">No records in this category.</span>'
@@ -66,7 +68,7 @@ export function mountCategories(root, ctx) {
               </div>
             </div>
             <div class="category-action">
-              <a href="/memorandum-orders?category=${encodeURIComponent(slug)}" class="btn-outline">
+              <a href="${escapeHtml(routeHref('home', { category: slug }))}" class="btn-outline">
                 <span data-browse-label>Browse ${count !== null ? formatNumber(count) : 'all'} orders</span>
                 ${icon('arrow_forward', 'btn-icon')}
               </a>
@@ -108,7 +110,7 @@ export function mountCategories(root, ctx) {
         repsEl.innerHTML = docs
           .map(
             (doc) =>
-              `<a class="rep-chip tabular" href="/memorandum-orders?id=${encodeURIComponent(doc.id)}&category=${encodeURIComponent(slug)}">${escapeHtml(doc.cmoReference)}</a>`,
+              `<a class="rep-chip tabular" href="${escapeHtml(memoPath(doc))}">${escapeHtml(doc.cmoReference)}</a>`,
           )
           .join('');
       })

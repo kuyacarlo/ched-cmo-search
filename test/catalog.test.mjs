@@ -7,6 +7,10 @@ import {
   formatNumber,
   formatUpdated,
   formatYearRange,
+  memoNumber,
+  memoPath,
+  memoSlugKey,
+  memoSlugValue,
   orderCategories,
   seriesYears,
 } from '../src/catalog.js';
@@ -36,5 +40,23 @@ assert.equal(formatUpdated('2026-12-25T02:01:50.937Z'), 'Dec 25, 2026');
 assert.equal(formatUpdated('not a date'), '');
 assert.deepEqual(seriesYears({ min: 2024, max: 2026 }), [2026, 2025, 2024]);
 assert.deepEqual(seriesYears(null), []);
+
+assert.equal(memoNumber({ cmoReference: 'CMO No. 07, Series of 2026' }), '7');
+assert.equal(memoNumber({ cmoReference: 'CO No. 01A, Series of 1994' }), '1A');
+assert.equal(memoNumber({ ref: 'CMO 42, series of 2006', no: '14' }), '42');
+assert.equal(memoSlugValue('7'), '07');
+assert.equal(memoSlugValue('1A'), '01A');
+assert.equal(memoSlugValue('358'), '358');
+assert.equal(memoSlugKey('07'), '7');
+assert.equal(memoSlugKey('01a'), '1A');
+assert.equal(
+  memoPath({ year: 2026, cmoReference: 'CMO No. 07, Series of 2026' }),
+  '/2026/07',
+);
+assert.equal(
+  memoPath({ year: 1994, cmoReference: 'CO No. 01A, Series of 1994' }),
+  '/1994/01A',
+);
+assert.equal(memoPath({ id: 'fallback-id' }), '/cmo/fallback-id');
 
 console.log('catalog.test.mjs: all assertions passed');

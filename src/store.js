@@ -1,6 +1,6 @@
 // Shared cache/state for the app. One small module owns discovery, per-category
 // and per-year counts, representative lists, document bodies, and the MCP probe.
-import { orderCategories } from './catalog.js';
+import { memoNumber, memoSlugKey, orderCategories } from './catalog.js';
 
 export function mapLimit(items, limit, fn) {
   if (items.length === 0) return Promise.resolve([]);
@@ -197,6 +197,18 @@ export function createStore(api) {
     });
   }
 
+  function findDocumentByMemo(year, slug) {
+    const targetYear = Number(year);
+    const targetKey = memoSlugKey(slug);
+    if (!Number.isInteger(targetYear) || !targetKey) return Promise.resolve(null);
+    return getCatalog().then((records) => {
+      const found = records.find(
+        (doc) => Number(doc.year) === targetYear && memoSlugKey(memoNumber(doc)) === targetKey,
+      );
+      return found || null;
+    });
+  }
+
   function getDocument(id) {
     if (documents.has(id)) return documents.get(id);
     const promise = api
@@ -242,6 +254,7 @@ export function createStore(api) {
     peekYearCount,
     loadYearCount,
     loadYearDocs,
+    findDocumentByMemo,
     getDocument,
     probeMcp,
   };

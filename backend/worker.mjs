@@ -3,6 +3,7 @@
 // (dist/) are served by Workers Static Assets for every other path
 // (see wrangler.jsonc).
 import odpSchema from './odp-openapi.json' with { type: 'json' };
+import { memoPath } from '../src/catalog.js';
 import { createApiApp } from './src/app.mjs';
 import { createD1Corpus, loadD1CorpusInfo } from './src/d1-corpus.mjs';
 import { createOdpClient } from './src/odp.mjs';
@@ -73,7 +74,7 @@ function parsePdfRoute(pathname) {
       return { error: 400, message: 'Invalid CMO path.' };
     }
     if (!id.toLowerCase().endsWith('.pdf')) {
-      return { redirect: `/memorandum-orders?id=${encodeURIComponent(id)}` };
+      return { legacyId: id };
     }
   }
   if (parts.length !== 2) return { error: 404, message: 'PDF not found.' };
@@ -105,18 +106,36 @@ function parsePdfRoute(pathname) {
   return { year, filename, key: `pdfs/${year}/${filename}` };
 }
 
+async function legacyMemoRedirect(legacyId, env, url) {
+  const fallback = new URL('/', url).toString();
+  if (!env?.DB || typeof env.DB.prepare !== 'function') {
+    return Response.redirect(fallback, 302);
+  }
+  try {
+    const row = await env.DB.prepare(
+      'SELECT id, year, cmo_no, cmo_reference FROM documents WHERE id = ?',
+    )
+      .bind(legacyId)
+      .first();
+    if (row) return Response.redirect(new URL(memoPath(row), url).toString(), 302);
+  } catch (err) {
+    console.error(`[pdf] legacy id lookup failed for ${legacyId}: ${err?.message || err}`);
+  }
+  return Response.redirect(fallback, 302);
+}
+
 async function serveCmoPdf(request, env, url) {
   const route = parsePdfRoute(url.pathname);
   if (!route) return null;
   const method = request.method || 'GET';
-  if (route.redirect) {
+  if (route.legacyId) {
     if (method !== 'GET' && method !== 'HEAD') {
       return plainText(405, 'Method not allowed.\n', {
         allow: 'GET, HEAD, OPTIONS',
         'access-control-allow-origin': '*',
       });
     }
-    return Response.redirect(new URL(route.redirect, url).toString(), 302);
+    return legacyMemoRedirect(route.legacyId, env, url);
   }
   if (route.error) return plainText(route.error, route.message);
   if (method === 'OPTIONS') {

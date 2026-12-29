@@ -95,3 +95,36 @@ export function seriesYears(years) {
   for (let y = years.max; y >= years.min; y -= 1) out.push(y);
   return out;
 }
+
+const MEMO_NUMBER_RE = /^(?:CMO|CO)\s*(?:No\.?\s*)?(\d+[A-Za-z]?)/i;
+
+export function memoNumber(doc) {
+  const ref = String(doc?.cmoReference ?? doc?.cmo_reference ?? doc?.ref ?? '').trim();
+  const match = MEMO_NUMBER_RE.exec(ref);
+  const raw = match ? match[1] : String(doc?.cmoNo ?? doc?.cmo_no ?? doc?.no ?? '').trim();
+  return raw.replace(/^0+(?=\d)/, '').toUpperCase();
+}
+
+export function memoSlugValue(value) {
+  const raw = String(value || '').trim();
+  const match = /^(\d+)([A-Za-z]?)$/.exec(raw);
+  if (!match) return raw.toUpperCase();
+  return `${match[1].padStart(2, '0')}${match[2] ? match[2].toUpperCase() : ''}`;
+}
+
+export function memoSlugKey(value) {
+  const raw = String(value || '').trim();
+  const match = /^(\d+)([A-Za-z]?)$/.exec(raw);
+  if (!match) return raw.toUpperCase();
+  return `${Number(match[1])}${match[2] ? match[2].toUpperCase() : ''}`;
+}
+
+export function memoPath(doc) {
+  const year = Number(doc?.year ?? doc?.y);
+  const number = memoNumber(doc);
+  if (Number.isInteger(year) && year > 0 && number) {
+    return `/${year}/${memoSlugValue(number)}`;
+  }
+  if (doc?.id) return `/cmo/${encodeURIComponent(doc.id)}`;
+  return '/';
+}

@@ -2,7 +2,6 @@
 
 export const ROUTES = Object.freeze({
   home: '/',
-  orders: '/memorandum-orders',
   categories: '/categories',
   years: '/year-index',
   fulltext: '/full-text',
@@ -14,6 +13,8 @@ export const ROUTES = Object.freeze({
 export const NAV_ITEMS = Object.freeze([
   { name: 'categories', label: 'Categories', href: '/categories', matches: ['categories'] },
   { name: 'years', label: 'Year Index', href: '/year-index', matches: ['years'] },
+  { name: 'api', label: 'Public API', href: '/public-api', matches: ['api'] },
+  { name: 'mcp', label: 'MCP Server', href: '/mcp-server', matches: ['mcp'] },
 ]);
 
 export const SECONDARY_NAV_ITEMS = Object.freeze([
@@ -25,7 +26,6 @@ export const SECONDARY_NAV_ITEMS = Object.freeze([
 const STATIC_PATHS = new Map(
   Object.entries({
     '/': 'home',
-    '/memorandum-orders': 'orders',
     '/categories': 'categories',
     '/year-index': 'years',
     '/full-text': 'fulltext',
@@ -46,6 +46,10 @@ export function matchRoute(pathname) {
   const path = normalizePath(pathname);
   const staticName = STATIC_PATHS.get(path);
   if (staticName) return { name: staticName, params: {} };
+  const memoMatch = /^\/(\d{4})\/(\d{1,4}[A-Za-z]?)$/.exec(path);
+  if (memoMatch) {
+    return { name: 'memo', params: { year: memoMatch[1], slug: memoMatch[2] } };
+  }
   const cmoMatch = /^\/cmo\/([^/]+)$/.exec(path);
   if (cmoMatch) {
     let id;
@@ -54,7 +58,7 @@ export function matchRoute(pathname) {
     } catch {
       return { name: 'not-found', params: {} };
     }
-    return { name: 'orders', params: { id } };
+    return { name: 'memo', params: { id } };
   }
   return { name: 'not-found', params: {} };
 }

@@ -150,16 +150,38 @@ test('Worker serves mirrored CMO PDFs from R2', async (t) => {
     assert.equal((await res.arrayBuffer()).byteLength, 0);
   });
 
-  await t.test('legacy /cmo/:id deep link redirects to the reader', async () => {
+  await t.test('legacy /cmo/:id deep link redirects to the canonical memo page', async () => {
+    const dbEnv = {
+      ...env,
+      DB: {
+        prepare() {
+          return {
+            bind(id) {
+              return {
+                async first() {
+                  return id === '6059b89a-7856-5c95-b430-e640223da25c'
+                    ? { id, year: 2024, cmo_no: '5', cmo_reference: 'CMO No. 05, Series of 2024' }
+                    : null;
+                },
+              };
+            },
+          };
+        },
+      },
+    };
     const res = await worker.fetch(
       new Request('https://worker.test/cmo/6059b89a-7856-5c95-b430-e640223da25c'),
-      env,
+      dbEnv,
     );
     assert.equal(res.status, 302);
-    assert.equal(
-      res.headers.get('location'),
-      'https://worker.test/memorandum-orders?id=6059b89a-7856-5c95-b430-e640223da25c',
+    assert.equal(res.headers.get('location'), 'https://worker.test/2024/05');
+
+    const missing = await worker.fetch(
+      new Request('https://worker.test/cmo/unknown-id'),
+      env,
     );
+    assert.equal(missing.status, 302);
+    assert.equal(missing.headers.get('location'), 'https://worker.test/');
   });
 
   await t.test('missing object returns 404', async () => {

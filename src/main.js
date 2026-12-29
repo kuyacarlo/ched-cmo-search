@@ -1,7 +1,7 @@
 // App entry: shell, theme, mobile nav, routing, and view mounting.
 import { createApi } from './api.js';
 import { formatNumber, formatYearRange } from './catalog.js';
-import { NAV_ITEMS, SECONDARY_NAV_ITEMS, matchRoute, navItemFor, parseQuery } from './router.js';
+import { NAV_ITEMS, SECONDARY_NAV_ITEMS, matchRoute, navItemFor, parseQuery, routeHref } from './router.js';
 import { createStore } from './store.js';
 import { icon, loadingBlock } from './ui.js';
 import { mountApi } from './views/api.js';
@@ -10,13 +10,13 @@ import { mountCurricula } from './views/curricula.js';
 import { mountFulltext } from './views/fulltext.js';
 import { mountHome } from './views/home.js';
 import { mountMcp } from './views/mcp.js';
+import { mountMemo } from './views/memo.js';
 import { mountNotFound } from './views/not-found.js';
-import { mountOrders } from './views/orders.js';
 import { mountYears } from './views/years.js';
 
 const VIEWS = {
   home: mountHome,
-  orders: mountOrders,
+  memo: mountMemo,
   categories: mountCategories,
   years: mountYears,
   fulltext: mountFulltext,
@@ -28,7 +28,7 @@ const VIEWS = {
 
 const TITLES = {
   home: 'Kurso Index — CHED Memorandum Orders, Searchable & Free',
-  orders: 'Kurso Index — CHED Memorandum Orders & Reader',
+  memo: 'Kurso Index — CHED Memorandum Order',
   categories: 'Kurso Index — CHED Policy Categories',
   years: 'Kurso Index — CHED Year Index',
   fulltext: 'Kurso Index — CHED Full-Text OCR Search',
@@ -52,11 +52,15 @@ function shellHtml() {
       (item) =>
         `<a class="${className}" href="${item.href}" data-nav-name="${item.name}">${item.label}</a>`,
     ).join('');
-  const secondaryLinks = (className) =>
-    SECONDARY_NAV_ITEMS.map(
-      (item) =>
-        `<a class="${className}" href="${item.href}" data-secondary-nav-name="${item.name}">${item.label}</a>`,
-    ).join('');
+  const secondaryLinks = (className, { skipPrimary = false } = {}) =>
+    SECONDARY_NAV_ITEMS.filter(
+      (item) => !skipPrimary || !NAV_ITEMS.some((nav) => nav.href === item.href),
+    )
+      .map(
+        (item) =>
+          `<a class="${className}" href="${item.href}" data-secondary-nav-name="${item.name}">${item.label}</a>`,
+      )
+      .join('');
   return `
     <div class="page">
       <a class="skip-link" href="#main">Skip to content</a>
@@ -88,12 +92,12 @@ function shellHtml() {
             </nav>
           </div>
           <div class="header-actions">
-            <a class="cta-pill" href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">
-              <span>Source records</span>${icon('north_east', 'btn-icon')}
-            </a>
             <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
               <span data-theme-icon>${icon('dark_mode')}</span>
             </button>
+            <a class="cta-pill" href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">
+              <span>Source records</span>${icon('north_east', 'btn-icon')}
+            </a>
             <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
               <span data-menu-icon>${icon('menu')}</span>
             </button>
@@ -104,7 +108,7 @@ function shellHtml() {
             ${navLinks('mobile-nav-link')}
             <div class="mobile-nav-divider" aria-hidden="true"></div>
             <span class="mobile-nav-section-label">Developers</span>
-            ${secondaryLinks('mobile-nav-link mobile-nav-link-secondary')}
+            ${secondaryLinks('mobile-nav-link mobile-nav-link-secondary', { skipPrimary: true })}
             <a class="mobile-nav-source" href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">
               <span>Source records</span>${icon('north_east', 'btn-icon')}
             </a>
@@ -119,14 +123,20 @@ function shellHtml() {
           <div class="footer-top">
             <div class="footer-left">
               <span class="footer-brand">Kurso Index</span>
-              <span data-footer-line>independent higher education policy research</span>
+              <span>independent higher education policy research</span>
+            </div>
+            <div class="footer-col">
+              <span class="footer-col-label">Browse</span>
+              <a href="/">Memorandum Orders</a>
+              <a href="/?dataset=curricula">Program Curricula</a>
+              <a href="/categories">Categories</a>
+              <a href="/year-index">Year Index</a>
             </div>
             <nav class="footer-dev-nav" aria-label="Developer resources">
               <span class="footer-dev-label">Developers</span>
               ${secondaryLinks('footer-dev-link')}
             </nav>
           </div>
-          <p class="footer-legal">Kurso Index is an independent higher education policy research service, not a government website. Sourced from <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a> and <a href="https://ched.e.gov.ph/" target="_blank" rel="noopener noreferrer">ched.e.gov.ph</a>. Released to the Public Domain.</p>
         </div>
       </footer>
     </div>
@@ -259,8 +269,22 @@ function renderRoute() {
     cleanup = null;
   }
 
+  let query = parseQuery(window.location.search);
+  if (
+    window.location.pathname === '/memorandum-orders' ||
+    window.location.pathname === '/memorandum-orders/'
+  ) {
+    const legacy = query.id
+      ? `/cmo/${encodeURIComponent(query.id)}`
+      : routeHref('home', {
+          year: query.year || undefined,
+          category: query.category || undefined,
+          sort: query.sort || undefined,
+        });
+    history.replaceState(null, '', legacy);
+    query = parseQuery(window.location.search);
+  }
   const route = matchRoute(window.location.pathname);
-  const query = parseQuery(window.location.search);
   const main = document.getElementById('main');
   main.innerHTML = '';
   updateNav(route.name);
