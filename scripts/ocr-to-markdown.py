@@ -848,6 +848,8 @@ def convert_document(
         s = re.sub(r"\s*\b\d{1,3}\s*o0?f\s*\d{1,3}(?:\s+(?:[A-Za-z]{1,2}\.?|es|Pu|Fy\.?)){0,2}\b\s*", " ", s, flags=re.I)
         # Safe corpus-wide OCR glyph fixes (CHED-specific + list markers + Roman numerals).
         s = re.sub(r"\bHE[l!1](s?)\b", r"HEI\1", s)
+        s = re.sub(r"([A-Za-z0-9])®", r"\1", s)
+        s = re.sub(r"\s*®\s*", " ", s)
         s = re.sub(r"\b(DE\s+VERA|JR\.?|SR\.?)\s+I[l1]{2}\b", r"\1 III", s, flags=re.I)
         s = re.sub(r"^\|+\s+(?=(?:ARTICLE|Article|SECTION|Section|ANNEX|Annex|APPENDIX|Appendix|[IVXLC]+\.))", "", s)
         s = re.sub(r"^\\\s+(?=[A-Z])", "", s)
