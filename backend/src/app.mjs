@@ -104,7 +104,7 @@ function buildDiscovery(info, odp) {
       cmo: {
         name: 'CHED Memorandum Orders',
         description:
-          'CHED Memorandum Orders (CMOs) issued from 2000 through the present, with metadata and OCR/Markdown full text.',
+          `CHED Memorandum Orders and Commission Orders issued from ${info.years?.min ?? 1994} through the present, with metadata and OCR/Markdown full text.`,
         records: info.documents,
         years: info.years,
         categories: info.categories,
