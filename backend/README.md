@@ -106,8 +106,8 @@ pnpm deploy:cf       # pnpm build && wrangler deploy
 D1 rejects SQL statements over 100 KB, so `backend/d1-dump.mjs` inserts each
 document with empty text columns, appends `markdown` and `plain_text` in
 chunks via `UPDATE ... SET col = col || '...'`, then runs the FTS5 `rebuild`.
-For the 969-record corpus this produces a ~61 MB file with 3,454 statements
-(max statement ~60 KB). The dump is gitignored and generated on demand; CI
+For the expanded 1,247-record corpus, after OCR Markdown has been generated,
+this produces chunked statements below D1's 100 KB per-statement limit. The dump is gitignored and generated on demand; CI
 neither needs `downloads/` nor D1, since the fixture tests exercise the D1
 adapter, the dump round-trip, and the Worker entry point.
 
@@ -139,7 +139,7 @@ Search parameters:
 
 - `q` is required, 2–500 characters (juris.ph limits).
 - `limit` is 1–10, default 5.
-- `year` must be an integer within the indexed year range (currently 2000–2026).
+- `year` must be an integer within the indexed year range (currently 1994–2026).
 - `category` must be one of the indexed categories (`scholarship_student_services`,
   `curriculum_program`, `curriculum_college`, `administrative_governance`,
   `faculty_development`, `research_journals`).

@@ -137,7 +137,17 @@ The secret command prompts privately for the password. On `/curricula`, open a p
 
 ### Historical CMO coverage
 
-The indexed/searchable CMO catalog in this checkout remains 969 records from 2000–2026. Newly present files under `downloads/` include earlier Commission Orders from 1994 and additional CMOs, but they are not yet part of `data/cmo_index.jsonl`, OCR Markdown, or the searchable backend index. Thus “from 1994” currently describes the local PDF inventory, not live search coverage. The local missing-source report records CMO No. 25 of 2026 as unresolved: no source link was found in the checked CHED/CPU indexes. Treat that number as a numbering gap until an official national issuance is located, rather than assuming an existing PDF is missing.
+The metadata index contains 1,247 CHED issuances from 1994–2026: 1,207 Memorandum Orders and 40 Commission Orders. New source records are listed in `data/corpus-source-manifest.json`; local PDFs and OCR outputs under `downloads/` are not committed. OCR Markdown and the SQLite/D1 search index for these 278 added records still need to be rebuilt on the idea node before the expanded count is live. CMO No. 25 of 2026 remains an unresolved numbering gap: no source link was found in the checked CHED/CPU indexes, so it is not counted as a missing PDF.
+
+On the OCR-capable idea node, finish the added corpus with:
+
+```sh
+python3 scripts/ocr-corpus.py --source-manifest data/corpus-source-manifest.json --max-pages 0 --jobs 4
+python3 scripts/ocr-to-markdown.py
+pnpm api:index
+```
+
+Then verify the local API and regenerate/import D1 and mirror PDFs following the sequencing in the handoff before deploying.
 
 The record index is vendored from [`kuyacarlo/ched-cmo-data`](https://github.com/kuyacarlo/ched-cmo-data) (archived repo): `data/cmo_index.jsonl`, `data/cmo_index.csv`, and `data/manifest.json`. Official URLs point at PDFs on `https://legacy.ched.gov.ph/`; those remain as `source_url` for attribution. The site mirrors the same PDFs in Cloudflare R2 and serves them at `/cmo/<year>/<filename>.pdf`; mirrored PDFs remain CHED publications, and the metadata/OCR-Markdown compilation is CC0 per the HF dataset card. Categories: `administrative_governance`, `curriculum_program`, `curriculum_college`, `scholarship_student_services`, `faculty_development`, `research_journals`.
 

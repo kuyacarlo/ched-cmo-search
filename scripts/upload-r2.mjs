@@ -9,13 +9,29 @@
 // Run from the repo root on a machine that has downloads/ and Wrangler auth.
 
 import { spawn } from 'node:child_process';
-import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const downloads = join(root, 'downloads');
 const bucket = 'ched-cmo-pdfs';
+
+const rows = readFileSync(join(root, 'data', 'cmo_index.jsonl'), 'utf8')
+  .split('\n')
+  .filter(Boolean)
+  .map((line) => JSON.parse(line));
+const remoteNames = new Map();
+for (const row of rows) {
+  if (!row.local_pdf || !row.url) continue;
+  try {
+    const local = row.local_pdf.replaceAll('\\', '/');
+    const remote = decodeURIComponent(new URL(row.url).pathname.split('/').pop() || '');
+    if (remote) remoteNames.set(local, remote);
+  } catch {
+    // Invalid URLs are rejected by the data build; retain the local name here.
+  }
+}
 
 const args = process.argv.slice(2);
 let concurrency = 8;
@@ -36,10 +52,17 @@ for (const yearEntry of readdirSync(downloads, { withFileTypes: true })) {
     if (!file.toLowerCase().endsWith('.pdf')) continue;
     const path = join(yearDir, file);
     const size = statSync(path).size;
-    files.push({ year, file, path, size, key: `pdfs/${year}/${file}` });
+    const localPath = `downloads/${year}/${file}`;
+    const remoteFile = remoteNames.get(localPath) || file;
+    files.push({ year, file, remoteFile, path, size, key: `pdfs/${year}/${remoteFile}` });
   }
 }
 files.sort((a, b) => a.key.localeCompare(b.key));
+const duplicates = files.filter((file, index) => index > 0 && files[index - 1].key === file.key);
+if (duplicates.length) {
+  console.error(`Duplicate R2 keys found (${duplicates.length}); check local_pdf mappings.`);
+  process.exit(1);
+}
 if (files.length === 0) {
   console.error('No PDFs found under downloads/<year>/*.pdf');
   process.exit(1);

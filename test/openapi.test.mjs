@@ -7,7 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const spec = JSON.parse(readFileSync(join(root, 'public', 'openapi.json'), 'utf8'));
 
 assert.equal(spec.openapi, '3.1.0');
-assert.equal(spec.info.title, 'CHED CMO Search Public API');
+assert.equal(spec.info.title, 'CHED Issuances Search Public API');
 assert.ok(spec.paths['/api/v1'].get);
 assert.ok(spec.paths['/api/v1/search'].get);
 assert.ok(spec.paths['/api/v1/documents'].get);

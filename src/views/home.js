@@ -55,13 +55,13 @@ export function mountHome(root, ctx) {
     <section class="hero wrap">
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1 class="display">CHED Memorandum Orders, 2000–2026</h1>
-          <p class="lede">Search Commission on Higher Education Memorandum Orders by number, title, subject, issue, or keyword.</p>
+          <h1 class="display">CHED Memorandum and Commission Orders${years ? `, ${escapeHtml(formatYearRange(years))}` : ''}</h1>
+          <p class="lede">Search Commission on Higher Education Memorandum Orders and Commission Orders by number, title, subject, issue, or keyword.</p>
         </div>
         <div class="hero-stats">
           <div class="stat-card stat-card-3">
             <div class="stat-cell">
-              <span class="stat-label">Memorandum orders</span>
+              <span class="stat-label">Indexed issuances</span>
               <span class="stat-value tabular">${escapeHtml(formatNumber(discovery?.records ?? null))}</span>
               <span class="stat-sub">${escapeHtml(formatYearRange(years) || '—')}</span>
             </div>

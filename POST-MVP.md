@@ -2,7 +2,7 @@
 
 ## Current state
 
-Static, client-side full-text search over ~969 CHED Memorandum Orders (2000–2026). Vite vanilla-JS app with pure search/filter functions, vendored JSONL data, node-based tests, and a `build-data` pipeline that emits `public/data/cmo.json`.
+Static, client-side full-text search over CHED Memorandum Orders and Commission Orders (1994–2026). Vite vanilla-JS app with pure search/filter functions, vendored JSONL data, node-based tests, and a `build-data` pipeline that emits `public/data/cmo.json`.
 
 ## MVP-complete
 

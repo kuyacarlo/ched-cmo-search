@@ -7,6 +7,10 @@
 **Branch:** `main`  
 **Status:** Corpus text and Markdown extraction complete. Search UI still indexes metadata only. Next task is publishing and building around the full corpus.
 
+## 2026-12-29 transfer update
+
+The target-node metadata now includes 1,247 CHED issuances spanning 1994–2026: 1,207 CMOs and 40 Commission Orders. `data/corpus-source-manifest.json` records the 278 added PDF sources with repository-relative paths. The repository has a manifest-driven `ocr-corpus.py` path, so the full 278-PDF OCR and Markdown conversion should run on the more capable `idea` node. Do not rebuild or import the expanded SQLite/D1 corpus until that OCR and conversion pass finishes. This target node lacks Tesseract, and direct SSH to `idea` is unavailable from the sandbox; use the PR branch from the idea-node checkout.
+
 ---
 
 ## TL;DR
