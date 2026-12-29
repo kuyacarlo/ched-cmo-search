@@ -252,6 +252,32 @@ def is_all_caps_heading(line: str) -> bool:
     return True
 
 
+def fix_roman_in_context(s: str) -> str:
+    """Fix OCR-corrupted Roman numerals (e.g. Vill -> VIII, lV -> IV) only in Roman contexts."""
+    def _repl_kw(m: re.Match) -> str:
+        tok = m.group(3)
+        if tok.isdigit():
+            return m.group(0)
+        norm = norm_roman(tok)
+        if norm and norm != tok and norm in ROMAN_NUMERALS:
+            return f"{m.group(1)}{m.group(2)}{norm}"
+        return m.group(0)
+
+    s = re.sub(
+        r"\b(ARTICLE|Article|SECTION|Section|ANNEX|Annex|APPENDIX|Appendix|RULE|Rule|PART|Part)"
+        r"(\s+)([IVXLCDMivxlcdm|1]{2,6}|[IVX])\b",
+        _repl_kw,
+        s,
+    )
+    m = re.match(r"^([IVXLCDMivxlcdm|1]{2,6})([.)]\s+.*)$", s)
+    if m and not m.group(1).isdigit():
+        tok = m.group(1)
+        norm = norm_roman(tok)
+        if norm and norm != tok and norm in ROMAN_NUMERALS:
+            s = f"{norm}{m.group(2)}"
+    return s
+
+
 def norm_roman(tok: str) -> str:
     if not tok:
         return ""
@@ -361,6 +387,8 @@ def is_noise_line(s: str) -> bool:
     if len(toks) >= 2 and sum(len(t) for t in toks) / len(toks) < 2.0 and not re.search(r"\d", s):
         return True
     if len(s) >= 8 and (alnum / max(1, len(s))) < 0.5:
+        return True
+    if ("®" in s or "©" in s) and len(s) <= 24 and len(toks) <= 3:
         return True
     return False
 
@@ -574,13 +602,36 @@ def extract_pdf_pages(pdf_path: Path) -> tuple[list[str], int, int] | None:
 # Header parsing
 # ---------------------------------------------------------------------------
 
+PROSE_BODY_START_RE = re.compile(
+    r"^(?:In\s+accordance|Pursuant|By\s+virtue|WHEREAS|Now,?\s+therefore|"
+    r"The\s+Commission|Republic\s+Act)",
+)
+
+
 def find_body_start(lines: list[str]) -> int | None:
     limit = min(len(lines), 90)
+    in_subject = False
     for i in range(limit):
         s = lines[i]
         if not s:
+            if in_subject:
+                k = i + 1
+                while k < limit and not lines[k]:
+                    k += 1
+                if k < limit and not PROSE_BODY_START_RE.match(lines[k]):
+                    letters_k = [c for c in lines[k] if c.isalpha()]
+                    if letters_k and sum(c.isupper() for c in letters_k) / len(letters_k) >= 0.75:
+                        continue
+                in_subject = False
             continue
         if is_noise_line(s):
+            continue
+        if SUBJECT_RE.match(s):
+            in_subject = True
+            continue
+        if in_subject:
+            if PROSE_BODY_START_RE.match(s):
+                return i
             continue
         if BODY_START_RE.match(s):
             # If matched line is lowercase continuation (e.g. "in accordance"),
@@ -618,7 +669,7 @@ def extract_subject(lines: list[str]) -> str:
                     break
                 j += 1
                 continue
-            if BODY_START_RE.match(nxt) or SECTION_RE.match(nxt) or ARTICLE_RE.match(fix_article_line(nxt)):
+            if PROSE_BODY_START_RE.match(nxt) or SECTION_RE.match(nxt):
                 break
             if is_noise_line(nxt):
                 j += 1
@@ -789,8 +840,11 @@ def convert_document(
         # Strip bare inline page-number + corner stamp noise (e.g. "2 of 13 Ee", "10f3", "2o0f 3", "Page 4 oF 11g.").
         s = re.sub(r"\s*\bPage\s+\d+\s+(?:of|oF|af|/)\s+\d+[A-Za-z.]*\b\s*", " ", s, flags=re.I)
         s = re.sub(r"\s*\b\d{1,3}\s*o0?f\s*\d{1,3}(?:\s+(?:[A-Za-z]{1,2}\.?|es|Pu|Fy\.?)){0,2}\b\s*", " ", s, flags=re.I)
-        # Safe corpus-wide OCR glyph fixes (CHED-specific + list markers).
+        # Safe corpus-wide OCR glyph fixes (CHED-specific + list markers + Roman numerals).
         s = re.sub(r"\bHE[l!1](s?)\b", r"HEI\1", s)
+        s = fix_roman_in_context(s)
+        if re.match(r"^(?:[A-Za-z0-9]{1,3}\s+)?\(?SGD\.?\)?$", s, re.I):
+            s = "(SGD.)"
         s = re.sub(r"^([A-Za-z0-9]+[.)])\s*\|\s*", r"\1 ", s)
         if re.match(r"^\|\.\s+", s):
             recent = [x for x in reversed(cleaned) if x][:4]
@@ -875,9 +929,10 @@ def convert_document(
                 if p:
                     blocks.append(p)
             return
-        # Clean page stamps and escaped list markers that only become visible after line-joining.
+        # Clean page stamps, escaped list markers, and wrapped Roman OCR hits after line-joining.
         text = re.sub(r"\s*\bPage\s+\d+\s+(?:of|oF|af|/)\s+\d+[A-Za-z.]*\b\s*", " ", text, flags=re.I).strip()
         text = re.sub(r"\b(and|or)\s+\\\)\s+(?=[A-Z])", r"\1 l) ", text)
+        text = fix_roman_in_context(text)
         if not text:
             return
         if text.startswith("#"):
@@ -891,6 +946,11 @@ def convert_document(
                 and not is_table_like_line(text)
                 and "|" not in prev
                 and "|" not in text
+                and not (prev.startswith("**") and prev.endswith("**"))
+                and not SIGNATORY_ROLE_RE.match(prev)
+                and not SIGNATORY_ROLE_RE.match(text)
+                and prev != "(SGD.)"
+                and text != "(SGD.)"
                 and len(prev) < 500
                 and len(prev) + len(text) < 600
             ):
