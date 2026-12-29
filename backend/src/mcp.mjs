@@ -10,7 +10,11 @@ export const MCP_SERVER_VERSION = '1.0.0';
 export const DEFAULT_PROTOCOL_VERSION = '2025-06-18';
 
 export const NOTICE_CMO =
-  'CHED Memorandum Orders are official CHED issuances. This independent search service is not affiliated with CHED; OCR/Markdown text and relevance scores may contain errors. Verify consequential claims against the source_url included with each result.';
+  'Unofficial CHED CMO index; OCR/scores may have errors. Verify against source_url.';
+
+export const GET_CMO_DEFAULT_MAX_CHARS = 4000;
+export const GET_CMO_MAX_CHARS = 50000;
+const SEARCH_SNIPPET_MAX_CHARS = 180;
 
 const SUPPORTED_PROTOCOL_VERSIONS = new Set([
   '2024-11-05',
@@ -36,26 +40,31 @@ export function pdfPathFor(sourceUrl, year) {
   }
 }
 
-function documentSummary(row) {
+function truncateSnippet(text) {
+  if (typeof text !== 'string' || text.length <= SEARCH_SNIPPET_MAX_CHARS) return text;
+  return `${text.slice(0, SEARCH_SNIPPET_MAX_CHARS - 1).trimEnd()}…`;
+}
+
+function documentExample(row) {
   return {
     id: row.id,
     cmo_reference: row.cmo_reference,
-    cmo_no: row.cmo_no,
     year: row.year,
     title: row.title,
-    category: row.category,
-    source_url: row.source_url,
-    pdf_url: pdfPathFor(row.source_url, row.year),
-    url: `/api/v1/documents/${row.id}`,
   };
 }
 
 function searchItem(row) {
-  const { source_url: sourceUrl, ...rest } = row;
   return {
-    ...rest,
-    source_url: sourceUrl,
-    pdf_url: pdfPathFor(sourceUrl, row.year),
+    id: row.id,
+    score: row.score,
+    cmo_reference: row.cmo_reference,
+    year: row.year,
+    title: row.title,
+    category: row.category,
+    snippet: truncateSnippet(row.snippet),
+    source_url: row.source_url,
+    pdf_url: pdfPathFor(row.source_url, row.year),
     url: `/api/v1/documents/${row.id}`,
   };
 }
@@ -93,10 +102,11 @@ function jsonRpcError(id, code, message, status = 200) {
   return jsonResponse({ jsonrpc: '2.0', id, error: { code, message } }, { status });
 }
 
-function toolResult(structured) {
+function toolResult(payload) {
+  // Single compact JSON encoding avoids duplicating the full payload in both
+  // content[0].text and structuredContent.
   return {
-    content: [{ type: 'text', text: JSON.stringify(structured) }],
-    structuredContent: structured,
+    content: [{ type: 'text', text: JSON.stringify(payload) }],
   };
 }
 
@@ -140,20 +150,20 @@ function buildToolDefinitions(corpus) {
   const categorySchema = {
     type: 'string',
     enum: [...info.categories],
-    description: 'Optional CMO category filter.',
+    description: 'Category slug.',
   };
   const yearSchema = {
     type: 'integer',
     minimum: info.years.min,
     maximum: info.years.max,
-    description: `Optional year filter from ${info.years.min} through ${info.years.max}.`,
+    description: `Year (${info.years.min}-${info.years.max}).`,
   };
   const limitSchema = {
     type: 'integer',
     minimum: 1,
     maximum: SEARCH_LIMITS.maxResults,
     default: SEARCH_LIMITS.defaultResults,
-    description: `Maximum results (1 through ${SEARCH_LIMITS.maxResults}, default ${SEARCH_LIMITS.defaultResults}).`,
+    description: `Max results (1-${SEARCH_LIMITS.maxResults}).`,
   };
   const searchSchema = {
     type: 'object',
@@ -162,7 +172,7 @@ function buildToolDefinitions(corpus) {
         type: 'string',
         minLength: SEARCH_LIMITS.minQueryChars,
         maxLength: SEARCH_LIMITS.maxQueryChars,
-        description: 'Search keywords (2 through 500 characters).',
+        description: 'Keywords.',
       },
       year: yearSchema,
       category: categorySchema,
@@ -202,17 +212,17 @@ function buildToolDefinitions(corpus) {
 
     const { results, matching } = await corpus.search(params);
     const items = results.map(searchItem);
+    const meta = {
+      query: params.q,
+      limit: params.limit,
+      count: items.length,
+      matching,
+    };
+    if (params.year !== null) meta.year = params.year;
+    if (params.category !== null) meta.category = params.category;
     return toolResult({
       items,
-      meta: {
-        dataset: params.dataset,
-        query: params.q,
-        year: params.year,
-        category: params.category,
-        limit: params.limit,
-        count: items.length,
-        matching,
-      },
+      meta,
       notice: NOTICE_CMO,
     });
   }
@@ -240,7 +250,7 @@ function buildToolDefinitions(corpus) {
   }
 
   async function runGetCmo(args) {
-    checkAllowedArgs(args, new Set(['id', 'cmo_reference']));
+    checkAllowedArgs(args, new Set(['id', 'cmo_reference', 'format', 'offset', 'max_chars']));
     const hasId = args.id !== undefined;
     const hasReference = args.cmo_reference !== undefined;
     if (!hasId && !hasReference) throw invalidParams('Provide either id or cmo_reference.');
@@ -249,6 +259,18 @@ function buildToolDefinitions(corpus) {
     }
     if (hasReference && (typeof args.cmo_reference !== 'string' || args.cmo_reference.trim() === '')) {
       throw invalidParams('cmo_reference must be a non-empty string.');
+    }
+    const format = args.format ?? 'markdown';
+    if (format !== 'markdown' && format !== 'text' && format !== 'meta') {
+      throw invalidParams('format must be one of "markdown", "text", or "meta".');
+    }
+    const offset = args.offset ?? 0;
+    if (!Number.isInteger(offset) || offset < 0) {
+      throw invalidParams('offset must be a non-negative integer.');
+    }
+    const maxChars = args.max_chars ?? GET_CMO_DEFAULT_MAX_CHARS;
+    if (!Number.isInteger(maxChars) || maxChars < 1 || maxChars > GET_CMO_MAX_CHARS) {
+      throw invalidParams(`max_chars must be an integer from 1 through ${GET_CMO_MAX_CHARS}.`);
     }
 
     let row;
@@ -264,7 +286,7 @@ function buildToolDefinitions(corpus) {
       throw err;
     }
 
-    return toolResult({
+    const payload = {
       id: row.id,
       cmo_reference: row.cmo_reference,
       cmo_no: row.cmo_no,
@@ -275,23 +297,52 @@ function buildToolDefinitions(corpus) {
       pdf_url: pdfPathFor(row.source_url, row.year),
       url: `/api/v1/documents/${row.id}`,
       fulltext_url: `/api/fulltext/cmo/${row.id}`,
+      format,
       text_length: row.plain_text.length,
-      markdown: row.markdown,
-      text: row.plain_text,
       notice: NOTICE_CMO,
-    });
+    };
+
+    if (format !== 'meta') {
+      const fullBody = format === 'text' ? row.plain_text : row.markdown;
+      const clampedOffset = Math.min(offset, fullBody.length);
+      const slice = fullBody.slice(clampedOffset, clampedOffset + maxChars);
+      payload.body_length = fullBody.length;
+      payload.offset = clampedOffset;
+      payload.returned_chars = slice.length;
+      payload.truncated = clampedOffset + slice.length < fullBody.length;
+      if (payload.truncated) {
+        payload.next_offset = clampedOffset + slice.length;
+      }
+      // Return body in its own TextContent block so newlines/quotes are not
+      // double-JSON-escaped inside the metadata JSON string.
+      return {
+        content: [
+          { type: 'text', text: JSON.stringify(payload) },
+          { type: 'text', text: slice },
+        ],
+      };
+    }
+
+    return toolResult(payload);
   }
 
   async function runListCategories(args) {
-    checkAllowedArgs(args, new Set());
+    checkAllowedArgs(args, new Set(['examples']));
+    const exampleLimit = args.examples ?? 0;
+    if (!Number.isInteger(exampleLimit) || exampleLimit < 0 || exampleLimit > 3) {
+      throw invalidParams('examples must be an integer from 0 through 3.');
+    }
     const categories = [];
     for (const slug of info.categories) {
-      const { items, total } = await corpus.list({ year: null, category: slug, limit: 3, offset: 0 });
-      categories.push({
-        slug,
-        count: total,
-        examples: items.map(documentSummary),
+      const { items, total } = await corpus.list({
+        year: null,
+        category: slug,
+        limit: exampleLimit > 0 ? exampleLimit : 1,
+        offset: 0,
       });
+      const entry = { slug, count: total };
+      if (exampleLimit > 0) entry.examples = items.map(documentExample);
+      categories.push(entry);
     }
     return toolResult({ categories, total: categories.length, notice: NOTICE_CMO });
   }
@@ -311,29 +362,31 @@ function buildToolDefinitions(corpus) {
   const tools = [
     {
       name: 'search_cmos',
-      description:
-        'Search CHED Memorandum Orders (CMOs) by keywords across references, titles, and full text. Returns ranked matches with snippets, source PDF URLs, and document URLs.',
+      description: 'Search CMOs by keyword.',
       inputSchema: searchSchema,
       handler: runSearch,
     },
     {
       name: 'search_ocr_text',
-      description:
-        'Search the OCR-extracted full text of CHED Memorandum Orders and return matching passages (snippets) with metadata, source PDF URLs, and document URLs.',
+      description: 'Search CMO OCR text (alias of search_cmos).',
       inputSchema: searchSchema,
       handler: runSearch,
     },
     {
       name: 'get_cmo',
-      description:
-        'Fetch one CHED Memorandum Order by id or cmo_reference, including metadata, Markdown, and plain OCR text.',
+      description: 'Fetch CMO by id/reference (default: 4K markdown slice).',
       inputSchema: {
         type: 'object',
         properties: {
-          id: { type: 'string', description: 'Document UUID from a search result.' },
-          cmo_reference: {
-            type: 'string',
-            description: 'Exact CMO reference, for example "CMO No. 13, Series of 2025".',
+          id: { type: 'string' },
+          cmo_reference: { type: 'string' },
+          format: { type: 'string', enum: ['markdown', 'text', 'meta'], default: 'markdown' },
+          offset: { type: 'integer', minimum: 0, default: 0 },
+          max_chars: {
+            type: 'integer',
+            minimum: 1,
+            maximum: GET_CMO_MAX_CHARS,
+            default: GET_CMO_DEFAULT_MAX_CHARS,
           },
         },
         required: [],
@@ -344,11 +397,12 @@ function buildToolDefinitions(corpus) {
     },
     {
       name: 'list_categories',
-      description:
-        'List all CHED CMO categories with document counts and up to 3 representative CMOs per category.',
+      description: 'List CMO category counts.',
       inputSchema: {
         type: 'object',
-        properties: {},
+        properties: {
+          examples: { type: 'integer', minimum: 0, maximum: 3, default: 0 },
+        },
         required: [],
         additionalProperties: false,
       },
@@ -356,8 +410,7 @@ function buildToolDefinitions(corpus) {
     },
     {
       name: 'list_years',
-      description:
-        'List every CHED CMO year in the corpus with its document count and the total across all years.',
+      description: 'List CMO year counts.',
       inputSchema: {
         type: 'object',
         properties: {},

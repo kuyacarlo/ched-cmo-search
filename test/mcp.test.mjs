@@ -166,6 +166,24 @@ function toolCall(name, args) {
   return rpc('tools/call', { name, arguments: args });
 }
 
+function parseToolPayload(json) {
+  assert.equal(json.result.structuredContent, undefined);
+  assert.ok(json.result.content.length >= 1);
+  assert.equal(json.result.content[0].type, 'text');
+  return JSON.parse(json.result.content[0].text);
+}
+
+function parseGetCmo(json) {
+  const meta = parseToolPayload(json);
+  if (meta.format === 'meta') {
+    assert.equal(json.result.content.length, 1);
+    return { meta, body: undefined };
+  }
+  assert.equal(json.result.content.length, 2);
+  assert.equal(json.result.content[1].type, 'text');
+  return { meta, body: json.result.content[1].text };
+}
+
 test('MCP endpoint: initialize, notifications, ping, and discovery', async (t) => {
   await t.test('initialize echoes supported protocol version', async () => {
     const { res, json } = await rpc('initialize', {
@@ -270,7 +288,20 @@ test('MCP endpoint: tools/list schema and names', async () => {
   const getCmoSchema = json.result.tools[2].inputSchema;
   assert.deepEqual(getCmoSchema.required, []);
   assert.deepEqual(getCmoSchema.anyOf, [{ required: ['id'] }, { required: ['cmo_reference'] }]);
-  assert.deepEqual(Object.keys(getCmoSchema.properties).sort(), ['cmo_reference', 'id']);
+  assert.deepEqual(Object.keys(getCmoSchema.properties).sort(), [
+    'cmo_reference',
+    'format',
+    'id',
+    'max_chars',
+    'offset',
+  ]);
+
+  const repeat = await rpc('tools/list');
+  assert.equal(
+    JSON.stringify(repeat.json.result),
+    JSON.stringify(json.result),
+    'tools/list result must stay byte-identical for prefix caching',
+  );
 });
 
 test('MCP endpoint: tools/call search_cmos and search_ocr_text', async (t) => {
@@ -278,18 +309,11 @@ test('MCP endpoint: tools/call search_cmos and search_ocr_text', async (t) => {
     const { res, json } = await toolCall('search_cmos', { query: 'scholarship' });
     assert.equal(res.status, 200);
     assert.equal(json.error, undefined);
-    const result = json.result;
-    assert.equal(result.isError, undefined);
-    assert.equal(result.content.length, 1);
-    assert.equal(result.content[0].type, 'text');
-    assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
-    const structured = result.structuredContent;
+    assert.equal(json.result.isError, undefined);
+    const structured = parseToolPayload(json);
     assert.equal(structured.items.length, 1);
     assert.deepEqual(structured.meta, {
-      dataset: 'cmo',
       query: 'scholarship',
-      year: null,
-      category: null,
       limit: 5,
       count: 1,
       matching: 'all',
@@ -297,7 +321,6 @@ test('MCP endpoint: tools/call search_cmos and search_ocr_text', async (t) => {
     const item = structured.items[0];
     assert.equal(item.id, 'doc-1');
     assert.equal(item.cmo_reference, 'CMO No. 01, Series of 2024');
-    assert.equal(item.cmo_no, '1');
     assert.equal(item.year, 2024);
     assert.equal(item.title, 'Scholarship Grants for Engineering Students');
     assert.equal(item.category, 'scholarship_student_services');
@@ -316,7 +339,7 @@ test('MCP endpoint: tools/call search_cmos and search_ocr_text', async (t) => {
       category: 'curriculum_program',
       limit: 1,
     });
-    const { items, meta } = json.result.structuredContent;
+    const { items, meta } = parseToolPayload(json);
     assert.equal(meta.year, 2024);
     assert.equal(meta.category, 'curriculum_program');
     assert.equal(meta.limit, 1);
@@ -327,7 +350,7 @@ test('MCP endpoint: tools/call search_cmos and search_ocr_text', async (t) => {
 
   await t.test('search falls back to any-token matching', async () => {
     const { json } = await toolCall('search_cmos', { query: 'scholarship accreditation' });
-    const { items, meta } = json.result.structuredContent;
+    const { items, meta } = parseToolPayload(json);
     assert.equal(meta.matching, 'any');
     assert.deepEqual(
       items.map((item) => item.id).sort(),
@@ -338,7 +361,7 @@ test('MCP endpoint: tools/call search_cmos and search_ocr_text', async (t) => {
   await t.test('search_ocr_text searches with the same contract', async () => {
     const { res, json } = await toolCall('search_ocr_text', { query: 'research journals' });
     assert.equal(res.status, 200);
-    const { items, meta } = json.result.structuredContent;
+    const { items, meta } = parseToolPayload(json);
     assert.equal(meta.query, 'research journals');
     assert.equal(meta.matching, 'all');
     assert.equal(items.length, 1);
@@ -370,10 +393,10 @@ test('MCP endpoint: tools/call search_cmos and search_ocr_text', async (t) => {
 });
 
 test('MCP endpoint: tools/call get_cmo', async (t) => {
-  await t.test('resolves by id', async () => {
+  await t.test('resolves by id and returns markdown only by default', async () => {
     const { res, json } = await toolCall('get_cmo', { id: 'doc-1' });
     assert.equal(res.status, 200);
-    const structured = json.result.structuredContent;
+    const { meta: structured, body } = parseGetCmo(json);
     assert.equal(structured.id, 'doc-1');
     assert.equal(structured.cmo_reference, 'CMO No. 01, Series of 2024');
     assert.equal(structured.cmo_no, '1');
@@ -382,15 +405,36 @@ test('MCP endpoint: tools/call get_cmo', async (t) => {
     assert.equal(structured.pdf_url, '/cmo/2024/CMO-No.01-s2024.pdf');
     assert.equal(structured.url, '/api/v1/documents/doc-1');
     assert.equal(structured.fulltext_url, '/api/fulltext/cmo/doc-1');
-    assert.equal(structured.markdown, DOCS[0].markdown);
-    assert.equal(structured.text, DOCS[0].plain_text);
+    assert.equal(structured.format, 'markdown');
+    assert.equal(body, DOCS[0].markdown);
+    assert.equal(structured.text, undefined);
+    assert.equal(structured.markdown, undefined);
     assert.equal(structured.text_length, DOCS[0].plain_text.length);
+    assert.equal(structured.truncated, false);
+  });
+
+  await t.test('supports format=text, format=meta, and offset/max_chars paging', async () => {
+    const textRes = await toolCall('get_cmo', { id: 'doc-1', format: 'text', offset: 0, max_chars: 20 });
+    const { meta: textPayload, body: textBody } = parseGetCmo(textRes.json);
+    assert.equal(textPayload.format, 'text');
+    assert.equal(textPayload.markdown, undefined);
+    assert.equal(textBody, DOCS[0].plain_text.slice(0, 20));
+    assert.equal(textPayload.truncated, true);
+    assert.equal(textPayload.next_offset, 20);
+
+    const metaRes = await toolCall('get_cmo', { id: 'doc-1', format: 'meta' });
+    const { meta: metaPayload, body: metaBody } = parseGetCmo(metaRes.json);
+    assert.equal(metaPayload.format, 'meta');
+    assert.equal(metaBody, undefined);
+    assert.equal(metaPayload.markdown, undefined);
+    assert.equal(metaPayload.text, undefined);
+    assert.equal(metaPayload.text_length, DOCS[0].plain_text.length);
   });
 
   await t.test('resolves by exact cmo_reference', async () => {
     const { json } = await toolCall('get_cmo', { cmo_reference: 'CMO No. 02, Series of 2024' });
     assert.equal(json.result.isError, undefined);
-    const structured = json.result.structuredContent;
+    const structured = parseToolPayload(json);
     assert.equal(structured.id, 'doc-2');
     assert.equal(structured.title, DOCS[1].title);
     assert.equal(structured.pdf_url, '/cmo/2024/CMO-No.-02-Series-of-2024.pdf');
@@ -413,7 +457,16 @@ test('MCP endpoint: tools/call get_cmo', async (t) => {
   });
 
   await t.test('validates arguments', async () => {
-    for (const args of [{}, { id: '' }, { cmo_reference: '   ' }, { id: 'doc-1', extra: 1 }]) {
+    for (const args of [
+      {},
+      { id: '' },
+      { cmo_reference: '   ' },
+      { id: 'doc-1', format: 'html' },
+      { id: 'doc-1', offset: -1 },
+      { id: 'doc-1', max_chars: 0 },
+      { id: 'doc-1', max_chars: 60000 },
+      { id: 'doc-1', extra: 1 },
+    ]) {
       const { json } = await toolCall('get_cmo', args);
       assert.equal(json.error.code, -32602);
     }
@@ -421,10 +474,10 @@ test('MCP endpoint: tools/call get_cmo', async (t) => {
 });
 
 test('MCP endpoint: tools/call list_categories and list_years', async (t) => {
-  await t.test('list_categories returns counts and representative CMOs', async () => {
+  await t.test('list_categories returns compact counts by default and optional examples', async () => {
     const { res, json } = await toolCall('list_categories', {});
     assert.equal(res.status, 200);
-    const structured = json.result.structuredContent;
+    const structured = parseToolPayload(json);
     assert.equal(structured.total, INFO.categories.length);
     assert.deepEqual(
       structured.categories.map((category) => category.slug),
@@ -434,20 +487,22 @@ test('MCP endpoint: tools/call list_categories and list_years', async (t) => {
       (category) => category.slug === 'scholarship_student_services',
     );
     assert.equal(scholarship.count, 1);
-    assert.equal(scholarship.examples.length, 1);
-    assert.equal(scholarship.examples[0].id, 'doc-1');
-    assert.equal(scholarship.examples[0].pdf_url, '/cmo/2024/CMO-No.01-s2024.pdf');
-    assert.equal(scholarship.examples[0].url, '/api/v1/documents/doc-1');
-    for (const category of structured.categories) {
-      assert.ok(category.examples.length <= 3);
-      assert.equal(typeof category.count, 'number');
-    }
+    assert.equal(scholarship.examples, undefined);
+
+    const withExamples = await toolCall('list_categories', { examples: 2 });
+    const exPayload = parseToolPayload(withExamples.json);
+    const exScholarship = exPayload.categories.find(
+      (category) => category.slug === 'scholarship_student_services',
+    );
+    assert.equal(exScholarship.examples.length, 1);
+    assert.equal(exScholarship.examples[0].id, 'doc-1');
+    assert.equal(exScholarship.examples[0].title, DOCS[0].title);
   });
 
   await t.test('list_years returns every year with counts and total', async () => {
     const { res, json } = await toolCall('list_years', {});
     assert.equal(res.status, 200);
-    const structured = json.result.structuredContent;
+    const structured = parseToolPayload(json);
     assert.deepEqual(structured.years, [
       { year: 2020, count: 1 },
       { year: 2021, count: 0 },
@@ -461,6 +516,8 @@ test('MCP endpoint: tools/call list_categories and list_years', async (t) => {
   await t.test('rejects unexpected arguments', async () => {
     const badCategories = await toolCall('list_categories', { limit: 1 });
     assert.equal(badCategories.json.error.code, -32602);
+    const badExamples = await toolCall('list_categories', { examples: 4 });
+    assert.equal(badExamples.json.error.code, -32602);
     const badYears = await toolCall('list_years', { year: 2024 });
     assert.equal(badYears.json.error.code, -32602);
   });
