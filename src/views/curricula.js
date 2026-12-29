@@ -84,16 +84,18 @@ export function mountCurricula(root, ctx) {
     if (discipline && !list.includes(discipline)) discipline = '';
     const stats = index.stats || {};
     root.innerHTML = `
-      <section class="wrap home-library">
-        <div class="section-head">
-          <div class="section-head-copy">
-            <h1 class="headline-lg">Program curricula</h1>
-            <p class="section-note">Course requirements extracted from CHED Policies, Standards and Guidelines. ${escapeHtml(stats.extracted_program_count ?? 0)} extracted programs · ${escapeHtml(stats.course_count ?? 0)} course rows · corrections are shared across Kurso.</p>
+      <section class="wrap section-pad curricula-library">
+        <div class="curricula-head">
+          <div class="curricula-head-copy">
+            <h1 class="display-sm">Program curricula</h1>
+            <p class="lede">Course requirements extracted from CHED Policies, Standards and Guidelines. ${escapeHtml(stats.extracted_program_count ?? 0)} extracted programs · ${escapeHtml(stats.course_count ?? 0)} course rows · shared correction overlay.</p>
           </div>
-          <div class="curriculum-tools inline-tools">
-            <a class="btn-outline" href="/exports/kolehiyo-all-data.xlsx" download>Download editable Excel workbook</a>
-            <a class="text-link-strong" href="/exports/kolehiyo-audit.html" target="_blank" rel="noopener noreferrer">Open audit workbook →</a>
-            <button class="btn-quiet" type="button" data-export-corrections>Download my correction notes (${corrections.length})</button>
+          <div class="curricula-actions-wrap">
+            <div class="curriculum-actions-bar">
+              <a class="btn-outline" href="/exports/kolehiyo-all-data.xlsx" download>Download editable Excel workbook</a>
+              <a class="btn-outline" href="/exports/kolehiyo-audit.html" target="_blank" rel="noopener noreferrer">Open audit workbook ${icon('north_east', 'btn-icon')}</a>
+              <button class="btn-outline" type="button" data-export-corrections>Download correction notes (${corrections.length})</button>
+            </div>
             <p class="muted-sm">${escapeHtml(correctionService)} Enter the editor password to save a change.</p>
           </div>
         </div>

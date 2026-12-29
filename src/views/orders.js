@@ -6,7 +6,6 @@ import {
 } from '../catalog.js';
 import { renderMarkdown, renderPlainText, stripLeadingHeading } from '../markdown.js';
 import { routeHref } from '../router.js';
-import { observeAutoload } from '../autoload.js';
 import {
   copyWithFeedback,
   emptyBlock,
@@ -205,10 +204,6 @@ function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0, canonicalDoc 
   const defaultTab = pdfHref ? 'pdf' : 'fulltext';
   const pdfPanel = pdfHref
     ? `<div class="reader-pdf">
-        <div class="reader-pdf-bar">
-          <span class="muted-sm">${escapeHtml(doc.cmoReference || 'Official PDF')}</span>
-          <a href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener noreferrer" class="text-link-strong">Open PDF in new tab ↗</a>
-        </div>
         <iframe
           class="reader-pdf-frame"
           src="${escapeHtml(pdfHref)}"
@@ -225,11 +220,16 @@ function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0, canonicalDoc 
         <button type="button" class="cat-chip cat-chip-button" data-filter-category="${escapeHtml(doc.category || '')}">${escapeHtml(categoryLabel(doc.category))}</button>
       </p>
       <div class="reader-actions">
-        <button type="button" class="btn-outline btn-sm" data-cite>
-          ${icon('content_copy', 'btn-icon')}<span data-copy-label>Cite CMO</span>
-        </button>
-        <button type="button" class="btn-outline btn-sm" data-open-document-editor>Edit this CMO</button>
-        ${editCount ? '<span class="document-edit-badge">Shared correction</span>' : ''}
+        <div class="reader-action-left">
+          <div class="reader-action-group">
+            <button type="button" class="reader-action-btn" data-cite>
+              ${icon('content_copy', 'btn-icon')}<span data-copy-label>Cite CMO</span>
+            </button>
+            ${pdfHref ? `<a href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener noreferrer" class="reader-action-btn"><span>Open PDF</span>${icon('north_east', 'btn-icon')}</a>` : ''}
+          </div>
+          ${editCount ? '<span class="document-edit-badge">Shared correction</span>' : ''}
+        </div>
+        <button type="button" class="reader-action-edit" data-open-document-editor>Edit</button>
       </div>
       ${savedEdit ? buildEditDiffHtml(canonicalDoc || doc, savedEdit) : ''}
     </div>
@@ -242,27 +242,48 @@ function readerHtml(doc, { bodyHtml, fulltextError, editCount = 0, canonicalDoc 
     </div>
     <div class="reader-tab-panel" id="reader-panel-fulltext" role="tabpanel" aria-labelledby="reader-tab-fulltext" data-reader-panel="fulltext"${defaultTab === 'fulltext' ? '' : ' hidden'}>
       <div class="reader-body">
-        ${body}
+        <div class="fulltext-toolbar">
+          <span class="fulltext-toolbar-status" data-fulltext-status>Full OCR text</span>
+          <button type="button" class="btn-outline btn-sm" data-open-document-editor data-fulltext-edit-toggle>Edit full text</button>
+        </div>
+        <div data-fulltext-view>
+          ${body}
+        </div>
+        <form class="fulltext-inline-editor" data-document-edit-form hidden>
+          <p class="muted-sm fulltext-inline-note">Edits apply as a shared correction across Kurso. Verify changes against the official PDF before saving.</p>
+          <label class="fulltext-inline-label">
+            <span>Full text (Markdown)</span>
+            <textarea class="fulltext-inline-textarea" name="markdown" rows="18" spellcheck="false">${escapeHtml(doc.markdown || '')}</textarea>
+          </label>
+          <details class="fulltext-meta-details">
+            <summary>Edit metadata fields (optional)</summary>
+            <div class="document-edit-fields">
+              <label>Title<input name="title" value="${escapeHtml(doc.title)}" required></label>
+              <label>CMO reference<input name="cmo_reference" value="${escapeHtml(doc.cmoReference)}" required></label>
+              <label>Year<input name="year" type="number" min="1900" max="2200" value="${escapeHtml(doc.year ?? '')}" required></label>
+              <label>Category key<input name="category" value="${escapeHtml(doc.category)}" required></label>
+              <label class="document-edit-wide">Official source URL<input name="source_url" type="url" value="${escapeHtml(doc.sourceUrl)}" placeholder="https://…"></label>
+            </div>
+          </details>
+          <div class="fulltext-inline-bar">
+            <label class="fulltext-inline-field fulltext-inline-reason">
+              <span>Reason for correction</span>
+              <input type="text" name="reason" required placeholder="Verified against page 1 of official PDF">
+            </label>
+            <label class="fulltext-inline-field fulltext-inline-password">
+              <span>Editor password</span>
+              <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+          </div>
+          <div class="inline-tools fulltext-inline-actions">
+            <button class="btn-primary" type="submit" data-submit-document-edit>Save correction</button>
+            <button class="btn-outline" type="button" data-close-document-editor>Cancel</button>
+            ${editCount ? '<button class="btn-quiet" type="button" data-delete-document-edit>Remove saved correction</button>' : ''}
+          </div>
+          <p class="form-message" role="status" data-document-edit-message></p>
+        </form>
       </div>
     </div>
-    <section class="document-editor" data-document-editor hidden>
-      <div class="document-editor-head"><div><h3>Edit this memorandum order</h3><p class="muted-sm">Shared record correction</p></div><button class="btn-quiet" type="button" data-close-document-editor>Close</button></div>
-      <p class="muted-sm">Changes appear to everyone using Kurso. Check the official PDF, enter only the corrections, and explain the source or reason.</p>
-      <form data-document-edit-form>
-        <div class="document-edit-fields">
-          <label>Title<input name="title" value="${escapeHtml(doc.title)}" required></label>
-          <label>CMO reference<input name="cmo_reference" value="${escapeHtml(doc.cmoReference)}" required></label>
-          <label>Year<input name="year" type="number" min="1900" max="2200" value="${escapeHtml(doc.year ?? '')}" required></label>
-          <label>Category key<input name="category" value="${escapeHtml(doc.category)}" required></label>
-          <label class="document-edit-wide">Official source URL<input name="source_url" type="url" value="${escapeHtml(doc.sourceUrl)}" placeholder="https://…"></label>
-          <label class="document-edit-wide">Full text (Markdown)<textarea name="markdown" rows="14" spellcheck="false">${escapeHtml(doc.markdown || '')}</textarea></label>
-        </div>
-        <label class="correction-reason">Why should this record change?<textarea name="reason" required placeholder="For example: title verified against the first page of the official CMO PDF."></textarea></label>
-        <label class="correction-password">Editor password<input type="password" name="password" autocomplete="current-password" required></label>
-        <div class="inline-tools"><button class="btn-primary" type="submit" data-submit-document-edit>Save CMO correction</button>${editCount ? '<button class="btn-quiet" type="button" data-delete-document-edit>Remove saved correction</button>' : ''}</div>
-        <p class="form-message" role="status" data-document-edit-message></p>
-      </form>
-    </section>
   </div>`;
 }
 
@@ -353,23 +374,27 @@ export function mountOrders(root, ctx) {
             <p class="form-error" data-search-error role="alert" hidden></p>
           </form>
         </div>
-        <div class="filter-chips-row">
-          <span class="filter-label">Year</span>
-          <button type="button" class="chip chip-pill${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
-          <div class="chips" data-year-chips>
-            ${yearButtons.map((y) => yearChipHtml(y, { active: String(y) === state.year })).join('')}
+        <div class="filter-panel">
+          <div class="filter-row">
+            <span class="filter-label">Year</span>
+            <div class="chips" data-year-chips>
+              <button type="button" class="chip chip-pill${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
+              ${yearButtons.map((y) => yearChipHtml(y, { active: String(y) === state.year })).join('')}
+            </div>
           </div>
-          <span class="filter-divider" aria-hidden="true"></span>
-          <span class="filter-label">Category</span>
-          <div class="chips" data-cat-chips>
-            ${categories
-              .map((slug) =>
-                categoryChipHtml(slug, {
-                  active: slug === state.category,
-                  count: store.peekCategoryCount(slug),
-                }),
-              )
-              .join('')}
+          <div class="filter-row filter-row-divider">
+            <span class="filter-label">Category</span>
+            <div class="chips" data-cat-chips>
+              <button type="button" class="chip chip-pill${state.category ? '' : ' active'}" data-category="" aria-pressed="${state.category ? 'false' : 'true'}">All</button>
+              ${categories
+                .map((slug) =>
+                  categoryChipHtml(slug, {
+                    active: slug === state.category,
+                    count: store.peekCategoryCount(slug),
+                  }),
+                )
+                .join('')}
+            </div>
           </div>
         </div>
       </div>
@@ -378,7 +403,10 @@ export function mountOrders(root, ctx) {
     <section class="wrap orders-layout">
       <div class="orders-list-col">
         <div class="list-status">
-          <span class="tabular" data-list-status>Loading…</span>
+          <div class="list-status-left">
+            <span class="tabular" data-list-status>Loading…</span>
+            <button type="button" class="text-link" data-clear-filters hidden>Clear filters</button>
+          </div>
           <span>Sort: Newest first</span>
         </div>
         <p class="sr-only" role="status" aria-live="polite" data-list-live></p>
@@ -403,6 +431,7 @@ export function mountOrders(root, ctx) {
   const compactViewport = window.matchMedia('(max-width: 63.999rem)');
   const listEl = root.querySelector('[data-list]');
   const listStatusEl = root.querySelector('[data-list-status]');
+  const clearFiltersBtn = root.querySelector('[data-clear-filters]');
   const listLive = root.querySelector('[data-list-live]');
   const loadMoreBtn = root.querySelector('[data-load-more]');
   const readerEl = root.querySelector('[data-reader]');
@@ -411,18 +440,6 @@ export function mountOrders(root, ctx) {
   const searchError = root.querySelector('[data-search-error]');
   const yearChipsEl = root.querySelector('[data-year-chips]');
   const catChipsEl = root.querySelector('[data-cat-chips]');
-  const allYearBtn = root.querySelector('[data-year=""]');
-
-  const autoload = observeAutoload(loadMoreBtn, {
-    canLoad: () =>
-      !state.destroyed &&
-      !state.loading &&
-      !state.error &&
-      state.mode === 'browse' &&
-      state.total !== null &&
-      state.items.length < state.total,
-    onLoad: () => loadList(),
-  });
 
   // Canonicalize the /cmo/:id alias into /memorandum-orders?id=...
   if (ctx.params.id) {
@@ -459,8 +476,6 @@ export function mountOrders(root, ctx) {
   }
 
   function syncYearChipStates() {
-    allYearBtn.classList.toggle('active', !state.year);
-    allYearBtn.setAttribute('aria-pressed', String(!state.year));
     syncChipStates(yearChipsEl, 'data-year', state.year);
     syncChipStates(catChipsEl, 'data-category', state.category);
   }
@@ -488,6 +503,9 @@ export function mountOrders(root, ctx) {
   }
 
   function updateListStatus() {
+    if (clearFiltersBtn) {
+      clearFiltersBtn.hidden = !(state.q || state.year || state.category);
+    }
     if (state.error) {
       listStatusEl.textContent = 'List unavailable';
       return;
@@ -525,10 +543,15 @@ export function mountOrders(root, ctx) {
       return;
     }
     listEl.innerHTML = state.items.map(listCardHtml).join('');
-    const hasMore = state.mode === 'browse' && state.total !== null && state.items.length < state.total;
+    const remaining = state.total !== null ? Math.max(0, state.total - state.items.length) : 0;
+    const hasMore = state.mode === 'browse' && remaining > 0;
     loadMoreBtn.hidden = !hasMore;
     loadMoreBtn.disabled = state.loading;
-    autoload.recheck();
+    if (hasMore) {
+      loadMoreBtn.textContent = state.loading
+        ? 'Loading…'
+        : `Load more (${formatNumber(remaining)} remaining)`;
+    }
   }
 
   async function loadList({ reset = false, autoSelect = false } = {}) {
@@ -599,10 +622,11 @@ export function mountOrders(root, ctx) {
       canonicalDoc,
       savedEdit: initialSavedEdit,
     });
-    const citeBtn = readerEl.querySelector('[data-cite]');
-    citeBtn?.addEventListener('click', () => {
-      copyWithFeedback(citeBtn, citationFor(doc));
-    });
+    for (const citeBtn of readerEl.querySelectorAll('[data-cite]')) {
+      citeBtn.addEventListener('click', () => {
+        copyWithFeedback(citeBtn, citationFor(doc));
+      });
+    }
     const categoryBtn = readerEl.querySelector('[data-filter-category]');
     categoryBtn?.addEventListener('click', () => {
       filterByCategory(categoryBtn.dataset.filterCategory);
@@ -628,15 +652,37 @@ export function mountOrders(root, ctx) {
       });
     }
 
-    const editor = readerEl.querySelector('[data-document-editor]');
     const editForm = readerEl.querySelector('[data-document-edit-form]');
-    const submitBtn = editor?.querySelector('[data-submit-document-edit]');
+    const fulltextView = readerEl.querySelector('[data-fulltext-view]');
+    const fulltextStatus = readerEl.querySelector('[data-fulltext-status]');
+    const fulltextEditToggle = readerEl.querySelector('[data-fulltext-edit-toggle]');
+    const submitBtn = editForm?.querySelector('[data-submit-document-edit]');
     const deleteBtn = readerEl.querySelector('[data-delete-document-edit]');
-    const messageEl = editor?.querySelector('[data-document-edit-message]');
-    const openEditor = readerEl.querySelector('[data-open-document-editor]');
+    const messageEl = editForm?.querySelector('[data-document-edit-message]');
     let baselineDoc = doc;
     let hydrateSeq = 0;
     let hydrateState = 'idle'; // 'idle' | 'loading' | 'blocked'
+
+    function closeInlineEditor() {
+      hydrateSeq += 1;
+      hydrateState = 'idle';
+      if (submitBtn) submitBtn.disabled = false;
+      if (editForm) editForm.hidden = true;
+      if (fulltextView) fulltextView.hidden = false;
+      if (fulltextStatus) fulltextStatus.textContent = 'Full OCR text';
+      if (fulltextEditToggle) fulltextEditToggle.textContent = 'Edit full text';
+    }
+
+    async function openInlineEditor() {
+      if (!editForm) return;
+      selectTab('fulltext');
+      if (fulltextView) fulltextView.hidden = true;
+      editForm.hidden = false;
+      if (fulltextStatus) fulltextStatus.textContent = 'Editing full text';
+      if (fulltextEditToggle) fulltextEditToggle.textContent = 'Cancel editing';
+      editForm.elements.markdown?.focus();
+      await hydrateEditor();
+    }
 
     function setFormMessage(text, tone = 'error', { retry = null } = {}) {
       if (!messageEl) return;
@@ -680,7 +726,7 @@ export function mountOrders(root, ctx) {
       if (submitBtn) submitBtn.disabled = true;
       setFormMessage('Loading saved correction…', 'info');
       const result = await fetchFullDocumentEdit(doc.id);
-      if (req !== hydrateSeq || state.destroyed || state.selectedId !== doc.id || !editor.isConnected) return;
+      if (req !== hydrateSeq || state.destroyed || state.selectedId !== doc.id || !editForm?.isConnected) return;
       if (result.ok) {
         state.documentEdits.set(doc.id, result.data);
         state.hydratedDocumentEdits.add(doc.id);
@@ -712,17 +758,17 @@ export function mountOrders(root, ctx) {
       }
     }
 
-    openEditor?.addEventListener('click', async () => {
-      if (!editor) return;
-      editor.hidden = false;
-      editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      await hydrateEditor();
-    });
+    for (const openBtn of readerEl.querySelectorAll('[data-open-document-editor]')) {
+      openBtn.addEventListener('click', () => {
+        if (openBtn === fulltextEditToggle && editForm && !editForm.hidden) {
+          closeInlineEditor();
+          return;
+        }
+        void openInlineEditor();
+      });
+    }
     readerEl.querySelector('[data-close-document-editor]')?.addEventListener('click', () => {
-      hydrateSeq += 1;
-      hydrateState = 'idle';
-      if (submitBtn) submitBtn.disabled = false;
-      if (editor) editor.hidden = true;
+      closeInlineEditor();
     });
     editForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -775,7 +821,7 @@ export function mountOrders(root, ctx) {
           renderList();
         }
       } catch (error) {
-        if (state.destroyed || !editor?.isConnected) return;
+        if (state.destroyed || !editForm?.isConnected) return;
         if (submitBtn) submitBtn.disabled = false;
         setFormMessage(error.message);
       }
@@ -807,7 +853,7 @@ export function mountOrders(root, ctx) {
           renderList();
         }
       } catch (error) {
-        if (state.destroyed || !editor?.isConnected) return;
+        if (state.destroyed || !editForm?.isConnected) return;
         deleteBtn.disabled = false;
         setFormMessage(error.message);
       }
@@ -905,12 +951,7 @@ export function mountOrders(root, ctx) {
     const chip = event.target.closest('[data-year]');
     if (!chip) return;
     const value = chip.dataset.year;
-    state.year = state.year === value ? '' : value;
-    applyFilters();
-  });
-
-  allYearBtn.addEventListener('click', () => {
-    state.year = '';
+    state.year = !value || state.year === value ? '' : value;
     applyFilters();
   });
 
@@ -918,7 +959,16 @@ export function mountOrders(root, ctx) {
     const chip = event.target.closest('[data-category]');
     if (!chip) return;
     const value = chip.dataset.category;
-    state.category = state.category === value ? '' : value;
+    state.category = !value || state.category === value ? '' : value;
+    applyFilters();
+  });
+
+  clearFiltersBtn?.addEventListener('click', () => {
+    state.q = '';
+    state.year = '';
+    state.category = '';
+    searchInput.value = '';
+    searchError.hidden = true;
     applyFilters();
   });
 
@@ -982,6 +1032,5 @@ export function mountOrders(root, ctx) {
 
   return () => {
     state.destroyed = true;
-    autoload.stop();
   };
 }

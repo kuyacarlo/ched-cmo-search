@@ -48,16 +48,19 @@ assert.equal(routeHref('fulltext', { q: 'scholarship' }), '/full-text?q=scholars
 assert.equal(routeHref('home'), '/');
 assert.equal(routeHref('orders', { id: 'abc', year: 2020 }), '/memorandum-orders?id=abc&year=2020');
 
-assert.equal(navItemFor('home').label, 'Memorandum Orders');
-assert.equal(navItemFor('orders').label, 'Memorandum Orders');
+assert.equal(navItemFor('home'), null);
+assert.equal(navItemFor('orders'), null);
+assert.equal(navItemFor('curricula'), null);
+assert.equal(navItemFor('categories').href, '/categories');
 assert.equal(navItemFor('years').href, '/year-index');
+assert.equal(navItemFor('fulltext'), null);
 assert.equal(navItemFor('api'), null);
 assert.equal(navItemFor('mcp'), null);
 assert.equal(navItemFor('not-found'), null);
-assert.equal(NAV_ITEMS.length, 5);
+assert.equal(NAV_ITEMS.length, 2);
 assert.deepEqual(
   NAV_ITEMS.map((item) => item.name),
-  ['orders', 'curricula', 'categories', 'years', 'fulltext'],
+  ['categories', 'years'],
 );
 assert.deepEqual(
   SECONDARY_NAV_ITEMS.map((item) => item.name),
