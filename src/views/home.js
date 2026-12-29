@@ -7,7 +7,6 @@ import {
   seriesYears,
 } from '../catalog.js';
 import { routeHref } from '../router.js';
-import { observeAutoload } from '../autoload.js';
 import { emptyBlock, errorBlock, errorMessage, escapeHtml, icon, loadingBlock } from '../ui.js';
 import {
   categoryChipHtml,
@@ -22,7 +21,7 @@ import {
   yearChipHtml,
 } from './shared.js';
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 20;
 
 export function mountHome(root, ctx) {
   const { api, store, discovery } = ctx;
@@ -72,7 +71,7 @@ export function mountHome(root, ctx) {
             </div>
             <div class="stat-cell">
               <span class="stat-label">Index updated</span>
-              <span class="stat-value stat-value-sm">${escapeHtml(formatUpdated(discovery?.updatedAt) || '—')}</span>
+              <span class="stat-value tabular">${escapeHtml(formatUpdated(discovery?.updatedAt) || '—')}</span>
               <span class="stat-sub">last index build</span>
             </div>
           </div>
@@ -84,8 +83,8 @@ export function mountHome(root, ctx) {
       <div class="search-panel">
         <div class="search-panel-intro">
           <div class="search-panel-copy">
-            <h2 class="headline-sm">${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</h2>
-            <p class="muted-sm">${mode === 'curricula' ? 'Filter programs by name, abbreviation, discipline, or alias.' : 'Use a CMO number, policy topic, or program name.'}</p>
+            <h2>${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</h2>
+            <p>${mode === 'curricula' ? 'Filter programs by name, abbreviation, discipline, or alias.' : 'Use a CMO number, policy topic, or program name.'}</p>
           </div>
         </div>
         <form class="home-search-form" role="search" novalidate>
@@ -134,7 +133,6 @@ export function mountHome(root, ctx) {
         <div class="section-head-copy">
           <h2 class="headline-lg">Browse CHED resources</h2>
         </div>
-        <p class="section-note">${mode === 'curricula' ? 'Open any program for term-by-term course tables, CHED source PDFs, and shared corrections.' : 'Open any result for its full OCR text, PDF, citation details, and JSON API links.'}</p>
       </div>
 
       <div class="toolbar">
@@ -184,7 +182,6 @@ export function mountHome(root, ctx) {
           <span class="tabular" data-results-count>Loading…</span>
           <button type="button" class="text-link" data-clear-filters hidden>Clear filters</button>
         </div>
-        <a href="${mode === 'curricula' ? '/curricula' : '/memorandum-orders'}" class="text-link-strong">${mode === 'curricula' ? 'Open curriculum library' : 'Browse all records'}</a>
       </div>
 
       <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
@@ -233,13 +230,6 @@ export function mountHome(root, ctx) {
     : null;
   const menus = [browseMenu, yearMenu, sortMenu].filter(Boolean);
 
-  const autoload = loadMoreBtn
-    ? observeAutoload(loadMoreBtn, {
-        canLoad: () => !state.destroyed && !state.loading && !state.error && state.total !== null && state.items.length < state.total,
-        onLoad: () => loadPage(),
-      })
-    : { stop() {}, recheck() {} };
-
   function syncUrl() {
     const href =
       mode === 'curricula'
@@ -272,10 +262,12 @@ export function mountHome(root, ctx) {
   function cardHtml(doc) {
     const href = `/memorandum-orders?id=${encodeURIComponent(doc.id)}`;
     return `<article class="doc-card" data-href="${escapeHtml(href)}">
-      <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
-      <p class="doc-card-meta">
-        <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
-      </p>
+      <div class="doc-card-body">
+        <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
+        <p class="doc-card-meta">
+          <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
+        </p>
+      </div>
       <div class="doc-card-foot">
         <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
         <a href="${href}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>
@@ -303,10 +295,15 @@ export function mountHome(root, ctx) {
       return;
     }
     cardsEl.innerHTML = state.items.map(cardHtml).join('');
-    const hasMore = state.total !== null && state.items.length < state.total;
+    const remaining = state.total !== null ? Math.max(0, state.total - state.items.length) : 0;
+    const hasMore = remaining > 0;
     loadMoreBtn.hidden = !hasMore;
     loadMoreBtn.disabled = state.loading;
-    autoload.recheck();
+    if (hasMore) {
+      loadMoreBtn.textContent = state.loading
+        ? 'Loading…'
+        : `Load more (${formatNumber(remaining)} remaining)`;
+    }
   }
 
   async function loadPage({ reset = false } = {}) {
@@ -350,11 +347,25 @@ export function mountHome(root, ctx) {
           return;
         }
         const limit = Math.min(PAGE_SIZE, remaining);
-        const offset = Math.max(0, total - loaded - PAGE_SIZE);
+        if (limit <= 0) {
+          state.loading = false;
+          renderCards();
+          updateToolbar();
+          return;
+        }
+        const offset = Math.max(0, total - loaded - limit);
         const res = await store.listDocuments({ ...filters, limit, offset });
         page = { items: [...res.items].reverse(), total: res.meta.total };
       } else {
-        const res = await store.listDocuments({ ...filters, limit: PAGE_SIZE, offset: state.items.length });
+        const remaining = state.total !== null ? Math.max(0, state.total - state.items.length) : PAGE_SIZE;
+        const limit = Math.min(PAGE_SIZE, remaining);
+        if (limit <= 0) {
+          state.loading = false;
+          renderCards();
+          updateToolbar();
+          return;
+        }
+        const res = await store.listDocuments({ ...filters, limit, offset: state.items.length });
         page = { items: res.items, total: res.meta.total };
       }
 
@@ -590,7 +601,6 @@ export function mountHome(root, ctx) {
 
   return () => {
     state.destroyed = true;
-    autoload.stop();
     for (const menu of menus) menu.destroy();
   };
 }

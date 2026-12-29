@@ -62,9 +62,18 @@ function shellHtml() {
       <a class="skip-link" href="#main">Skip to content</a>
 
       <div class="disclaimer">
-        <div class="wrap disclaimer-inner">
-          <span class="disclaimer-strong">Independent project — not official</span>
-        </div>
+<div class="wrap disclaimer-inner">
+  <span class="disclaimer-lead">
+    <span class="disclaimer-strong">Independent project — not official</span>
+    <span class="disclaimer-dot" aria-hidden="true">•</span>
+    <span>Kurso Index is an independent higher education policy research service, not a government website.</span>
+  </span>
+  <span class="disclaimer-sources">
+    <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://ched.e.gov.ph/" target="_blank" rel="noopener noreferrer">ched.e.gov.ph</a>
+  </span>
+</div>
       </div>
 
       <header class="site-header">
@@ -117,7 +126,7 @@ function shellHtml() {
               ${secondaryLinks('footer-dev-link')}
             </nav>
           </div>
-          <p class="footer-legal">Kurso Index is an independent higher education policy research service, not a government website. Sourced from <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a>. Released to the Public Domain.</p>
+          <p class="footer-legal">Kurso Index is an independent higher education policy research service, not a government website. Sourced from <a href="https://legacy.ched.gov.ph/" target="_blank" rel="noopener noreferrer">legacy.ched.gov.ph</a> and <a href="https://ched.e.gov.ph/" target="_blank" rel="noopener noreferrer">ched.e.gov.ph</a>. Released to the Public Domain.</p>
         </div>
       </footer>
     </div>

@@ -48,7 +48,7 @@ export function mountFulltext(root, ctx) {
             <label class="sr-only" for="ocr-search-input">Search full text</label>
             <input id="ocr-search-input" type="search" autocomplete="off" value="${escapeHtml(state.q)}" placeholder="Search OCR text..." />
             <button type="submit" class="btn-primary">
-              <span>Search OCR</span>${icon('arrow_forward', 'btn-icon')}
+              <span>Search</span>${icon('arrow_forward', 'btn-icon')}
             </button>
           </div>
           <div class="fulltext-filters">
@@ -72,6 +72,7 @@ export function mountFulltext(root, ctx) {
                 ...categories.map((slug) => ({ value: slug, label: categoryLabel(slug) })),
               ],
             })}
+            <button type="button" class="text-link" data-clear-filters-top${state.year || state.category ? '' : ' hidden'}>Clear filters</button>
           </div>
         </form>
         <div class="fulltext-summary-row">
@@ -102,19 +103,35 @@ export function mountFulltext(root, ctx) {
   const latencyEl = root.querySelector('[data-latency]');
   const chipsEl = root.querySelector('[data-example-chips]');
   const resultsEl = root.querySelector('[data-results]');
+  const clearTopBtn = root.querySelector('[data-clear-filters-top]');
   const liveStatus = root.querySelector('[data-live-status]');
+
+  const syncClearBtn = () => {
+    if (clearTopBtn) clearTopBtn.hidden = !(state.year || state.category);
+  };
 
   const yearMenu = mountMenuSelect(root.querySelector('[data-menu-select="year"]'), {
     onPick: (value) => {
       state.year = value;
+      syncClearBtn();
       runSearch({ push: true });
     },
   });
   const categoryMenu = mountMenuSelect(root.querySelector('[data-menu-select="category"]'), {
     onPick: (value) => {
       state.category = value;
+      syncClearBtn();
       runSearch({ push: true });
     },
+  });
+
+  clearTopBtn?.addEventListener('click', () => {
+    state.year = '';
+    state.category = '';
+    yearMenu.setValue('');
+    categoryMenu.setValue('');
+    syncClearBtn();
+    runSearch({ push: true });
   });
 
   function syncUrl({ push = false } = {}) {
@@ -142,7 +159,7 @@ export function mountFulltext(root, ctx) {
       : '';
     const href = routeHref('orders', { id: doc.id });
     return `<article class="passage-card" data-href="${escapeHtml(href)}">
-      <h2 class="passage-title">${escapeHtml(doc.title)}</h2>
+      <h2 class="passage-title"><a href="${escapeHtml(href)}">${escapeHtml(doc.title)}</a></h2>
       <p class="passage-meta">
         <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
         ${score}
@@ -150,7 +167,7 @@ export function mountFulltext(root, ctx) {
       ${snippet}
       <div class="passage-foot">
         <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
-        <a href="${routeHref('orders', { id: doc.id })}" class="text-link-strong">Open in reader</a>
+        <a href="${escapeHtml(href)}" class="open-link"><span>Open in reader</span>${icon('arrow_forward', 'btn-icon')}</a>
       </div>
     </article>`;
   }

@@ -12,6 +12,7 @@ import { mapLimit } from '../store.js';
 import { sanitizeYear } from './shared.js';
 
 const SPOTLIGHT_PAGE_SIZE = 4;
+const SPOTLIGHT_AUTOLOAD_MAX = 12;
 
 export function mountYears(root, ctx) {
   const { store, discovery } = ctx;
@@ -121,7 +122,8 @@ export function mountYears(root, ctx) {
       state.selectedYear !== null &&
       state.spotlightItems.length > 0 &&
       state.spotlightTotal !== null &&
-      state.spotlightItems.length < state.spotlightTotal,
+      state.spotlightItems.length < state.spotlightTotal &&
+      state.spotlightItems.length < SPOTLIGHT_AUTOLOAD_MAX,
     onLoad: () => loadSpotlightMore(),
   });
 
@@ -198,16 +200,19 @@ export function mountYears(root, ctx) {
       year === null ||
       state.spotlightLoading ||
       state.spotlightTotal === null ||
-      state.spotlightItems.length >= state.spotlightTotal
+      state.spotlightItems.length >= state.spotlightTotal ||
+      state.spotlightItems.length >= SPOTLIGHT_AUTOLOAD_MAX
     ) {
       return;
     }
+    const limit = Math.min(SPOTLIGHT_PAGE_SIZE, SPOTLIGHT_AUTOLOAD_MAX - state.spotlightItems.length);
+    if (limit <= 0) return;
     state.spotlightLoading = true;
     state.spotlightError = null;
     try {
       const res = await store.listDocuments({
         year,
-        limit: SPOTLIGHT_PAGE_SIZE,
+        limit,
         offset: state.spotlightItems.length,
       });
       if (seq !== state.spotlightSeq || state.destroyed || state.selectedYear !== year) return;

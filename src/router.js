@@ -12,11 +12,8 @@ export const ROUTES = Object.freeze({
 });
 
 export const NAV_ITEMS = Object.freeze([
-  { name: 'orders', label: 'Memorandum Orders', href: '/memorandum-orders', matches: ['home', 'orders'] },
-  { name: 'curricula', label: 'Curricula', href: '/curricula', matches: ['curricula'] },
   { name: 'categories', label: 'Categories', href: '/categories', matches: ['categories'] },
   { name: 'years', label: 'Year Index', href: '/year-index', matches: ['years'] },
-  { name: 'fulltext', label: 'Full Text', href: '/full-text', matches: ['fulltext'] },
 ]);
 
 export const SECONDARY_NAV_ITEMS = Object.freeze([
