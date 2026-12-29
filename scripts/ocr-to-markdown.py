@@ -140,8 +140,9 @@ SIGNATORY_NAME_RE = re.compile(
     r"(?:\b(?:DPA|PH\.?\s*D\.?|ED\.?\s*D\.?|M\.?D\.?|LL\.?M\.?|CESO|LL\.?B\.?)\b|"
     r"^\s*\(?SGD\.?\)?\s+|"
     r"\b(?:PROSPERO\s+E\.?\s+DE\s+VERA|DE\s+VERA|LICUANAN|VITRIOLO|PUNO|ANGELES|VALISNO|"
-    r"ESTER\s+A\.?\s+GARCIA|ALCALA|NOLASCO|LANTICAN|BENITEZ|PADILLA|ESPINO|SYJUCO|"
-    r"SHIRLEY\s+C\.?\s*AGRUPIS|RICARDO\s+T\.+\s*GLORIA)\b)",
+    r"ESTER\s+A\.?\s+GARCIA|ESTER\s+ALBANO\s+GARCIA|ALCALA|NOLASCO|LANTICAN|BENITEZ|PADILLA|ESPINO|SYJUCO|"
+    r"SHIRLEY\s+C\.?\s*AGRUPIS|RICARDO\s+T\.+\s*GLORIA|EDUARDO\s+R\.?\s*E[RB]MITA|MANUEL\s+D\.?\s*PUNZAL)\b|"
+    r"^(?:HON|MON|DR)\.\s+[A-Z])",
     re.I,
 )
 
@@ -164,7 +165,7 @@ FORM_LABEL_RE = re.compile(
 )
 
 GARBAGE_HEADING_RE = re.compile(
-    r"(?:DAONAARwWN|OMNAARWN|NQAaRON|WOwWHLW|CIAT\|\s*PAT|[A-Z]*RWN\s*=|^[_\s*.,]+SUBJECT\s*:|"
+    r"(?:DAONAARwWN|OMNAARWN|NQAaRON|NOARON|NOARWN|NQAARON|WOwWHLW|CIAT\|\s*PAT|[A-Z]*RWN\s*=|^[_\s*.,]+SUBJECT\s*:|"
     r"([A-Za-z])\1{4,}|"
     r"\b[BCDFGHJKLMNPQRSTVWXZbcdfghjklmnpqrstvwxz]{6,}\b|"
     r"^[A-Z]{2,6}\.\s*[A-Z]{2,4}$|"
@@ -297,6 +298,8 @@ def norm_section_num(tok: str) -> str:
     if not tok:
         return ""
     t = tok.strip()
+    if t.upper() in ROMAN_NUMERALS and len(t) >= 2:
+        return t.upper()
     if re.fullmatch(r"[Il|]+[A-Za-z]?", t):
         core = t[:-1] if t[-1].isalpha() else t
         suffix = t[-1] if t[-1].isalpha() else ""
@@ -389,6 +392,9 @@ def is_noise_line(s: str) -> bool:
     if len(s) >= 8 and (alnum / max(1, len(s))) < 0.5:
         return True
     if ("®" in s or "©" in s) and len(s) <= 24 and len(toks) <= 3:
+        return True
+    # Drop trailing file-path / backup / document-filename footer artifacts.
+    if len(s) <= 100 and re.search(r"(?:Files\s*\(Disk\)|\(back-up\)|t/c\.CMOs|\b[a-z]+\s+needs\.\s*doc\s*$)", s, re.I):
         return True
     return False
 
@@ -842,6 +848,9 @@ def convert_document(
         s = re.sub(r"\s*\b\d{1,3}\s*o0?f\s*\d{1,3}(?:\s+(?:[A-Za-z]{1,2}\.?|es|Pu|Fy\.?)){0,2}\b\s*", " ", s, flags=re.I)
         # Safe corpus-wide OCR glyph fixes (CHED-specific + list markers + Roman numerals).
         s = re.sub(r"\bHE[l!1](s?)\b", r"HEI\1", s)
+        s = re.sub(r"\b(DE\s+VERA|JR\.?|SR\.?)\s+I[l1]{2}\b", r"\1 III", s, flags=re.I)
+        s = re.sub(r"^\|+\s+(?=(?:ARTICLE|Article|SECTION|Section|ANNEX|Annex|APPENDIX|Appendix|[IVXLC]+\.))", "", s)
+        s = re.sub(r"^\\\s+(?=[A-Z])", "", s)
         s = fix_roman_in_context(s)
         if re.match(r"^(?:[A-Za-z0-9]{1,3}\s+)?\(?SGD\.?\)?$", s, re.I):
             s = "(SGD.)"
