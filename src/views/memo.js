@@ -1,6 +1,6 @@
 // Dedicated memorandum order page: reader, tabs, citation, and source links.
 import { categoryLabel, memoPath } from '../catalog.js';
-import { renderMarkdown, renderPlainText, stripLeadingHeading } from '../markdown.js';
+import { renderMarkdown, renderPlainText, stripLeadingHeaderBlock, stripLeadingHeading } from '../markdown.js';
 import { routeHref } from '../router.js';
 import {
   copyWithFeedback,
@@ -42,6 +42,12 @@ function readerNotFoundHtml(year, slug) {
   </div>`;
 }
 
+function hashTab() {
+  const h = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (h === 'fulltext' || h === 'pdf') return h;
+  return null;
+}
+
 function readerHtml(doc, { bodyHtml, fulltextError }) {
   const pdfHref = doc.pdfHref;
   const sourceHref = doc.sourceUrl || pdfHref;
@@ -53,7 +59,15 @@ function readerHtml(doc, { bodyHtml, fulltextError }) {
   } else {
     body = emptyBlock('<p>No full text is available for this record. Open the official PDF tab.</p>');
   }
-  const defaultTab = pdfHref ? 'pdf' : 'fulltext';
+  const requested = hashTab();
+  const defaultTab =
+    requested === 'fulltext'
+      ? 'fulltext'
+      : requested === 'pdf' && pdfHref
+        ? 'pdf'
+        : pdfHref
+          ? 'pdf'
+          : 'fulltext';
   const pdfPanel = pdfHref
     ? `<div class="reader-pdf">
         <iframe
@@ -121,6 +135,13 @@ export function mountMemo(root, ctx) {
   `;
 
   const readerEl = root.querySelector('[data-reader]');
+  let activeSelectTab = null;
+
+  function onHashChange() {
+    const requested = hashTab();
+    if (requested && activeSelectTab) activeSelectTab(requested, { updateHash: false });
+  }
+  window.addEventListener('hashchange', onHashChange);
 
   function wireReader(doc) {
     for (const citeBtn of readerEl.querySelectorAll('[data-cite]')) {
@@ -132,7 +153,9 @@ export function mountMemo(root, ctx) {
     const tabs = [...readerEl.querySelectorAll('[data-reader-tab]')];
     const panels = [...readerEl.querySelectorAll('[data-reader-panel]')];
 
-    function selectTab(name) {
+    function selectTab(name, { updateHash = true } = {}) {
+      const targetTab = tabs.find((t) => t.dataset.readerTab === name && !t.disabled);
+      if (!targetTab) return;
       for (const tab of tabs) {
         const active = tab.dataset.readerTab === name;
         tab.classList.toggle('active', active);
@@ -141,7 +164,12 @@ export function mountMemo(root, ctx) {
       for (const panel of panels) {
         panel.hidden = panel.dataset.readerPanel !== name;
       }
+      if (updateHash && window.location.hash !== `#${name}`) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${name}`);
+      }
     }
+
+    activeSelectTab = selectTab;
 
     for (const tab of tabs) {
       tab.addEventListener('click', () => {
@@ -171,10 +199,12 @@ export function mountMemo(root, ctx) {
       if (current !== seq || destroyed) return;
 
       const canonical = memoPath(doc);
-      if (canonical !== window.location.pathname) ctx.replaceUrl(canonical);
+      if (canonical !== window.location.pathname) {
+        ctx.replaceUrl(`${canonical}${window.location.search}${window.location.hash}`);
+      }
       document.title = `${doc.cmoReference || doc.title} — Kurso Index`;
 
-      const markdown = stripLeadingHeading(doc.markdown);
+      const markdown = stripLeadingHeaderBlock(stripLeadingHeading(doc.markdown));
       let bodyHtml = markdown.trim() ? renderMarkdown(markdown) : '';
       let fulltextError = null;
       if (!bodyHtml) {
@@ -201,5 +231,6 @@ export function mountMemo(root, ctx) {
 
   return () => {
     destroyed = true;
+    window.removeEventListener('hashchange', onHashChange);
   };
 }

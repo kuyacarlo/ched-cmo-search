@@ -3,7 +3,7 @@
 // (dist/) are served by Workers Static Assets for every other path
 // (see wrangler.jsonc).
 import odpSchema from './odp-openapi.json' with { type: 'json' };
-import { memoPath } from '../src/catalog.js';
+import { memoNumber, memoPath, memoSlugKey } from '../src/catalog.js';
 import { createApiApp } from './src/app.mjs';
 import { createD1Corpus, loadD1CorpusInfo } from './src/d1-corpus.mjs';
 import { createOdpClient } from './src/odp.mjs';
@@ -243,10 +243,64 @@ function cmoCacheTtl(pathname) {
   return 0;
 }
 
+const RAW_MEMO_RE = /^\/(\d{4})\/(\d{1,4}[A-Za-z]?)\.(pdf|md)$/i;
+
+function pdfFilenameFromUrl(sourceUrl) {
+  try {
+    const pathname = new URL(sourceUrl).pathname;
+    const raw = pathname.slice(pathname.lastIndexOf('/') + 1);
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
+async function serveRawMemo(request, env, url) {
+  const match = RAW_MEMO_RE.exec(url.pathname);
+  if (!match) return null;
+  const method = request.method || 'GET';
+  if (method !== 'GET' && method !== 'HEAD') {
+    return plainText(405, 'Method not allowed.\n', { allow: 'GET, HEAD, OPTIONS' });
+  }
+  if (!env?.DB || typeof env.DB.prepare !== 'function') {
+    return plainText(503, 'Database is not configured.\n');
+  }
+  const [, year, slug, ext] = match;
+  const targetKey = memoSlugKey(slug);
+  const { results } = await env.DB.prepare(
+    'SELECT id, year, cmo_no, cmo_reference, source_url, markdown FROM documents WHERE year = ?',
+  )
+    .bind(Number(year))
+    .all();
+  const row = (results || []).find((r) => memoSlugKey(memoNumber(r)) === targetKey);
+  if (!row) return plainText(404, 'Memorandum order not found.\n');
+
+  if (ext.toLowerCase() === 'md') {
+    const body = row.markdown || '';
+    return new Response(method === 'HEAD' ? null : body, {
+      status: 200,
+      headers: {
+        'content-type': 'text/markdown; charset=utf-8',
+        'cache-control': 'public, max-age=300',
+        'x-content-type-options': 'nosniff',
+      },
+    });
+  }
+
+  const filename = pdfFilenameFromUrl(row.source_url);
+  if (!filename) return plainText(404, 'PDF not found.\n');
+  const pdfUrl = new URL(`/cmo/${year}/${encodeURIComponent(filename)}`, url);
+  return serveCmoPdf(new Request(pdfUrl, { method, headers: request.headers }), env, pdfUrl);
+}
+
 export default {
   async fetch(request, env) {
     try {
       const url = new URL(request.url);
+
+      // Handle raw /<year>/<slug>.pdf and /<year>/<slug>.md routes.
+      const rawMemoResponse = await serveRawMemo(request, env, url);
+      if (rawMemoResponse) return rawMemoResponse;
 
       // Handle mirrored PDFs before touching D1.
       const pdfResponse = await serveCmoPdf(request, env, url);

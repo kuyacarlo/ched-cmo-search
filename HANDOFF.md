@@ -7,6 +7,61 @@
 **Branch:** `main`  
 **Status:** Corpus text and Markdown extraction complete. Search UI still indexes metadata only. Next task is publishing and building around the full corpus.
 
+## 2026-12-29 completion update — 96.23% KPI, HF & BetterGov ODP updated
+
+- **Strict eval:** jumped `77.31%` (964/1,247) → `84.52%` (1,054/1,247) → **`96.23%` (1,200/1,247, 47 flagged)** after fixing `is_table_like_line()` / `flush_para()` line-break preservation, `PSG for BS ...`, `GARBAGE_HEADING_RE`, contextual `|.` → `l)` after `k)` (`CMO-No-06-s2026.md`), and post-join `Page N of M` / `and \)` cleanup.
+- **Index, build & tests:** `backend/data/cmo.sqlite` rebuilt (`1,247` records, `0` skipped, `81.4 MB`), `pnpm test` **83/83 pass**, `pnpm build` passes (`665ms`).
+- **Remaining OCR follow-ups:** 47 flagged paths saved to `.task/reocr-remaining-47.txt` (includes 8 upside-down/low-common-word scans and 1 high single-letter garble). Known metadata mismatch: `downloads/2007/CMO-No.45-s2007.pdf` (*BS Food Technology* vs *Gas Welding in BSME*).
+- **Hugging Face updated:** `kuyacarlo/ched-cmo-corpus` commit `0029ef62b2fba4f4bad916549a78159a4aafc373` (`1,247` rows, `1994–2026`, `33,576,018` Markdown chars, `29.2 MB` uploaded).
+- **BetterGov ODP updated:** PR #13 (`1e47c6a` on `feat/ched-cmo-corpus`) and Issue #7 retitled/commented for `1,247` issuances (`1994–2026`, `30,177,135` bytes total).
+
+## 2026-12-29 late-night handoff — corpus cleanup, routes, and strict eval
+
+### Current state
+- **Corpus:** 1,247 PDFs, 1,247 `.txt`, 1,247 `.md` (1994–2026). SQLite FTS5 rebuilt cleanly at `backend/data/cmo.sqlite` (1,247 records, 0 skipped, 81.3 MB).
+- **Live server:** unified Node server running on **`http://localhost:5173`** (`PORT=5173 node backend/server.mjs`), serving built `dist/`, API, raw `.pdf`/`.md`, and local `/cmo/<year>/<filename>.pdf`. (Old PID `643701` on `[::1]:5173` was killed.)
+- **Tests:** `pnpm test` passes **82/82**.
+- **Strict eval baseline (before final guardrail regen):** **1,060 / 1,247 passed (85.0%) — 187 flagged** (`strict-eval-report.json` saved in session scratch; triaged by `opencode v2.6.3` using `deepseek/deepseek-flash` on `idea`).
+- **Baseline audit jump achieved this session:**
+  - Original clean docs: **43.9% (548/1,247)** → **95.0% (1,185/1,247)** on the initial audit.
+  - `HEl`/`HEls`/`HE!` misreads: **2,871 → 0** (`-100%`) across all 1,247 `.md` files.
+  - `PSG for BS...` inline footers: **487 → 0** (`-100%`).
+  - Inline page stamps (`2 of 13 Ee`): **234 → 2** (`-99.1%`).
+  - Glued pipe list markers (`j) | ...`): **395 → 13** (`-96.7%`).
+  - False mid-sentence `Section` headings (e.g. `in relation to Section 4(1)...`): **77 → 2** (`-97.4%`).
+  - Rotation-aware re-OCR on `idea` completed **49/49 PDFs ok** (**111 rotated pages rescued**); `CMO-No-06-s2026.pdf` re-OCR'd with `--psm 6` (18 pages, 28s) fixing stacked empty `Section 6–9`.
+
+### Changes landed locally (uncommitted)
+- `scripts/ocr-to-markdown.py`:
+  - Zero-silent-page-drop fallback to full `.txt` when local Tesseract is missing.
+  - Preserves table rows and dotted sub-items (`b.1`, `b.2`) instead of smashing into paragraph walls.
+  - Fixes `BODY_START_RE`, `Section` law-citation guard (with `re.I` removed on `rest_is_cite` and `prev_ends_sentence` check), `p.m.`/`a.m.`/`e.g.`/`i.e.` wrapping in `flush_para()`.
+  - Guardrails just patched (NOT yet regenerated across all 1,247 files; `py_compile` clean): `SIGNATORY_NAME_RE` (`SHIRLEY C. AGRUPIS`, `(SGD.) RICARDO T..GLORIA`, etc.), `FORM_LABEL_RE` (`CHAIRMAN`, `SIGNED IN THE PRESENCE OF`, `AUTHORIZED INSTITUTIONAL SIGNATURE`, `SUBJECT:`), `GARBAGE_HEADING_RE` (`DAONAARwWN`, `OMNAARWN`, `NQAaRON`, `WOwWHLW`, `CIAT| PAT`), old 1995 phones (`633-1980`..`632-7200`, `Telelax`), `Page N af/oF/of M` & `10f3`/`2o0f 3` stamps, `^\|\.\s+` → `I. `, and `}}` / `l}` / `and \)` list markers.
+- `src/markdown.js`: renders `A)`/`a)` as `<ol type="A">`/`<ol type="a">`, nests `b.1`/`b.2` sub-items, and adds `stripLeadingHeaderBlock()`.
+- `src/views/memo.js`: `#fulltext` / `#pdf` hash tab deep-linking + `hashchange` sync + strips duplicate leading CHED letterhead blockquote in UI.
+- `src/main.js`: lets browser handle raw `.pdf` / `.md` links without SPA routing.
+- `backend/src/server.mjs`: serves `/<year>/<slug>.pdf`, `/<year>/<slug>.md`, and local `/cmo/<year>/<filename>.pdf` using `data/cmo_index.jsonl`'s `local_pdf` mapping (both full URL and `(year, urlFilename)` lookup).
+- `backend/worker.mjs`, `wrangler.jsonc`, `vite.config.js`: mirrors `/<year>/<slug>.pdf` and `/<year>/<slug>.md` routes (`run_worker_first` updated).
+
+### Next steps (for worker / next session)
+1. **Regenerate all 1,247 `.md` files** with the newly patched guardrails (~75s):
+   `python3 scripts/ocr-to-markdown.py --overwrite && pnpm api:index`
+2. **Re-OCR the 55 flagged PDFs on `idea`** (`upside_down_ocr`: 24, `high_single_letter_garble`: 28, `flattened_table_wall`: 5) using rotation detection + `--psm 6`. Start with top 10 from `opencode` triage:
+   1. `downloads/2012/CMO-No.13-s2012.pdf`
+   2. `downloads/2017/CMO-No.-52-Series-of-2017-Policies-Standards-and-Guidelines-for-the-Bachelor-of-Science-in-Occupational-Therapy-Education-BSOT-Program.pdf`
+   3. `downloads/2017/CMO-101-s.-2017-BS-Electronics-Engineering.pdf`
+   4. `downloads/2017/CMO-42-s-2017.pdf`
+   5. `downloads/2017/CMO-88-s.-2017-BS-Electrical-Engineering.pdf`
+   6. `downloads/2017/CMO-87-s.-2017-BS-Computer-Engineering.pdf` (check after deterministic pass first)
+   7. `downloads/2006/CMO-No.60-s2006.pdf`
+   8. `downloads/2012/CMO-No.46-s2012.pdf`
+   9. `downloads/2005/CMO-No.21-s2005.pdf`
+   10. `downloads/2006/CMO-No.50-s2006.pdf`
+3. **Also note for `CMO-No-06-s2026.md`:** line 122 still has `k) ...; and |. Approved letter` (1 of 13 remaining glued-pipe hits).
+4. **Re-run strict eval + tests:** `python3 <scratch>/strict_eval.py` (target **>96%** pass) and `pnpm test`.
+5. **Known metadata mismatch:** `downloads/2007/CMO-No.45-s2007.pdf` is indexed as *BS Food Technology* while the PDF body is *Gas Welding in BSME*.
+6. **Note on `opencode`:** locally `/usr/sbin/opencode` is `opencode-rune` (desktop GUI). Real headless CLI is on `idea`: `~/.opencode/bin/opencode` (`v2.6.3`, pass `< /dev/null` when scripting via SSH). Available DeepSeek models: `deepseek/deepseek-flash`, `deepseek/deepseek-v4-pro`.
+
 ## 2026-12-29 transfer update
 
 The target-node metadata now includes 1,247 CHED issuances spanning 1994–2026: 1,207 CMOs and 40 Commission Orders. `data/corpus-source-manifest.json` records the 278 added PDF sources with repository-relative paths. The repository has a manifest-driven `ocr-corpus.py` path, so the full 278-PDF OCR and Markdown conversion should run on the more capable `idea` node. Do not rebuild or import the expanded SQLite/D1 corpus until that OCR and conversion pass finishes. This target node lacks Tesseract, and direct SSH to `idea` is unavailable from the sandbox; use the PR branch from the idea-node checkout.

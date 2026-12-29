@@ -330,6 +330,8 @@ function handleLinkClick(event) {
   if (!href || !href.startsWith('/') || href.startsWith('//')) return;
   const path = href.split(/[?#]/)[0];
   if (path.startsWith('/api/') || path.startsWith('/api')) return;
+  // Let the browser handle direct raw file links (.pdf, .md) without SPA routing.
+  if (/\.(?:pdf|md)$/i.test(path)) return;
   // Mirrored PDFs live under /cmo/<year>/<file>.pdf; the /cmo/:id alias is a
   // single path segment. Leave files and multi-segment paths to the browser.
   if (path.startsWith('/cmo/') && (href.endsWith('.pdf') || path.split('/').length > 3)) return;

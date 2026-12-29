@@ -31,6 +31,11 @@ const proxy = {
     changeOrigin: remoteTarget,
     secure: proxySecure,
   },
+  '^/\\d{4}/\\d{1,4}[A-Za-z]?\\.(?:pdf|md)$': {
+    target: apiTarget,
+    changeOrigin: remoteTarget,
+    secure: proxySecure,
+  },
 };
 
 const docsMiddleware = (req, _res, next) => {
