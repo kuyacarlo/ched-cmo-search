@@ -1,5 +1,5 @@
 // Full-text OCR search screen backed by /api/v1/search.
-import { categoryLabel, formatNumber, seriesYears } from '../catalog.js';
+import { categoryLabel, formatNumber, memoPath, seriesYears } from '../catalog.js';
 import { highlightTerms } from '../markdown.js';
 import { routeHref } from '../router.js';
 import {
@@ -157,7 +157,7 @@ export function mountFulltext(root, ctx) {
     const snippet = doc.snippet
       ? `<p class="passage-snippet">“${highlightTerms(doc.snippet, query)}”</p>`
       : '';
-    const href = routeHref('orders', { id: doc.id });
+    const href = memoPath(doc);
     return `<article class="passage-card" data-href="${escapeHtml(href)}">
       <h2 class="passage-title"><a href="${escapeHtml(href)}">${escapeHtml(doc.title)}</a></h2>
       <p class="passage-meta">
@@ -166,8 +166,8 @@ export function mountFulltext(root, ctx) {
       </p>
       ${snippet}
       <div class="passage-foot">
-        <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
-        <a href="${escapeHtml(href)}" class="open-link"><span>Open in reader</span>${icon('arrow_forward', 'btn-icon')}</a>
+        <a class="cat-chip" href="${escapeHtml(routeHref('home', { category: doc.category || undefined }))}">${escapeHtml(categoryLabel(doc.category))}</a>
+        <a href="${escapeHtml(href)}" class="open-link"><span>Open memorandum order</span>${icon('arrow_forward', 'btn-icon')}</a>
       </div>
     </article>`;
   }

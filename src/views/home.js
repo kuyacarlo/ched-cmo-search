@@ -4,24 +4,20 @@ import {
   formatNumber,
   formatUpdated,
   formatYearRange,
+  memoPath,
   seriesYears,
 } from '../catalog.js';
 import { routeHref } from '../router.js';
 import { emptyBlock, errorBlock, errorMessage, escapeHtml, icon, loadingBlock } from '../ui.js';
 import {
-  categoryChipHtml,
-  featuredYears,
-  menuSelectHtml,
-  mountMenuSelect,
   programCardHtml,
   resolveCategories,
   sanitizeCategory,
   sanitizeYear,
   syncChipStates,
-  yearChipHtml,
 } from './shared.js';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 8;
 
 export function mountHome(root, ctx) {
   const { api, store, discovery } = ctx;
@@ -48,85 +44,32 @@ export function mountHome(root, ctx) {
   };
 
   const allYears = yearList;
-  const notableYears = featuredYears(years);
 
   root.innerHTML = `
     <section class="hero wrap">
       <div class="hero-grid">
         <div class="hero-copy">
           <h1 class="display">CHED Memorandum and Commission Orders${years ? `, ${escapeHtml(formatYearRange(years))}` : ''}</h1>
-          <p class="lede">Search Commission on Higher Education Memorandum Orders and Commission Orders by number, title, subject, issue, or keyword.</p>
         </div>
         <div class="hero-stats">
           <div class="stat-card stat-card-3">
             <div class="stat-cell">
-              <span class="stat-label">Indexed issuances</span>
+              <span class="stat-meta"><span class="stat-label">Indexed issuances</span><span class="stat-sub">${escapeHtml(formatYearRange(years) || '—')}</span></span>
               <span class="stat-value tabular">${escapeHtml(formatNumber(discovery?.records ?? null))}</span>
-              <span class="stat-sub">${escapeHtml(formatYearRange(years) || '—')}</span>
             </div>
             <div class="stat-cell">
-              <span class="stat-label">Categories</span>
+              <span class="stat-meta"><span class="stat-label">Categories</span><span class="stat-sub">policy areas</span></span>
               <span class="stat-value tabular">${escapeHtml(String(categories.length || '—'))}</span>
-              <span class="stat-sub">policy areas</span>
             </div>
             <div class="stat-cell">
-              <span class="stat-label">Index updated</span>
-              <span class="stat-value tabular">${escapeHtml(formatUpdated(discovery?.updatedAt) || '—')}</span>
-              <span class="stat-sub">last index build</span>
+              <span class="stat-meta"><span class="stat-label">Index updated</span></span>
+              <span class="stat-value stat-value-sm">${escapeHtml(formatUpdated(discovery?.updatedAt) || '—')}</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="wrap home-search-section">
-      <div class="search-panel">
-        <div class="search-panel-intro">
-          <div class="search-panel-copy">
-            <h2>${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</h2>
-            <p>${mode === 'curricula' ? 'Filter programs by name, abbreviation, discipline, or alias.' : 'Use a CMO number, policy topic, or program name.'}</p>
-          </div>
-        </div>
-        <form class="home-search-form" role="search" novalidate>
-          <div class="search-field search-field-lg">
-            ${icon('search', 'input-icon')}
-            <label class="sr-only" for="home-search-input">${mode === 'curricula' ? 'Search program curricula' : 'Search memorandum orders'}</label>
-            <input id="home-search-input" type="search" autocomplete="off" placeholder='${mode === 'curricula' ? 'Search BS Civil Engineering, nursing, or business' : 'Search CMO 46, "teacher education", or topic'}' />
-            <button type="submit" class="btn-primary">
-              <span>Search</span>${icon('arrow_forward', 'btn-icon')}
-            </button>
-          </div>
-          <p class="form-error" data-search-error role="alert" hidden></p>
-          <div class="home-controls${mode === 'curricula' ? ' home-controls-single' : ''}">
-            ${menuSelectHtml({
-              id: 'browse',
-              label: 'Browse',
-              ariaLabel: 'Browse resource type',
-              value: mode === 'curricula' ? 'curricula' : 'orders',
-              options: [
-                { value: 'orders', label: 'Memorandum Orders' },
-                { value: 'curricula', label: 'Program Curriculums' },
-                { value: 'categories', label: 'Categories' },
-                { value: 'years', label: 'Year Index' },
-              ],
-            })}
-            ${mode === 'orders'
-              ? menuSelectHtml({
-                  id: 'year',
-                  label: 'Year',
-                  ariaLabel: 'Filter by year',
-                  value: state.year,
-                  options: [
-                    { value: '', label: 'Any year' },
-                    ...allYears.map((y) => ({ value: String(y), label: String(y) })),
-                  ],
-                })
-              : ''}
-          </div>
-          <p class="helper">${mode === 'curricula' ? 'Try a program name, abbreviation, or discipline.' : 'Try “teacher education”, “scholarship”, “Curriculum program”, or “CMO No. 46, Series of 2012”.'}</p>
-        </form>
-      </div>
-    </section>
 
     <section class="wrap home-library">
       <div class="section-head">
@@ -140,16 +83,51 @@ export function mountHome(root, ctx) {
           <a href="/" class="seg${mode === 'orders' ? ' active' : ''}"${mode === 'orders' ? ' aria-current="page"' : ''}>Memorandum Orders</a>
           <a href="/?dataset=curricula" class="seg${mode === 'curricula' ? ' active' : ''}"${mode === 'curricula' ? ' aria-current="page"' : ''}>Program Curriculums</a>
         </div>
+        <label class="toolbar-query" data-toolbar-search>
+          ${icon('search', 'input-icon')}
+          <input type="search" autocomplete="off" placeholder='${mode === 'curricula' ? 'Filter programs by name, discipline, alias…' : 'Full-text search orders — CMO no., title, topic…'}' aria-label='${mode === 'curricula' ? 'Filter program curricula' : 'Full-text search memorandum orders'}' />
+        </label>
         ${mode === 'orders'
-          ? menuSelectHtml({
-              id: 'sort',
-              label: 'Sort',
-              value: state.sort,
-              options: [
-                { value: 'newest', label: 'Newest first' },
-                { value: 'oldest', label: 'Oldest first' },
-              ],
-            })
+          ? `
+        <div class="toolbar-sortgroup">
+          <div class="toolbar-combo" data-year-combo>
+            <button type="button" class="toolbar-combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Year: ${state.year || 'Any year'}">
+              <span class="toolbar-combo-label">Year</span>
+              <span class="toolbar-combo-value">${state.year || 'Any year'}</span>
+              ${icon('expand_more', 'menu-select-chevron')}
+            </button>
+            <div class="toolbar-combo-panel" role="listbox" aria-label="Filter by year" hidden>
+              <input class="toolbar-combo-filter" type="text" placeholder="Type to filter years" aria-label="Filter years" />
+              <div class="toolbar-combo-options" role="presentation">
+                <button type="button" role="option" class="toolbar-combo-option" data-value="" aria-selected="${!state.year}">Any year</button>
+                ${allYears
+                  .map(
+                    (y) =>
+                      '<button type="button" role="option" class="toolbar-combo-option" data-value="' +
+                      y +
+                      '" aria-selected="' +
+                      (String(y) === String(state.year)) +
+                      '">' +
+                      y +
+                      '</button>',
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </div>
+          <div class="toolbar-combo" data-sort-combo>
+            <button type="button" class="toolbar-combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Sort: ${state.sort === 'oldest' ? 'Oldest first' : 'Newest first'}">
+              <span class="toolbar-combo-label">Sort</span>
+              <span class="toolbar-combo-value">${state.sort === 'oldest' ? 'Oldest first' : 'Newest first'}</span>
+              ${icon('expand_more', 'menu-select-chevron')}
+            </button>
+            <div class="toolbar-combo-panel" role="listbox" aria-label="Sort" hidden>
+              <button type="button" role="option" class="toolbar-combo-option" data-value="newest" aria-selected="${state.sort !== 'oldest'}">Newest first</button>
+              <button type="button" role="option" class="toolbar-combo-option" data-value="oldest" aria-selected="${state.sort === 'oldest'}">Oldest first</button>
+            </div>
+          </div>
+        </div>
+        `
           : ''}
       </div>
 
@@ -157,19 +135,16 @@ export function mountHome(root, ctx) {
         ${mode === 'orders'
           ? `
         <div class="filter-row">
-          <span class="filter-label">Year</span>
-          <div class="chips" data-year-chips>
-            <button type="button" class="chip chip-pill${state.year ? '' : ' active'}" data-year="" aria-pressed="${state.year ? 'false' : 'true'}">All</button>
-            ${notableYears.map((y) => yearChipHtml(y, { active: String(y) === String(state.year) })).join('')}
+          <div class="segmented cat-segmented" data-cat-chips>
+            ${categories
+              .map(
+                (slug) =>
+                  `<button type="button" class="seg${slug === state.category ? ' active' : ''}" data-category="${escapeHtml(slug)}" aria-pressed="${slug === state.category}">${escapeHtml(categoryLabel(slug))}</button>`,
+              )
+              .join('')}
           </div>
         </div>
-        <div class="filter-row filter-row-divider">
-          <span class="filter-label">Category</span>
-          <div class="chips" data-cat-chips>
-            <button type="button" class="chip chip-pill${state.category ? '' : ' active'}" data-category="" aria-pressed="${state.category ? 'false' : 'true'}">All</button>
-            ${categories.map((slug) => categoryChipHtml(slug, { active: slug === state.category, count: store.peekCategoryCount(slug) })).join('')}
-          </div>
-        </div>`
+        `
           : `
         <div class="filter-row">
           <span class="filter-label">Discipline</span>
@@ -182,6 +157,7 @@ export function mountHome(root, ctx) {
           <span class="tabular" data-results-count>Loading…</span>
           <button type="button" class="text-link" data-clear-filters hidden>Clear filters</button>
         </div>
+        ${mode === 'curricula' ? '<a href="/curricula" class="text-link-strong">Open curriculum library</a>' : ''}
       </div>
 
       <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
@@ -194,41 +170,12 @@ export function mountHome(root, ctx) {
   const resultsCountEl = root.querySelector('[data-results-count]');
   const clearBtn = root.querySelector('[data-clear-filters]');
   const loadMoreBtn = root.querySelector('[data-load-more]');
-  const yearChipsEl = root.querySelector('[data-year-chips]');
   const catChipsEl = root.querySelector('[data-cat-chips]');
   const disciplineChipsEl = root.querySelector('[data-discipline-chips]');
-  const searchForm = root.querySelector('.home-search-form');
-  const searchInput = root.querySelector('#home-search-input');
-  const searchError = root.querySelector('[data-search-error]');
   const liveStatus = root.querySelector('[data-live-status]');
-
-  const browseMenu = mountMenuSelect(root.querySelector('[data-menu-select="browse"]'), {
-    onPick: (target) => {
-      if (target === 'curricula') ctx.navigate(routeHref('curricula'));
-      else if (target === 'categories') ctx.navigate(routeHref('categories'));
-      else if (target === 'years') ctx.navigate(routeHref('years'));
-      else ctx.navigate(routeHref('orders'));
-    },
-  });
-  const yearMenu = yearChipsEl
-    ? mountMenuSelect(root.querySelector('[data-menu-select="year"]'), {
-        onPick: (value) => {
-          state.year = value;
-          applyFilterChange();
-        },
-      })
-    : null;
-  const sortMenuEl = root.querySelector('[data-menu-select="sort"]');
-  const sortMenu = sortMenuEl
-    ? mountMenuSelect(sortMenuEl, {
-        onPick: (value) => {
-          state.sort = value === 'oldest' ? 'oldest' : 'newest';
-          syncUrl();
-          loadPage({ reset: true });
-        },
-      })
-    : null;
-  const menus = [browseMenu, yearMenu, sortMenu].filter(Boolean);
+  const toolbarSearch = root.querySelector('[data-toolbar-search] input');
+  const yearCombo = root.querySelector('[data-year-combo]');
+  const sortCombo = root.querySelector('[data-sort-combo]');
 
   function syncUrl() {
     const href =
@@ -260,17 +207,16 @@ export function mountHome(root, ctx) {
   }
 
   function cardHtml(doc) {
-    const href = `/memorandum-orders?id=${encodeURIComponent(doc.id)}`;
+    const href = memoPath(doc);
+    const categoryHref = routeHref('home', { category: doc.category || undefined });
     return `<article class="doc-card" data-href="${escapeHtml(href)}">
-      <div class="doc-card-body">
-        <h3 class="doc-card-title"><a href="${href}">${escapeHtml(doc.title)}</a></h3>
-        <p class="doc-card-meta">
-          <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
-        </p>
-      </div>
+      <h3 class="doc-card-title"><a href="${escapeHtml(href)}" class="doc-title-link-quiet">${escapeHtml(doc.title)}</a></h3>
+      <p class="doc-card-meta">
+        <span class="tabular">${escapeHtml(doc.cmoReference)}</span>
+      </p>
       <div class="doc-card-foot">
-        <a class="cat-chip" href="/memorandum-orders?category=${encodeURIComponent(doc.category)}">${escapeHtml(categoryLabel(doc.category))}</a>
-        <a href="${href}" class="open-link"><span>Open</span>${icon('arrow_forward', 'btn-icon')}</a>
+        <a class="cat-chip" href="${escapeHtml(categoryHref)}">${escapeHtml(categoryLabel(doc.category))}</a>
+        <a href="${escapeHtml(href)}" class="open-link open-link-icon" aria-label="Open memorandum order">${icon('arrow_forward', 'btn-icon')}</a>
       </div>
     </article>`;
   }
@@ -295,15 +241,9 @@ export function mountHome(root, ctx) {
       return;
     }
     cardsEl.innerHTML = state.items.map(cardHtml).join('');
-    const remaining = state.total !== null ? Math.max(0, state.total - state.items.length) : 0;
-    const hasMore = remaining > 0;
+    const hasMore = state.total !== null && state.items.length < state.total;
     loadMoreBtn.hidden = !hasMore;
     loadMoreBtn.disabled = state.loading;
-    if (hasMore) {
-      loadMoreBtn.textContent = state.loading
-        ? 'Loading…'
-        : `Load more (${formatNumber(remaining)} remaining)`;
-    }
   }
 
   async function loadPage({ reset = false } = {}) {
@@ -347,25 +287,11 @@ export function mountHome(root, ctx) {
           return;
         }
         const limit = Math.min(PAGE_SIZE, remaining);
-        if (limit <= 0) {
-          state.loading = false;
-          renderCards();
-          updateToolbar();
-          return;
-        }
-        const offset = Math.max(0, total - loaded - limit);
+        const offset = Math.max(0, total - loaded - PAGE_SIZE);
         const res = await store.listDocuments({ ...filters, limit, offset });
         page = { items: [...res.items].reverse(), total: res.meta.total };
       } else {
-        const remaining = state.total !== null ? Math.max(0, state.total - state.items.length) : PAGE_SIZE;
-        const limit = Math.min(PAGE_SIZE, remaining);
-        if (limit <= 0) {
-          state.loading = false;
-          renderCards();
-          updateToolbar();
-          return;
-        }
-        const res = await store.listDocuments({ ...filters, limit, offset: state.items.length });
+        const res = await store.listDocuments({ ...filters, limit: PAGE_SIZE, offset: state.items.length });
         page = { items: res.items, total: res.meta.total };
       }
 
@@ -385,9 +311,19 @@ export function mountHome(root, ctx) {
     }
   }
 
+  function syncYearCombo() {
+    if (!yearCombo) return;
+    const label = state.year || 'Any year';
+    yearCombo.querySelector('.toolbar-combo-value').textContent = label;
+    yearCombo.querySelector('.toolbar-combo-btn').setAttribute('aria-label', `Year: ${label}`);
+    for (const option of yearCombo.querySelectorAll('.toolbar-combo-option')) {
+      option.setAttribute('aria-selected', String(option.dataset.value === String(state.year || '')));
+    }
+  }
+
   function applyFilterChange() {
-    syncChipStates(yearChipsEl, 'data-year', state.year);
     syncChipStates(catChipsEl, 'data-category', state.category);
+    syncYearCombo();
     syncUrl();
     loadPage({ reset: true });
   }
@@ -423,7 +359,7 @@ export function mountHome(root, ctx) {
 
   function renderPrograms() {
     if (state.programsError) {
-      cardsEl.innerHTML = errorBlock(`Could not load program curricula: ${errorMessage(state.programsError)}`);
+      cardsEl.innerHTML = errorBlock(`Could not load program curricula: ${errorMessage(state.programsError)}`, { retry: true });
       resultsCountEl.textContent = 'Programs unavailable';
       clearBtn.hidden = true;
       return;
@@ -484,20 +420,11 @@ export function mountHome(root, ctx) {
   }
 
   if (mode === 'orders') {
-    yearChipsEl.addEventListener('click', (event) => {
-      const chip = event.target.closest('[data-year]');
-      if (!chip) return;
-      const value = chip.dataset.year;
-      state.year = !value || state.year === value ? '' : value;
-      yearMenu.setValue(state.year);
-      applyFilterChange();
-    });
-
     catChipsEl.addEventListener('click', (event) => {
       const chip = event.target.closest('[data-category]');
       if (!chip) return;
       const value = chip.dataset.category;
-      state.category = !value || state.category === value ? '' : value;
+      state.category = state.category === value ? '' : value;
       applyFilterChange();
     });
   } else {
@@ -512,26 +439,149 @@ export function mountHome(root, ctx) {
       }
       applyProgramFilter();
     });
+  }
 
-    searchInput.addEventListener('input', (event) => {
+  if (toolbarSearch) {
+    toolbarSearch.addEventListener('input', (event) => {
+      if (mode !== 'curricula') return;
       state.programQuery = event.currentTarget.value;
       applyProgramFilter();
     });
-    if (state.programQuery) searchInput.value = state.programQuery;
+    toolbarSearch.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const q = toolbarSearch.value.trim();
+      if (mode === 'curricula') {
+        state.programQuery = q;
+        applyProgramFilter();
+        return;
+      }
+      if (q) {
+        ctx.navigate(
+          routeHref('fulltext', {
+            q,
+            year: state.year || undefined,
+            category: state.category || undefined,
+          }),
+        );
+      } else {
+        syncUrl();
+      }
+    });
+    if (mode === 'curricula' && state.programQuery) toolbarSearch.value = state.programQuery;
   }
+
+  const comboCleanups = [];
+  function setupToolbarCombo(comboEl, onPick) {
+    if (!comboEl) return;
+    const comboBtn = comboEl.querySelector('.toolbar-combo-btn');
+    const comboPanel = comboEl.querySelector('.toolbar-combo-panel');
+    const comboFilter = comboEl.querySelector('.toolbar-combo-filter');
+    const comboOptions = [...comboEl.querySelectorAll('.toolbar-combo-option')];
+
+    const visibleOptions = () => comboOptions.filter((option) => !option.hidden);
+    const focusOption = (direction) => {
+      const visible = visibleOptions();
+      if (!visible.length) return;
+      const index = visible.indexOf(document.activeElement);
+      const next = index === -1 ? (direction > 0 ? 0 : visible.length - 1) : (index + direction + visible.length) % visible.length;
+      visible[next].focus();
+    };
+    const setComboOpen = (open) => {
+      comboPanel.hidden = !open;
+      comboBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        if (comboFilter) {
+          comboFilter.focus();
+        } else {
+          const selected = comboOptions.find((option) => option.getAttribute('aria-selected') === 'true') || comboOptions[0];
+          selected?.focus();
+        }
+      }
+    };
+    const closeCombo = () => {
+      setComboOpen(false);
+      comboBtn.focus();
+    };
+    comboBtn.addEventListener('click', () => setComboOpen(comboPanel.hidden));
+    comboBtn.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        setComboOpen(true);
+      }
+    });
+    const onComboKeydown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeCombo();
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        focusOption(1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        focusOption(-1);
+      }
+    };
+    if (comboFilter) comboFilter.addEventListener('keydown', onComboKeydown);
+    comboPanel.addEventListener('keydown', onComboKeydown);
+    if (comboFilter) {
+      comboFilter.addEventListener('input', () => {
+        const q = comboFilter.value.trim().toLowerCase();
+        for (const option of comboOptions) {
+          option.hidden = Boolean(q) && !option.textContent.toLowerCase().includes(q);
+        }
+      });
+    }
+    comboPanel.addEventListener('click', (event) => {
+      const option = event.target.closest('.toolbar-combo-option');
+      if (!option) return;
+      onPick(option);
+      if (comboFilter) {
+        comboFilter.value = '';
+        for (const o of comboOptions) o.hidden = false;
+      }
+      setComboOpen(false);
+    });
+    const outsideClick = (event) => {
+      if (!comboPanel.hidden && !comboEl.contains(event.target)) setComboOpen(false);
+    };
+    document.addEventListener('click', outsideClick);
+    comboCleanups.push(() => document.removeEventListener('click', outsideClick));
+  }
+
+  function syncSortCombo() {
+    if (!sortCombo) return;
+    const label = state.sort === 'oldest' ? 'Oldest first' : 'Newest first';
+    sortCombo.querySelector('.toolbar-combo-value').textContent = label;
+    sortCombo.querySelector('.toolbar-combo-btn').setAttribute('aria-label', `Sort: ${label}`);
+    for (const option of sortCombo.querySelectorAll('.toolbar-combo-option')) {
+      option.setAttribute('aria-selected', String(option.dataset.value === state.sort));
+    }
+  }
+
+  setupToolbarCombo(yearCombo, (option) => {
+    state.year = option.dataset.value;
+    applyFilterChange();
+  });
+  setupToolbarCombo(sortCombo, (option) => {
+    state.sort = option.dataset.value === 'oldest' ? 'oldest' : 'newest';
+    syncSortCombo();
+    syncUrl();
+    loadPage({ reset: true });
+  });
 
   clearBtn.addEventListener('click', () => {
     if (mode === 'curricula') {
       state.discipline = '';
       state.programQuery = '';
-      searchInput.value = '';
+      if (toolbarSearch) toolbarSearch.value = '';
       renderDisciplineChips();
       applyProgramFilter();
       return;
     }
     state.year = '';
     state.category = '';
-    yearMenu.setValue('');
     applyFilterChange();
   });
 
@@ -542,6 +592,13 @@ export function mountHome(root, ctx) {
   }
 
   cardsEl.addEventListener('click', (event) => {
+    if (mode === 'curricula' && event.target.closest('[data-retry]')) {
+      state.programsError = null;
+      state.programs = null;
+      renderPrograms();
+      void loadPrograms();
+      return;
+    }
     if (mode === 'orders' && event.target.closest('[data-retry]')) {
       loadPage({ reset: state.items.length === 0 });
       return;
@@ -550,13 +607,12 @@ export function mountHome(root, ctx) {
       if (mode === 'curricula') {
         state.discipline = '';
         state.programQuery = '';
-        searchInput.value = '';
+        if (toolbarSearch) toolbarSearch.value = '';
         renderDisciplineChips();
         applyProgramFilter();
       } else {
         state.year = '';
         state.category = '';
-        yearMenu.setValue('');
         applyFilterChange();
       }
       return;
@@ -564,29 +620,6 @@ export function mountHome(root, ctx) {
     if (event.target.closest('a, button, select, input')) return;
     const card = event.target.closest('[data-href]');
     if (card) ctx.navigate(card.dataset.href);
-  });
-
-  searchForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const q = searchInput.value.trim();
-    searchError.hidden = true;
-    if (mode === 'curricula') {
-      state.programQuery = q;
-      applyProgramFilter();
-      return;
-    }
-    const year = state.year;
-    if (q) {
-      if (q.length < 2) {
-        searchError.textContent = 'Enter at least 2 characters to search.';
-        searchError.hidden = false;
-        searchInput.focus();
-        return;
-      }
-      ctx.navigate(routeHref('fulltext', { q, year: year || undefined }));
-    } else {
-      ctx.navigate(routeHref('orders', { year: year || undefined }));
-    }
   });
 
   if (mode === 'curricula') {
@@ -601,6 +634,6 @@ export function mountHome(root, ctx) {
 
   return () => {
     state.destroyed = true;
-    for (const menu of menus) menu.destroy();
+    for (const cleanup of comboCleanups) cleanup();
   };
 }

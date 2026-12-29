@@ -191,7 +191,7 @@ A restrained slate-and-ink palette where crisp neutrals carry structure, blue (`
 
 - **Container:** Full-bleed responsive wrapper (`.wrap`) with `padding-inline: clamp(1rem, 2.5vw, 3rem)` so reader PDFs, wide curriculum tables, and multi-column card grids make full use of laptop width.
 - **Card Grid:** 1 column below `40rem`, 2 columns at `40rem`, 4 columns at `64rem`, 5 columns at `100rem`.
-- **Master-Detail Reader (`/memorandum-orders`):** Split list and full-text/PDF reader on desktop (`>= 64rem`); single-column drill-in with `← Back to list` button on narrower viewports.
+- **Memorandum Page (`/YYYY/NN`):** Each issuance has a dedicated single-column reader page (e.g. `/2026/07`); search and browsing live on Home, with a `← Search memorandum orders` link back.
 - **Breakpoints (rem-based):** `40rem` (phone/tablet split), `48rem` (editor/table stacking), `64rem` (desktop nav and master-detail split), `100rem` (5-column wide grid).
 - **Tables:** Wide curriculum tables wrap in `.table-wrap` (`overflow-x: auto; max-width: 100%`) so page-level horizontal scroll never occurs at `320px` or `390px`.
 - **Touch targets:** Interactive controls on phone (`<= 40rem`) enforce `min-height: 2.75rem`; desktop maintains compact laptop-first `2.125rem`–`2.25rem` controls.
@@ -228,7 +228,7 @@ Kurso Index is completely flat. Depth and grouping come from tonal surface steps
 - Flat `--surface-container` card with `0.0625rem` border, hover border `--on-surface`.
 - **Title-first order:** `<h3 class="doc-card-title">` renders first, `<p class="doc-card-meta">` (CMO reference or discipline/status) renders immediately below, followed by the footer row (category/course pill + `Open →` link). Entire card is clickable without swallowing nested links.
 
-### Master-Detail Reader & Tabs (`/memorandum-orders`)
+### Memorandum Page & Tabs (`/YYYY/NN`)
 - Title-first reader head (`h2.reader-title` above citation/category meta row, `Cite CMO`, `Edit this CMO`, and expandable diff summary when a shared correction exists).
 - Two tabs (`Official PDF` and `Full text`) with keyboard-accessible `role="tablist"` semantics and flat underline active state.
 
@@ -237,7 +237,7 @@ Kurso Index is completely flat. Depth and grouping come from tonal surface steps
 - Inline sticky/stacked flat correction editor (border + tonal surface, zero drop shadow) with explicit password field, reason textarea, and JSON export.
 
 ### Navigation & Footer
-- **Top header:** Sticky flat header with brand mark (`account_balance` stroke icon + **Kurso Index**), 5 primary research links (`Memorandum Orders`, `Curricula`, `Categories`, `Year Index`, `Full Text`), right-aligned `Source records` external link, theme toggle, and mobile menu toggle.
+- **Top header:** Sticky flat header with brand mark (`account_balance` stroke icon + **Kurso Index**), 4 primary links (`Categories`, `Year Index`, `Public API`, `MCP Server`), right-aligned `Source records` external link, theme toggle, and mobile menu toggle.
 - **Footer:** Sits at the bottom of the page or viewport (whichever is lower). Carries corpus summary, legal/independence statement with `legacy.ched.gov.ph` link, and secondary **Developers** links (`Public API`, `API Docs`, `MCP Server`). Mobile nav mirrors the secondary developer links below a hairline divider.
 
 ## Do's and Don'ts

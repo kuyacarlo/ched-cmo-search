@@ -9,7 +9,7 @@ The API and UI ship together on one origin: Node.js 22 built-ins (`node:http` + 
 | Route | Screen |
 | --- | --- |
 | `/` | Home & Browse: discovery stats, search panel, year/category chips, browse cards (`/api/v1/documents`, 8 per page, Load more, newest/oldest sort) |
-| `/memorandum-orders` | Master-detail list + full-text reader; filters (`?year=`, `?category=`), search (`?q=`), selected document (`?id=`); alias `/cmo/:id` |
+| `/YYYY/NN` | Dedicated memorandum order page (e.g. `/2026/07` for CMO No. 07, Series of 2026): full-text/PDF reader, citation, and source link; aliases `/cmo/:id` and legacy `/memorandum-orders` redirect here or to Home search |
 | `/categories` | Policy categories with live counts, representative CMOs, and links to filtered orders |
 | `/year-index` | All series years with live counts, derived peak year, and a year spotlight (`?year=`) |
 | `/full-text` | Full-text search via `/api/v1/search` (`?q=&year=&category=`), highlighted snippets, example chips, 10-result API cap note |

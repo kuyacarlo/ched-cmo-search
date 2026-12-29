@@ -88,6 +88,7 @@ assert.equal(discovery.limits.listResults, 100);
 assert.equal(discovery.updatedAt, '2026-12-25T02:01:50.937Z');
 assert.equal(discovery.notice, 'notice text');
 assert.equal(normalizeDiscovery({}).records, 0);
+assert.deepEqual(normalizeDiscovery({ dataset_details: { cmo: { years: { min: null, max: null } } } }).years, { min: null, max: null });
 
 const search = normalizeSearchResponse({
   items: [rawDoc],

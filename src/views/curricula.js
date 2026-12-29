@@ -102,7 +102,7 @@ export function mountCurricula(root, ctx) {
 
         <div class="toolbar">
           <div class="segmented" role="group" aria-label="Browse mode">
-            <a href="/memorandum-orders" class="seg">Memorandum Orders</a>
+            <a href="/" class="seg">Memorandum Orders</a>
             <a href="/curricula" class="seg active" aria-current="page">Program Curriculums</a>
           </div>
         </div>
