@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Kurso Index — Open Graph card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --surface: #0f172a;
+    --surface-dim: #0b1120;
+    --container: #1e293b;
+    --container-high: #263348;
+    --border: #334155;
+    --on-surface: #ffffff;
+    --on-variant: #cbd5e1;
+    --muted: #94a3b8;
+    --blue: #2563eb;
+    --amber: #f59e0b;
+    --ink: #0f172a;
+    --paper: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    padding: 54px 72px 40px;
+    display: flex;
+    flex-direction: column;
+  }
+  .copy { width: 648px; position: relative; z-index: 2; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--on-surface);
+    margin-bottom: 34px;
+  }
+  .brand svg { width: 28px; height: 28px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+  h1 {
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 61px;
+    line-height: 1.07;
+    letter-spacing: -0.015em;
+    color: var(--on-surface);
+  }
+  .years {
+    display: inline-block;
+    color: var(--amber);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 37px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-top: 20px;
+  }
+  .sub {
+    margin-top: 22px;
+    font-size: 25px;
+    line-height: 1.4;
+    color: var(--on-variant);
+    max-width: 560px;
+    font-weight: 400;
+  }
+  .sub strong { color: var(--on-surface); font-weight: 600; }
+  footer {
+    margin-top: auto;
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .domain {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--on-surface);
+  }
+  .disclaimer {
+    font-size: 19px;
+    color: var(--muted);
+  }
+  .art {
+    position: absolute;
+    right: 42px;
+    top: 38px;
+    width: 510px;
+    height: 520px;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="copy">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 21h18M4 21V9m16 12V9M2.5 9h19L12 3.5 2.5 9ZM8 21v-7m4 7v-7m4 7v-7"/>
+      </svg>
+      <span>Kurso Index</span>
+    </div>
+    <h1>CHED Memorandum<br/>&amp; Commission Orders</h1>
+    <div class="years">1994–2026</div>
+    <p class="sub">Full-text search across <strong>1,247</strong> orders, with documents and a public API.</p>
+  </div>
+
+  <svg class="art" viewBox="0 0 510 520" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- flat offset shadows -->
+    <rect x="110" y="80" width="270" height="350" rx="14" fill="#0b1120" opacity="0.55" transform="rotate(-13 245 255)"/>
+    <rect x="115" y="78" width="270" height="350" rx="14" fill="#64748b" stroke="#475569" stroke-width="2" transform="rotate(-12 250 253)"/>
+    <rect x="118" y="76" width="276" height="356" rx="14" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2" transform="rotate(-4.5 256 254)"/>
+
+    <!-- front document -->
+    <g transform="rotate(3 270 250)">
+      <rect x="128" y="70" width="286" height="368" rx="14" fill="#0b1120" opacity="0.5"/>
+      <rect x="122" y="64" width="286" height="368" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+
+      <!-- document header -->
+      <text x="152" y="104" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="500" fill="#475569" letter-spacing="0.02em">CMO No. 27 · S. 2026</text>
+      <rect x="152" y="120" width="150" height="10" rx="4" fill="#0f172a"/>
+      <rect x="152" y="140" width="162" height="10" rx="4" fill="#0f172a"/>
+      <rect x="152" y="160" width="112" height="10" rx="4" fill="#0f172a"/>
+
+      <!-- body lines -->
+      <g fill="#0f172a" opacity="0.2">
+        <rect x="152" y="200" width="220" height="7" rx="3.5"/>
+        <rect x="152" y="218" width="196" height="7" rx="3.5"/>
+        <rect x="152" y="236" width="212" height="7" rx="3.5"/>
+        <rect x="152" y="254" width="176" height="7" rx="3.5"/>
+        <rect x="152" y="272" width="204" height="7" rx="3.5"/>
+        <rect x="152" y="290" width="164" height="7" rx="3.5"/>
+        <rect x="152" y="308" width="188" height="7" rx="3.5"/>
+        <rect x="152" y="326" width="140" height="7" rx="3.5"/>
+        <rect x="152" y="344" width="200" height="7" rx="3.5"/>
+        <rect x="152" y="362" width="118" height="7" rx="3.5"/>
+      </g>
+
+      <!-- amber seal -->
+      <g transform="translate(354 126)">
+        <path d="M -12 18 L -20 58 L -7 50 L 0 61 L 5 20 Z" fill="#b45309"/>
+        <path d="M 8 18 L 20 57 L 7 50 L 0 61 L -3 20 Z" fill="#d97706"/>
+        <circle r="29" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>
+        <circle r="22" fill="none" stroke="#0f172a" stroke-width="1.6" opacity="0.45"/>
+        <path d="M 0 -12 L 3.6 -3.6 L 12.6 -2.8 L 5.8 3.2 L 7.9 12 L 0 7.2 L -7.9 12 L -5.8 3.2 L -12.6 -2.8 L -3.6 -3.6 Z" fill="#0f172a" opacity="0.85"/>
+      </g>
+
+    </g>
+
+    <!-- magnifying glass over the hit -->
+    <g>
+      <circle cx="352" cy="366" r="66" fill="#0b1120" opacity="0.35"/>
+      <circle cx="348" cy="360" r="64" fill="#2563eb" fill-opacity="0.16" stroke="#2563eb" stroke-width="11"/>
+      <circle cx="348" cy="360" r="55" fill="#e0ecff"/>
+      <g>
+        <rect x="314" y="332" width="68" height="8" rx="4" fill="#0f172a" opacity="0.35"/>
+        <rect x="306" y="352" width="84" height="16" rx="5" fill="#f59e0b"/>
+        <rect x="314" y="356" width="68" height="8" rx="4" fill="#0f172a" opacity="0.85"/>
+        <rect x="314" y="380" width="52" height="8" rx="4" fill="#0f172a" opacity="0.35"/>
+      </g>
+      <line x1="394" y1="406" x2="452" y2="464" stroke="#2563eb" stroke-width="16" stroke-linecap="round"/>
+    </g>
+  </svg>
+
+  <footer>
+    <span class="domain">kurso.kuyacarlo.dev</span>
+    <span class="disclaimer">Independent project — not official</span>
+  </footer>
+</div>
+</body>
+</html>
