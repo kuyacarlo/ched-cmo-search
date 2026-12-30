@@ -136,7 +136,9 @@ backend/                   Node/Worker API implementation, MCP server, R2 PDF ro
 public/openapi.json        OpenAPI 3.1 contract rendered by Scalar
 public/scalar-standalone.js  Scalar API Reference standalone bundle (MIT; see adjacent LICENSE)
 public/favicon.svg         site icon
-public/og-image.png        Open Graph preview image
+public/og-image.png        Open Graph preview image (generated; 1200x630)
+design/og-card.html        source for the OG card (HTML + inline SVG illustration)
+scripts/generate-og.py     render design/og-card.html -> public/og-image.png
 data/                      vendored metadata index
 scripts/build-data.mjs     JSONL -> public/data/cmo.json (adds mirror `pdf` paths)
 scripts/upload-r2.mjs      upload downloads/<year>/*.pdf to R2 bucket ched-cmo-pdfs
